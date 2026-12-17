@@ -200,7 +200,7 @@ export function startService(
   }
   function useBed() {
     if (!shift.night) {
-      say('Too early to sleep. Gregory can smell naps.');
+      say('It is too early to sleep. Gregory can detect naps.');
       return;
     }
     const left = deliveries.filter((d) => d.state < 2).length;
@@ -275,7 +275,7 @@ export function startService(
     effect('wow', true);
     ticket();
     const last = deliveries.every((d) => d.state === 2);
-    const line = tip ? (wantsJump(d) ? 'Air mail! Absolute sigma. Keep the change.' : 'The baby is still asleep. You mewing legend.')
+    const line = tip ? (wantsJump(d) ? 'Excellent air mail. Please accept my gratitude, and the tip.' : 'The baby is still asleep. I will remember this for years.')
       : phrase(person.name, 'thanks');
     speak(line, person.voice);
     say(person.name + ' +$' + total + (tip ? ' ($10 tip)' : '') + ' — ' + line +
@@ -498,7 +498,7 @@ export function startService(
           say('Meal returned to ' + g.label + '.');
         } else say('Serve the meal or use the other grill.');
       } else if (held && ingredients[held.id]) return add(g, held);
-      else if (held) say('Corporate banned furniture in the fryer.');
+      else if (held) say('Corporate prohibits furniture in the fryer.');
       else if (!g.parts.length) say('Throw ingredients at the striped grill.');
       else {
         g.cook();
@@ -635,8 +635,8 @@ export function startService(
     if (greeted !== d) {
       greeted = d;
       const person = people[d.person];
-      dialogue(person.name, jump ? 'I paid for air mail. Jump with my dinner for ten bucks! Give me aura!'
-        : 'The baby just fell asleep. Crouch with the bag and I’ll tip you ten. Stealth rizz only.', person.voice);
+      dialogue(person.name, jump ? 'I have paid for air mail. Please jump while delivering my dinner. Ten dollars, and I am serious.'
+        : 'The baby has just fallen asleep. Crouch with the bag and I will tip you ten dollars. Do not wake the baby.', person.voice);
     }
     if (distance <= 5 && impressed !== d && (jump ? rising : crouching)) {
       impressed = d;

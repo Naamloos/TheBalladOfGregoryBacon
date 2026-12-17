@@ -57,4 +57,4 @@ Added four more talkable town residents (Brenda Loaf, Sidney Suds, Marge Hedge, 
 
 Renamed the game to The Ballad of Gregory Bacon, the restaurant to Gregory Bacon's Slopperia, and the boss to Gregory Bacon with original wealthy-mogul artwork (public/gregory-full.png, public/gregory.png). Internal IDs and save keys preserved. Awaiting playtest.
 
-Title menu decluttered (Continue plus a small NEW per mode, minor pages in one compact row), Gregory shown uncropped on the title, the roof cutout removed with the roof sign centred, and Settings gained Delete all save data. Title layout and save deletion checked in the browser; roof seen only from the title view.
+Dialogue rewritten in a deadpan, sincere tone with no internet slang (customer phrases, Career story and chats, resident and visitor lines), awaiting playtest. Title menu decluttered (Continue plus a small NEW per mode, minor pages in one compact row), Gregory shown uncropped on the title, the roof cutout removed with the roof sign centred, and Settings gained Delete all save data. Title layout and save deletion checked in the browser; roof seen only from the title view.

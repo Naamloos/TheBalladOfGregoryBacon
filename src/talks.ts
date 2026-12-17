@@ -21,271 +21,309 @@ const talk = (greeting: string, ...topics: [string, string][]): Talk => ({ greet
 
 const gail = [
   talk(
-    'Coo. New manager. The last one was my cousin. He is fine. He lives in the trash can now, by choice. He calls it a penthouse.',
+    'Good morning. I am Gail Mail, and I am a pigeon. Your predecessor was my cousin. He is well. He lives in the trash can now, by choice, and refers to it as a penthouse.',
     [
       'Who was the last manager?',
-      'Pigeon Steve. He ran this place for nine years on pure vibes and one bun. Then he ascended into a pigeon. Normal career path. Some say he still mews at the fryer.',
+      'Pigeon Steve. He ran this branch for nine years on one bun and a great deal of confidence. Then he became a pigeon. It is a normal career path. People say he still stands near the fryer.',
     ],
     [
       'Any advice?',
-      'Serve fast, throw things, and never trust a pickle with a clipboard. The pickle is not on your side. The pickle is on the skibidi side.',
+      'Serve quickly, and treat every pickle with suspicion. A pickle holding a clipboard has an agenda, and it is never yours.',
     ],
     [
       'What is in your mail?',
-      'Letters to me, from me. I am doing very well, thank you for asking, myself. One letter is just the word gyatt in cursive. I framed it.',
+      'Letters addressed to me, from me. I am doing very well, thank you for asking. One of them is a single word in cursive. I have framed it, and I will not say which word.',
     ],
   ),
   talk(
-    'Coo. The IRS wears a hat and a vendetta. The hat has its own hat. It is hats all the way up.',
+    'The IRS wears a hat and carries a grudge. The hat wears a smaller hat. It is hats all the way up, and I have stopped looking.',
     [
       'How do I beat the IRS?',
-      'You do not beat the IRS. You press M and weep quietly. Loud weeping is taxed separately.',
+      'You do not beat the IRS. You press M and you wait. Loud weeping is taxed separately, so please weep quietly.',
     ],
     [
       'Do you pay taxes?',
-      'I am a pigeon. My tax bracket is breadcrumbs. Last year I got audited by a duck. I won. I bit him.',
+      'I am a pigeon. My tax bracket is breadcrumbs. I was audited by a duck last year, and I won. I do not wish to discuss how.',
     ],
     [
       'Tell me a rumor.',
-      'Rumor says Gregory Bacon sleeps in a vault of unsold buns. Rumor is mostly right. The buns sleep in a vault of Gregory Bacon. Think about it.',
+      'It is said that Gregory Bacon sleeps in a vault of unsold buns. I have looked into it. The buns sleep in a vault of Gregory Bacon. The distinction matters to them.',
     ],
   ),
   talk(
-    'Coo. Noon is a sacred time. Nobody knows why. Pigeons just feel it. In the knees. Pigeons have knees now. Since Tuesday.',
+    'Noon is a serious time. Pigeons feel it in the knees. We have had knees since Tuesday, and we are still adjusting.',
     [
       'What about the lunch special?',
-      'It rotates. Cheese, bun, pickles, sponge, soda, eyeball. A balanced diet. The eyeball is bussin. The eyeball is also watching.',
+      'It rotates. Cheese, bun, pickles, sponge, soda, eyeball. It is a balanced diet. The eyeball is excellent, and it is also observing you.',
     ],
     [
       'And night deliveries?',
-      'The neighbors only open the door for bags. Bags are respected here. A man knocked with a box once. We do not speak of the box.',
+      'The neighbours open their doors only for bags. A man once knocked with a box. We do not speak of the box.',
     ],
     [
       'Any gossip?',
-      'Jack Track has been running in circles for forty days. He calls it a strategy. The circle is now a trench. He is mogging the ground.',
+      'Jack Track has been running in circles for forty days. He calls it a strategy. The circle is now a trench, and I have measured it.',
     ],
   ),
   talk(
-    'Coo. A starred delivery. I have seen it. It twinkles. Suspicious. Stars do not twinkle in Ohio. They glitch.',
+    'A starred delivery. I have seen it. It twinkles, which I find suspicious. Real stars do not twinkle in this town. They flicker.',
     [
       'Who is the star?',
-      'I will not say. I will only say it has feathers, a mortgage, and nine hundred followers. Eight hundred are bots. One is me.',
+      'I cannot say. I can say that it has feathers, a mortgage and nine hundred followers. Eight hundred of those are automated. One is me.',
     ],
     [
       'How do I do the stunt?',
-      'Jump or crouch near the door with the right bag. The neighbor loves a performance. Do a little mew. Not too much. Too much is cringe.',
+      'Jump or crouch near the door while carrying the correct bag. The resident enjoys a performance. Do not overdo it. Too much is embarrassing for everyone.',
     ],
     [
       'Anything else?',
-      'Keep your aura up. Aura is just posture with a podcast. I lost two thousand aura falling off a lamppost. I got it back by refusing to explain.',
+      'Maintain your posture. Dignity is mostly posture. I once fell off a lamppost and recovered my dignity by refusing to explain.',
     ],
   ),
   talk(
-    'Coo. The boss is coming. I can feel it in my feathers. And in my taxes. And in a third place I cannot describe.',
+    'The boss is coming. I can feel it in my feathers, in my taxes, and in a third place that I will not describe.',
     [
       'What does Gregory want?',
-      'Good vibes, strong numbers and nobody throwing buns at his head. Two out of three. He accepts two out of three. He does not accept the third.',
+      'Good order, strong numbers and nobody throwing buns at his head. He will accept two of the three. He will not accept the third.',
     ],
     [
       'Any last advice?',
-      'Whatever happens, act like it was on purpose. That is management. That is also how I fly. I have never meant to fly once.',
+      'Whatever happens, behave as though it was intentional. That is management. It is also how I fly. I have never once meant to.',
     ],
     [
       'Is Gregory really rich?',
-      'He owns the sign, the building and my left wing. Allegedly. I rent the wing back on weekends. Flying is a subscription now.',
+      'He owns the sign, the building and my left wing, allegedly. I rent the wing back on weekends. Flight is a subscription now.',
     ],
   ),
   talk(
-    'Coo. Branch Manager of the same branch. I am proud. And hungry. Mostly hungry. Pride does not have crumbs.',
+    'Branch Manager of the same branch. I am proud of you, and I am hungry. Pride does not leave crumbs.',
     [
       'What happens now?',
-      'Endless slop. Same branch, new problems. It is called a career. My cousin calls it a trash can. Same thing, different lid.',
+      'Endless service. The same branch, with new problems. It is called a career. My cousin calls it a trash can. It is the same thing with a different lid.',
     ],
     [
       'Thanks for everything.',
-      'Coo. I did nothing. That is why it worked. Doing nothing is my sigma grindset.',
+      'I did nothing. That is why it worked. It is my entire method.',
     ],
     [
       'Tell me a rumor.',
-      'The other four hundred branches? One screensaver. Very high resolution. If it hits the corner, Gregory gets a wish. He always wishes for more corners.',
+      'The other four hundred branches are one screensaver, in very high resolution. If it hits the corner, Gregory gets a wish. He always wishes for more corners.',
     ],
   ),
 ];
 
 const early = talk(
-  'Yo. Fresh manager. Drive-through record is three seconds. I will beat it with my feet. My feet are not cars. That is the twist.',
+  'Jack Track, drive-through athlete. The record is three seconds. I intend to beat it on foot. My feet are not cars. That is the difficult part.',
   [
     'Why run?',
-    'Cars are slow. Legs are free. Corporate says legs are not billable. I said skill issue. They fined my left leg.',
+    'Cars are slow and legs are free. Corporate told me legs are not billable. I told them it was a skill issue. They fined my left leg.',
   ],
   [
     'Any service tips?',
-    'Throw the meal at the window. Speed is a love language. Accuracy is a different language. I do not speak it.',
+    'Hand the meal through the window at speed. Speed is a form of respect. Accuracy is a separate form of respect, and I have not studied it.',
   ],
   [
     'Who are you?',
-    'Jack Track. Two jobs: running, and being named Jack Track. The second one pays better. It pays in aura.',
+    'I have two jobs. One is running. The other is being named Jack Track. The second one pays better, and I am frankly surprised by that.',
   ],
 );
 const middle = talk(
-  'Lunch special at noon. I sprint toward it. It sprints toward nothing. We are the same, me and the nothing.',
+  'Lunch special at noon. I sprint towards it, and it goes nowhere. We are the same, the lunch and I.',
   [
     'What is the special?',
-    'A rotating menu of bad ideas. Today the idea might be an eyeball. I ate one at full speed. It looked back the whole time. Respect.',
+    'A rotating menu of questionable decisions. Today it may be an eyeball. I ate one at full speed once. It watched me the entire time. I respected that.',
   ],
   [
     'What about nights?',
-    'At night I deliver cardio to the sidewalk. For free. For the lore. The sidewalk has never tipped. The sidewalk is a hater.',
+    'At night I deliver cardio to the pavement. It is free. The pavement has never tipped.',
   ],
   [
     'Seen Gregory?',
-    'Gregory Bacon walks in like the room owes him rent. The room does owe him rent. I owe him rent. My shadow owes him rent. We are all cooked.',
+    'Gregory Bacon walks in as though the room owes him rent. The room does owe him rent. I owe him rent. My shadow owes him rent.',
   ],
 );
 const late = talk(
-  'Final form. I am faster than the drive-through now. I am also dizzy. I can hear colors. Mostly beige.',
+  'I am faster than the drive-through now. I am also dizzy. I can hear colours, mostly beige.',
   [
     'Congratulations?',
-    'Thanks. I measured myself with a stopwatch borrowed from fate. Fate wants it back. I am running from fate now. Literally. Cardio.',
+    'Thank you. I timed myself with a stopwatch borrowed from fate. Fate would like it back, so I am running from fate now. It is excellent cardio.',
   ],
   [
     'What is next?',
-    'More laps. Infinite laps. Endless mode, but for the feet. My feet have filed for a divorce. I will outrun the paperwork.',
+    'More laps. There will be no end to the laps. My feet have filed for divorce, and I plan to outrun the paperwork.',
   ],
   [
     'Any warnings?',
-    'Do not eat the sponge raw. Learned that mid sprint. I am still blowing bubbles. Rizz bubbles, but still.',
+    'Do not eat the sponge raw. I learned this mid-sprint. I am still producing bubbles, and I would like it to stop.',
   ],
 );
 const jack = [early, early, middle, middle, late, late];
 
 const brendaEarly = talk(
-  'New manager across the alley. Look at you, smelling faintly of fryer oil and hope. Both fade by Tuesday.',
+  'You are the new manager across the alley. You smell faintly of fryer oil and optimism. Both will fade by Tuesday.',
   [
     'Why is The Loaf closed?',
-    'Because I ate the business plan. It was written on focaccia. Honestly, best decision I made all quarter.',
+    'I ate the business plan. It was written on focaccia. It was the best decision I made all quarter.',
   ],
   [
     'What is wrong with our buns?',
-    'They bounce, manager. Bread should not have vertical leap. One of your buns jumped over Gravy Bank last week.',
+    'They bounce, manager. Bread should not have a vertical leap. One of your buns cleared the roof of Gravy Bank last week.',
   ],
   [
     'Got any kitchen advice?',
-    'Keep both grills moving and never drop your starter. If you do not have starter, just use dish soap and pray.',
+    'Keep both grills busy and never drop your starter. If you do not have a starter, use dish soap and hope. I have seen it work once.',
   ],
 );
 const brendaLate = talk(
-  'Still standing, still flipping slop. My sourdough respects you now. It bubbled twice when you walked past.',
+  'You are still standing and still flipping slop. My sourdough respects you now. It bubbled twice when you walked past.',
   [
     'How is Gravy Bank next door?',
-    'Locked tight. They keep the gravy in a vault with three locks and a furious goose. Smart banking.',
+    'It is locked. The gravy is kept in a vault with three locks and a furious goose. It is sensible banking.',
   ],
   [
     'Seen Gregory Bacon around?',
-    'He tried to franchise my bakery into Gregory Bacon’s Carb Pit. I showed him my rolling pin. He left on tiptoes.',
+    'He tried to franchise my bakery as Gregory Bacon\u2019s Carb Pit. I showed him my rolling pin. He left on his toes.',
   ],
   [
     'Will you ever reopen?',
-    'Maybe next fiscal century. Right now I am baking exclusively for vibes and intimidating passing pigeons.',
+    'Perhaps next century. For now I bake only for my own satisfaction and to intimidate passing pigeons.',
   ],
 );
 const brenda = [brendaEarly, brendaEarly, brendaEarly, brendaLate, brendaLate, brendaLate];
 
 const sidneyEarly = talk(
-  'Do not touch my dial. I am off duty, off the hose, and strictly on heavy-duty attitude.',
+  'Please do not touch my dial. I am off duty, I am off the hose, and I am in a mood.',
   [
     'Why are you outside Suds?',
-    'Somebody shoved a spare tire and three jars of pickles into my drum. I walked straight out the front door.',
+    'Someone put a spare tyre and three jars of pickles in my drum. I walked out of the front door. That is the entire story.',
   ],
   [
     'Whose red sock is that?',
-    'Mine now. Legally abandoned after one spin cycle. I wear it on my fist for intimidation and aura.',
+    'Mine. It was legally abandoned after one cycle. I wear it on my fist for dignity and for emphasis.',
   ],
   [
     'What about Bait & Bytes?',
-    'Great shop. Bought a worm and a USB stick there. Plugged the worm in by mistake. Runs faster than your register.',
+    'A fine shop. I bought a worm and a USB stick there. I plugged in the worm by mistake. It now runs faster than your register.',
   ],
 );
 const sidneyLate = talk(
-  'Look at the big shot manager. Still smelling like fried car battery. I can wash that out for twelve quarters.',
+  'Look at the manager. You still smell like a fried car battery. I can wash that out for twelve quarters.',
   [
     'Can you clean my uniform?',
-    'You do not have a uniform, you have a sleeping bag and audacity. Both require industrial bleach.',
+    'You do not have a uniform. You have a sleeping bag and a lot of confidence. Both would need industrial bleach.',
   ],
   [
     'Heard any town gossip?',
-    'Beverly Talon tried to audit my coin slot. I went into spin cycle and launched her clipboard into orbit.',
+    'Beverly Talon tried to audit my coin slot. I went into spin and launched her clipboard into orbit. It has not come back.',
   ],
   [
     'Are you okay?',
-    'Never better. Slightly soapy, mildly unbalanced, completely unbothered. Peak appliance grindset.',
+    'I have never been better. I am slightly soapy and mildly unbalanced, and I am completely unbothered.',
   ],
 );
 const sidney = [sidneyEarly, sidneyEarly, sidneyEarly, sidneyLate, sidneyLate, sidneyLate];
 
 const margeEarly = talk(
-  'Oh, fabulous, the new slop manager. Keep your shoes off the lawn. I measure every blade of grass with spite.',
+  'The new manager. Please keep your shoes off the lawn. I measure every blade of grass, and I do it with resentment.',
   [
     'Do you live on Main Street?',
-    'I oversee Main Street. Unofficially, aggressively, and in fabulous sunglasses. Somebody has to maintain standards.',
+    'I oversee Main Street. It is unofficial, and I do it in very good sunglasses. Someone has to maintain standards.',
   ],
   [
     'Any tips on the neighbors?',
-    'They only open the door at night for paper bags. Do not bring loose food. Loose food is deeply uncivilized.',
+    'They open their doors at night, for paper bags only. Do not bring loose food to a porch. It is uncivilised.',
   ],
   [
     'Why the giant shears?',
-    'Hedges, weeds, and unsolicited opinions. Mostly unsolicited opinions. They grow back so fast in Ohio.',
+    'Hedges, weeds and unsolicited opinions. Mostly the opinions. They grow back very quickly in this town.',
   ],
 );
 const margeLate = talk(
-  'You actually survived the dinner rushes. Color me pink. Even pinker than usual, which is saying something.',
+  'You survived the dinner rushes. I am surprised. I am so surprised that I am turning pink, which is difficult, because I am already pink.',
   [
     'Which house tips best?',
-    'Whichever one gets the little star on your ticket. Give them a hop or a crouch at the porch. They eat up drama.',
+    'Whichever one is marked with a star on your ticket. Jump or crouch on the porch. They appreciate a performance.',
   ],
   [
-    'What do you think of Gregory’s billboard?',
-    'Tacky. Gaudy. Blocks the afternoon sun on my daisies. I am one bad Tuesday away from trimming the posts.',
+    'What do you think of Gregory\u2019s billboard?',
+    'It is tasteless. It blocks the afternoon sun on my daisies. I am one bad Tuesday away from trimming the posts.',
   ],
   [
     'Who is your favorite neighbor?',
-    'Carl Curb down the sidewalk. Quiet, yellow, hates jaywalkers. We share a passion for glaring at traffic.',
+    'Carl Curb, down the pavement. He is quiet, he is yellow, and he hates jaywalkers. We share an interest in glaring at traffic.',
   ],
 );
 const marge = [margeEarly, margeEarly, margeEarly, margeLate, margeLate, margeLate];
 
 const carlEarly = talk(
-  'Freeze. Pedestrians have the right of way, and I have the right to stand here looking stern.',
+  'Stop. Pedestrians have the right of way, and I have the right to stand here looking stern.',
   [
     'Is there even traffic?',
-    'Just the drive-through lunatics and a rabbit doing sprints. That is plenty of chaos for one hydrant.',
+    'There are drive-through drivers and a rabbit doing sprints. That is plenty of traffic for one hydrant.',
   ],
   [
     'What happens past the road signs?',
-    'Trip hazard. You faceplant straight back behind the restaurant. Municipal zoning is very aggressive out here.',
+    'You trip, and you land behind the restaurant. The zoning rules out here are very strict, and I did not write them.',
   ],
   [
     'Got any safety advice?',
-    'Look both ways, pay your taxes, and never throw a hot grill meal without checking the station color first.',
+    'Look both ways, pay your taxes, and check the station colour before you throw a hot meal. That last one is not an official rule. It is advice.',
   ],
 );
 const carlLate = talk(
-  'Still on patrol, manager. Zero jaywalking incidents on my watch. Several airborne burgers, but I lack airspace jurisdiction.',
+  'I am still on patrol. There have been no jaywalking incidents on my watch. There have been several airborne burgers, but I have no jurisdiction over the air.',
   [
     'Did you see Beverly Talon?',
-    'Came right down Main Street rattling her pearls. I held up the stop paddle. She gave me a tax deduction and kept marching.',
+    'She came down Main Street rattling her pearls. I raised the stop paddle. She gave me a deduction and kept walking.',
   ],
   [
     'Are you ever off duty?',
-    'A hydrant never clocks out. I sleep standing up with one eye on Bacon Plaza and zero respect for illegal parking.',
+    'A hydrant does not clock out. I sleep standing up, with one eye on Bacon Plaza and none on illegal parking, because I see all of it.',
   ],
   [
     'Any final words of wisdom?',
-    'Stay hydrated, stay grounded, and if Gregory Bacon tells you the sleeping bag is a perk, demand a pillow upgrade.',
+    'Stay hydrated and stay grounded. If Gregory Bacon tells you the sleeping bag is a perk, ask for a pillow.',
   ],
 );
 const carl = [carlEarly, carlEarly, carlEarly, carlLate, carlLate, carlLate];
+
+// One more optional topic per conversation, appended after the main ones so saved keys stay valid.
+// Each list is indexed like its tree: by chapter, clamped to the last entry.
+const extras: Record<string, [label: string, reply: string][]> = {
+  'town-mail': [
+    ['What do you do all day?', 'I fly, I deliver and I sit on the wire. It is the same as being a manager, with better views.'],
+    ['Do you like the restaurant?', 'I like the smell. I like the parking lot more. A parking lot is a pigeon\u2019s idea of a garden.'],
+    ['Do you ever sleep?', 'I sleep standing up on one leg. It is considered rude in some cultures, and I have not met them.'],
+    ['What is your biggest fear?', 'Rain on a delivery day. A wet letter is a letter that has lost its dignity.'],
+    ['Why do you work?', 'Someone must deliver the mail. I have decided that it is me, and I did it without being asked.'],
+    ['Any last thoughts?', 'Be kind to the pigeons. Eventually, you will become one. It is only a matter of time and paperwork.'],
+  ],
+  'town-track': [
+    ['How fast are you?', 'Faster than I was, slower than I will be. I have been told that is not a number.'],
+    ['Do you ever rest?', 'I stand still for three seconds every Sunday. It is very emotional.'],
+    ['Why pink sneakers?', 'They were on sale. They have also made me ten percent faster, which I attribute to confidence.'],
+  ],
+  'town-loaf': [
+    ['What is your signature loaf?', 'It is a dark, dense loaf, aged for three days. It is called The Verdict.'],
+    ['Do you miss the shop?', 'I miss the smell. I miss the customers less. They did not understand the crust.'],
+    ['Any baking secrets?', 'Patience, salt and quiet resentment. The resentment is optional, but it improves the rise.'],
+  ],
+  'town-suds': [
+    ['What was in your drum?', 'A tyre, three jars of pickles and a note. I have not read the note. It was damp.'],
+    ['Do you like being a person?', 'I like the boots. I like the walking. I am less sure about the people.'],
+    ['Do you have any hobbies?', 'I spin. It is a hobby and a profession. It is also a coping mechanism.'],
+  ],
+  'town-hedge': [
+    ['Do you garden?', 'I do not garden. I enforce the garden. There is a difference, and the plants know it.'],
+    ['Why one leg?', 'It is a matter of balance and judgement. The other leg is on standby.'],
+    ['What is your favourite flower?', 'The daisy. It is honest, it is white and it does not argue with me.'],
+  ],
+  'town-curb': [
+    ['What are you guarding?', 'The street. It does not need guarding, but it is not my place to tell it that.'],
+    ['Do dogs bother you?', 'They have a view on hydrants. I have a view on dogs. Neither of us will discuss it.'],
+    ['What is your biggest dream?', 'A fully compliant pavement. It is a small dream, and it is mine.'],
+  ],
+};
 
 const trees: Record<string, Talk[]> = {
   'town-mail': gail,
@@ -299,7 +337,11 @@ const trees: Record<string, Talk[]> = {
 // The tree for this character at this chapter (past the last chapter, the finished set).
 export function talkFor(id: string, chapter: number) {
   const set = trees[id];
-  return set ? set[Math.min(chapter, set.length - 1)] : undefined;
+  if (!set) return undefined;
+  const index = Math.min(chapter, set.length - 1);
+  const more = extras[id]?.[Math.min(index, extras[id].length - 1)];
+  const tree = set[index];
+  return more ? { greeting: tree.greeting, topics: [...tree.topics, more] } : tree;
 }
 
 // Who is shown beside each line. The payphone has no picture, so it shows a handset.

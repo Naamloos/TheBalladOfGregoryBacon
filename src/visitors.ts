@@ -26,47 +26,65 @@ const pick = (lines: string[]) => lines[Math.floor(Math.random() * lines.length)
 
 const john = {
   arrive: [
-    'Surprise inspection. I own this building, the air in it, and your weekend. The weekend is mid.',
-    'Do not stop working on my account. Actually, do not stop working. Ever. Mew while you work.',
-    'I am just here to watch. And to judge. Mostly to judge. Skibidi judge.',
+    'This is a surprise inspection. I own this building, the air inside it and, as of today, your weekend.',
+    'Please do not stop working on my account. Actually, please never stop working. I consider it a courtesy.',
+    'I am here to observe, and to evaluate. Mostly the second one.',
+    'Good afternoon. I will not be sitting. A chairman who sits has already lost.',
+    'I am visiting to confirm that the building is still here. It is. I am relieved, and I would like that kept confidential.',
+    'Please continue. I am not here. I am a rumour that you can see.',
   ],
   idle: [
-    'Is that grill running at full profit? It looks like it is running at full Ohio.',
-    'In my day we cooked with one ingredient. Hope. And a little gyatt.',
-    'I see an employee. I do not see an employee locking in.',
-    'Smile more. Smiles are free. I checked. I tried to charge for them. Legal said no.',
-    'This branch smells like money. Old money. Wet money. Do something about it.',
+    'Is that grill operating at full profit? It appears to be operating at a modest loss.',
+    'In my day we cooked with one ingredient. It was hope, and we ran out quickly.',
+    'I see an employee. I do not see an employee who has understood the stakes.',
+    'Please smile more. Smiles are free. I tried to charge for them, and legal advised against it.',
+    'This branch smells like money. Old money, and damp. Please do something about it.',
+    'I am told the morale here is excellent. I would like to see it, and I would like it in writing.',
+    'Every meal you serve is a small ambassador for my name. Please choose your ambassadors carefully.',
+    'I have inspected four hundred branches. I will not say which of them exist.',
+    'That pickle is crooked. I do not say that lightly. I say it every day.',
   ],
   talk: [
-    'You may speak. Briefly. You are silent? Sigma. I respect it. I also fine it.',
+    'You may speak, briefly. You are silent. I respect that, and I am also fining it.',
     'My door is always open. My wallet is in witness protection.',
-    'Ask me about stock options. The stock is soup. The options are none.',
+    'Ask me about stock options. The stock is soup, and there are no options.',
+    'I am a very busy man. I have had a very busy life. Thank you for noticing.',
+    'My wealth is not what you think it is. It is more, and it is also much worse.',
+    'Do you know why I wear this? Neither do I. It was a gift from a bank.',
   ],
   hit: [
-    'You threw that at your boss. Bold career move. Minus ten thousand aura.',
-    'That will come out of your paycheck. Retroactively. And from your future grandchildren.',
-    'I have a lawyer for this. I have a lawyer for everything. He is a rabbit. Bigger rabbit.',
+    'You have thrown an object at your employer. I am recording it as a career decision.',
+    'That will be deducted from your paycheck, retroactively, and from your future grandchildren.',
+    'I have a lawyer for this. I have a lawyer for everything. He is a rabbit, and a larger one than Petrik\u2019s.',
+    'That was a mistake, and I would like you to hold on to it, because I will be.',
+    'I am calm. I am extremely calm. Please look at how calm I am.',
+    'You are aware that I can hear you throw things. I can also see you doing it.',
   ],
-  trophy: 'World’s best boss. Finally, someone with taste. I am crying in sigma. Take a bonus before I come to my senses.',
-  good: 'Acceptable. Bussin, even. Here is a bonus. Do not get used to it. I will not.',
-  bad: 'I have seen better service from a vending machine in Ohio. That is a fine. The fine is also mid.',
+  trophy: 'World\u2019s best boss. At last, someone with taste. I am moved. Take a bonus before I come to my senses.',
+  good: 'Acceptable. Better than acceptable. Here is a bonus. Please do not get used to it. I will not.',
+  bad: 'I have received better service from a vending machine. That is a fine, and the fine is disappointing too.',
 };
 const irs = {
   arrive: (due: number) =>
-    'Internal Revenue Service. You owe ' + due + ' dollars in back taxes. That is a fanum tax with paperwork. Pay up at me, right now.',
+    'Internal Revenue Service. You owe ' + due + ' dollars in back taxes. Please pay me now, in person, with eye contact.',
   idle: [
-    'I can wait. I am paid to wait. By you, technically. Thank you for my salary.',
-    'Every second you stall, my clipboard gets heavier. It is mogging me.',
-    'Nice restaurant. Shame if it were audited. Into a pigeon.',
-    'I am not angry. I am a line item. A bald eagle line item in pearls.',
+    'I can wait. I am paid to wait, by you, technically. Thank you for my salary.',
+    'Every second you delay, my clipboard gets heavier. I want you to know it is affecting my posture.',
+    'This is a lovely restaurant. It would be a shame if it were audited into a pigeon.',
+    'I am not angry. I am a line item. A bald eagle line item, in pearls.',
+    'I would like to remind you that every receipt is a promise. Several of yours are lies.',
+    'I have a very small notebook, and your name takes up most of it.',
+    'The pearls are not a fashion choice. They are a deterrent.',
   ],
-  paid: 'Pleasure doing business. See you next fiscal year. I will be in a bigger hat.',
+  paid: 'Payment received. It was a pleasure. I will see you next fiscal year, in a larger hat.',
   seized: (what: string) =>
     'Time is up. Penalty applied' + (what ? ' and your ' + what.toLowerCase() + ' is now federal property.' : '.'),
   hit: [
-    'Assaulting a federal agent. That is a separate form. Form skibidi.',
-    'I will be filing that as an additional penalty. In triplicate. With stickers.',
-    'Throwing things at the IRS. Classic. Twenty five dollar fine. Plus aura tax.',
+    'You have struck a federal agent. That is a separate form, and it is a long one.',
+    'I will file that as an additional penalty, in triplicate, with stickers.',
+    'Throwing objects at the IRS is a recognised offence. The fine is twenty-five dollars, and the stickers are extra.',
+    'You have struck an officer of the revenue. I will be mentioning it in a long and boring letter.',
+    'That was a bold choice. It has been noted, in the very small notebook.',
   ],
 };
 
@@ -82,9 +100,11 @@ export const residents = [
     image: 'gail-mail',
     quirk: 'fly' as const,
     talk: [
-      'I deliver the mail. Mostly to myself. Watch my takeoff. Do not watch my landing.',
-      'Certified pigeon post. Three bills, two coupons, and one letter that just says gyatt.',
-      'Tailwinds are bussin today. My knees predicted rain, then they predicted fries.',
+      'I deliver the mail, mostly to myself. Please watch my takeoff. Please do not watch my landing.',
+      'Certified pigeon post. Three bills, two coupons and one letter containing a single word I will not repeat.',
+      'The tailwinds are excellent today. My knees predicted rain, and then they predicted fries.',
+    'Please sign here. Then here. Then, again, for no reason I am permitted to share.',
+    'I once delivered a letter to the wrong pigeon. We are married now, and the letter is still undelivered.',
     ],
     hit: 'Return to sender!',
   },
@@ -99,9 +119,11 @@ export const residents = [
     image: 'jack-track',
     quirk: 'sprint' as const,
     talk: [
-      'I train for the drive-through. Personal best, three seconds. The car was parked.',
-      'Legs are free, cars are mid. My stopwatch is screaming and so are my calves.',
-      'Outrunning my responsibilities. Split time is crazy. Zero aura lost.',
+      'I train for the drive-through. My personal best is three seconds. The car was parked, and I stand by the result.',
+      'Legs are free and cars are expensive. My stopwatch is distressed, and so are my calves.',
+      'I am outrunning my responsibilities. My split time is excellent. They are still gaining on me.',
+    'Please do not stand in the lane. I am about to break a record, and it is probably my own.',
+    'A good start is half the race. The other half is the rest of it.',
     ],
     hit: 'False start! Run it back!',
   },
@@ -116,11 +138,13 @@ export const residents = [
     image: 'brenda-loaf',
     quirk: 'hop' as const,
     talk: [
-      'The Loaf is closed for lunch. Forever. I just walk around holding this sourdough for aura.',
-      'Do not ask what is in the starter. The starter is older than Gregory Bacon and twice as petty.',
-      'Your buns look suspiciously round. Real bread has trauma and a crust like Ohio concrete.',
+      'The Loaf is closed for lunch, permanently. I walk around holding this sourdough because it is the only thing that listens.',
+      'Do not ask what is in the starter. It is older than Gregory Bacon, and it holds grudges more effectively.',
+      'Your buns look suspiciously round. Real bread has a history, and a crust that reflects it.',
+    'I have been asked to franchise. I have been asked to stop. I am doing neither.',
+    'A good loaf takes three days. A bad loaf takes about the same, and then it takes the blame.',
     ],
-    hit: 'Hey! You just bruised my sourdough!',
+    hit: 'Please be careful. You have bruised my sourdough.',
   },
   {
     id: 'town-suds',
@@ -133,11 +157,13 @@ export const residents = [
     image: 'sidney-suds',
     quirk: 'spin' as const,
     talk: [
-      'Two quarters for rinse, four quarters for respect. Somebody left a car battery in my delicate cycle.',
-      'I ate a red sock in 2019 and I am not giving it back. Finders keepers, sigma spin.',
-      'Suds is closed because I walked out. Literally. My drain hose could not hold me.',
+      'Two quarters for the rinse and four for respect. Someone left a car battery in my delicate cycle.',
+      'I consumed a red sock in 2019, and I will not be returning it. I consider the matter closed.',
+      'Suds is closed because I walked out, literally. My drain hose could not hold me.',
+    'I am not broken. I am between cycles, and I am considering my options.',
+    'If you find a missing sock, please do not tell me. I have had enough.',
     ],
-    hit: 'Unbalanced load! Unbalanced load!',
+    hit: 'Unbalanced load. Unbalanced load.',
   },
   {
     id: 'town-hedge',
@@ -150,11 +176,13 @@ export const residents = [
     image: 'marge-hedge',
     quirk: 'hop' as const,
     talk: [
-      'I patrol these picket fences on one leg and pure judgment. Number nine Sludge Street is looking mid.',
-      'These shears are for hedges, rumors, and anyone walking past without rizz.',
-      'Do you deliver at night? Good. Stay off the grass or I will trim your aura to regulation height.',
+      'I patrol these picket fences on one leg and a great deal of judgment. Number nine Sludge Street is below standard.',
+      'These shears are for hedges, rumours and anyone who walks past without greeting me.',
+      'Do you deliver at night? Good. Please stay off the grass, or I will trim you to regulation height.',
+    'I know every house on this street, and what is wrong with each of them. Please ask.',
+    'A flamingo stands on one leg to conserve energy. I do it to intimidate.',
     ],
-    hit: 'Mind the sunhat! That is a neighborhood violation!',
+    hit: 'Mind the sunhat. That is a neighbourhood violation.',
   },
   {
     id: 'town-curb',
@@ -167,11 +195,13 @@ export const residents = [
     image: 'carl-curb',
     quirk: 'hop' as const,
     talk: [
-      'Halt. Crossing guard duty. Nobody is crossing, which means I am undefeated.',
+      'Halt. I am on crossing guard duty. Nobody is crossing, which means my record is unbroken.',
       'Do not park within fifteen feet of me. I am legally a hydrant and emotionally a brick wall.',
-      'I watched Gregory Bacon jaywalk once. I blew my whistle so hard the streetlights filed a complaint.',
+      'I once watched Gregory Bacon jaywalk. I blew my whistle so hard that the streetlights filed a complaint.',
+    'A hydrant is a public servant. I would like to be treated as one.',
+    'I have never moved from this spot. I would not know where to go, and I would not tell you.',
     ],
-    hit: 'Assaulting municipal plumbing! That is a citation!',
+    hit: 'You have struck municipal plumbing. That is a citation.',
   },
 ];
 
@@ -310,7 +340,7 @@ export function visitors(scene: THREE.Scene, byId: Map<string, Prop>, ctx: Conte
           launched = true;
           leave(taxman);
           ctx.effect('boom');
-          say(taxman, 'Appeal accepted! Your balance is zero. So is mine. So is my aura. Coo.');
+          say(taxman, 'Appeal accepted. Your balance is zero. I am also unsure of mine. Coo.');
         }
         if (combo >= 0.92) combo = -1;
       }

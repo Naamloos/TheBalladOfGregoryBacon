@@ -418,3 +418,48 @@ Playtest: with both goals done the chapter sat at 3/3 and waited for the next mo
 - **Files updated:** `src/story.ts`, `src/service.ts`, `DEVLOG.md`.
 - **Validation status:** Written, not run.
 - **Next plan:** Playtest Probation Arc end to end, then Chapter 2.
+
+## 2026-12-17 — Faster service loop
+
+Playtest feedback: the shift felt slow. New customers now arrive every 11 s (was 23 s) and every 6 s during rushes (was 10 s); the markup scaling is unchanged. Customers walk to the order station in 7 s (was 12 s), stand there 2 s (was 3 s) and leave in 6 s (was 9 s). Patience budgets and cooking time (2.4 s) are unchanged, so the six-ticket cap and higher prices are now the main pressure. Values live in `src/customers.ts` (`Ticket.walk`, `Ticket.linger`, `progress`, `Orders.schedule`).
+
+- **Files updated:** `src/customers.ts`, `DEVLOG.md`.
+- **New dependencies:** None.
+- **Validation status:** Written, not run. Customer walk animation speed and dinner-rush/combo balance unchecked; tickets may now pile up at the six-ticket cap.
+- **Blockers:** None.
+
+### Proposed next plan awaiting approval
+
+Playtest the new pace. If it is too hectic, raise the 11 s gap; if still slow, lower patience budgets or add more simultaneous lanes. Then continue the Probation Arc playtest.
+
+## 2026-12-17 — Deadpan dialogue rewrite
+
+Per the approved plan, all spoken and story dialogue was rewritten so characters take absurd situations far too seriously in plain, formal English. Internet slang (aura, rizz, skibidi, sigma, Ohio, gyatt, mewing and similar) was removed. Character gimmicks, names, mood keys, chapter goals and save shape are unchanged.
+
+- **Customers:** `src/phrases.ts` rewritten (generic pool plus all 34 customers, 9 moods each, 2 lines per mood so lines still rotate). The earlier longer pools were reduced.
+- **Career:** `src/story.ts` chapter intros, dailies and outros plus payphone openers. Chapter titles renamed (Probationary Period, Regulatory Compliance, The Noon Directive, Night Operations, The Inspection). `src/talks.ts` rewritten for Gail, Jack, Brenda, Sidney, Marge and Carl.
+- **Visitors and delivery:** `src/visitors.ts` (Gregory, IRS, resident talk and hit lines) and the delivery star lines in `src/service.ts`.
+- **Cast and docs:** Gregory's cast entry, SPEC.md tone lines, ROADMAP.md.
+- **Left alone:** tutorial and prompt text (already plain), other cast bios, and meme sound effects. The `rizz` sound effect id is internal.
+- **Files updated:** `src/phrases.ts`, `src/story.ts`, `src/talks.ts`, `src/visitors.ts`, `src/service.ts`, `src/cast.ts`, `SPEC.md`, `ROADMAP.md`, `DEVLOG.md`.
+- **New dependencies:** None.
+- **Validation status:** Written, not run. No build, type check or playtest. Lines use `’` escapes in a few strings; check that apostrophes render. Some lines were written quickly and likely need a read-through for humour and length against captions and TTS.
+- **Blockers:** None.
+
+### Proposed next plan awaiting approval
+
+Playtest the new voice, flag lines that fall flat or run long, and then I will punch them up. After that, the pacing playtest and Probation Arc check.
+
+## 2026-12-17 — More dialogue options
+
+Expanded every dialogue pool in the same deadpan voice. Each customer mood now rotates through 4 lines instead of 2 (new `src/phrases-more.ts`, merged inside `phrase()` in `src/phrases.ts`; the no-repeat rule still applies). Gregory gained lines for arrival, idle, talk and hit, the IRS agent gained idle and hit lines, and each resident gained two lines in `src/visitors.ts`. Each townsperson chat now has one extra topic, appended after the existing ones so saved topic keys stay valid (`extras` in `src/talks.ts`, applied in `talkFor`).
+
+- **Files added:** `src/phrases-more.ts`.
+- **Files updated:** `src/phrases.ts`, `src/visitors.ts`, `src/talks.ts`, `DEVLOG.md`.
+- **New dependencies:** None.
+- **Validation status:** Written, not run. No build, type check or playtest. The talk panel now has four topic buttons plus Goodbye, so check it fits on touch layouts.
+- **Blockers:** None.
+
+### Proposed next plan awaiting approval
+
+Playtest the new variety and the four-topic chat panel on touch. Flag weak lines and I will rewrite them, or I can add more payphone openers and chapter dailies next.

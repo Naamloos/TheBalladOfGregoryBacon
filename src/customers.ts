@@ -246,10 +246,10 @@ export class Ticket {
   get status() {
     return this.accepted ? 'At pickup' : 'No orders';
   }
-  // The customer stands at the order station for three seconds: the order is placed halfway
+  // The customer stands at the order station for two seconds: the order is placed halfway
   // through, then they head to pickup.
-  static readonly linger = 3;
-  static readonly walk = 12;
+  static readonly linger = 2;
+  static readonly walk = 7;
   get ordering() {
     return (
       (this.phase === 'arriving' && this.elapsed >= Ticket.walk) ||
@@ -257,8 +257,8 @@ export class Ticket {
     );
   }
   get progress() {
-    // Walking pace: the front-door route is roughly 20 m each way.
-    const seconds = this.phase === 'arriving' ? Ticket.walk : this.phase === 'leaving' ? 9 : 3;
+    // Walking pace: the front-door route is roughly 20 m each way, jogged briskly.
+    const seconds = this.phase === 'arriving' ? Ticket.walk : this.phase === 'leaving' ? 6 : 3;
     const spent = this.phase === 'moving' ? this.elapsed - Ticket.linger / 2 : this.elapsed;
     return Math.max(0, Math.min(1, spent / seconds));
   }
@@ -334,7 +334,7 @@ export class Orders {
       this.draw(this.persons, people.length, 'personIndex'),
       this.draw(this.recipes, requests.length, 'orderIndex', featured),
     );
-    this.next = (rush ? 10 : 23) * Math.pow(2, markup / 50);
+    this.next = (rush ? 6 : 11) * Math.pow(2, markup / 50);
   }
 }
 

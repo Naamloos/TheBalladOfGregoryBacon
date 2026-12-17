@@ -16,9 +16,9 @@ export const cast: Member[] = [
   {
     name: 'Gregory Bacon',
     age: 'Older than the sign',
-    about: 'Filthy-rich owner of the chain, arrives when he arrives, and is always either in a good mood or a bad one. Both cost money.',
-    likes: 'Clean floors, rizz, cash, being called boss',
-    dislikes: 'Aura debt, dirty tables, pigeons asking for raises',
+    about: 'Founder and chairman of the chain. Arrives when he arrives, and is always in either a good mood or a bad one. Both are expensive.',
+    likes: 'Clean floors, cash, being addressed as chairman',
+    dislikes: 'Unpaid invoices, dirty tables, pigeons asking for raises',
     portrait: ['gregory-full'],
   },
   {

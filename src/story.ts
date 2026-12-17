@@ -29,136 +29,136 @@ const irs = (text: string): Line => ({ who: 'Beverly Talon', text, voice: 'femal
 
 export const chapters: Chapter[] = [
   {
-    title: 'Probation Arc',
+    title: 'Probationary Period',
     goals: [
       { text: 'Serve tickets', need: 3, on: 'served' },
       { text: 'Hold cash', need: 40, read: 'cash' },
     ],
     intro: [
-      boss('Hello. It is me, Gregory Bacon. Yes, the one on the sign. No, the sign cannot hear you.'),
+      boss('Good morning. This is Gregory Bacon, founder and chairman. Yes, the man on the sign. Please do not address the sign.'),
       boss(
-        'Congratulations. You are Branch Manager now. The last manager turned into a pigeon. Do not ask which pigeon. They all look at me the same way.',
+        'You are the new Branch Manager. Your predecessor became a pigeon. I will not elaborate, and the legal department has asked that I stop saying "became".',
       ),
       boss(
-        'Your benefits are the sleeping bag, the parking lot, and the moon. The moon is on loan from my cousin.',
+        'Your compensation package is a sleeping bag, the parking lot and a view of the moon. The moon is on loan from a relative.',
       ),
       boss(
-        'Serve three tickets and show me rizz. Hold forty dollars. Aura is not legal tender. I tried. The bank laughed at me in Ohio.',
+        'Serve three tickets and hold forty dollars. Those are the terms of your probation. I trust you understand how serious this is.',
       ),
     ],
     daily: [
       boss(
-        'Probation continues. I am watching. Through a camera. Through several cameras. One camera is just a raisin I believe in.',
+        'Your probation continues. You are being observed through several cameras. One of them is a raisin I have chosen to trust.',
       ),
-      boss('Do the work. Lock in. Prove you are not another pigeon in a trench coat.'),
+      boss('Do the work. Do not become a pigeon. That is the whole of my feedback.'),
     ],
     outro: [
       boss(
-        'Three whole customers. Aura detected. My accountant fainted. Here is thirty dollars, paid in exposure and also cash.',
+        'Three tickets and forty dollars. I was prepared for failure, and I have never felt so unprepared for success. Here is thirty dollars. Spend it responsibly.',
       ),
     ],
     reward: 30,
   },
   {
-    title: 'The Tax Priesthood',
+    title: 'Regulatory Compliance',
     goals: [
       { text: 'File taxes (press M)', need: 1, on: 'taxes' },
       { text: 'Serve tickets', need: 8, on: 'served' },
     ],
     intro: [
       phone(
-        'Ring ring. I am the payphone. I have no hands, so I ring myself. The IRS is writing your name in a very small notebook. With a very small fanum tax.',
+        'This is the payphone. I ring myself, because I have no hands. I am obliged to inform you that the Internal Revenue Service has opened a very small notebook with your name in it.',
       ),
       boss(
-        'Open the shift report with M and file your taxes. The IRS fears only the letter M. Nobody knows why. M stands for mewing.',
+        'Open the shift report with M and file your taxes. The agency respects only that letter. Nobody has explained why, and I have stopped asking.',
       ),
     ],
     daily: [
-      boss('The IRS still believes in you. That is their first mistake. Their second mistake is the hat.'),
-      boss('File the taxes, serve the people, and nobody gets audited into a pigeon. Again.'),
+      boss('The IRS still has faith in you. I consider that their first mistake. Their second is the hat.'),
+      boss('File the taxes and serve the public. Nobody has to be audited into a pigeon, again.'),
     ],
     outro: [
-      irs('Filing detected. The notebook is crying. I will return in spirit, and in a bigger hat.'),
-      boss('Forty dollars. Do not tell the notebook. The notebook is a snitch. It glazes the government.'),
+      irs('Filing received. The notebook is closed, for now. I will return, in spirit and in a larger hat.'),
+      boss('Here is forty dollars. Please do not tell the notebook. It reports everything to the government.'),
     ],
     reward: 40,
   },
   {
-    title: 'The Lunch Prophecy',
+    title: 'The Noon Directive',
     goals: [
       { text: 'Serve lunch specials (12:00 to 14:00)', need: 3, on: 'lunch' },
       { text: 'Deliver night orders', need: 2, on: 'delivered' },
     ],
     intro: [
       petrik(
-        'Coo. Sorry. Wrong animal. Ahem. The ancient lunch special glows at noon. Whoever serves it thrice shall be spared from the skibidi bun.',
+        'Coo. I apologise. That was an old habit. I am calling to inform you that the lunch special is of historical importance. Whoever serves it three times will be spared.',
       ),
       boss(
-        'Get off my payphone, rabbit. Also deliver two things at night. Nobody knows why. It is in the lore. The lore is a napkin I sneezed on.',
+        'Get off my payphone, Petrik. Manager, also deliver two orders at night. The reason is in the lore. The lore is a napkin that I sneezed on.',
       ),
     ],
     daily: [
-      boss('The prophecy continues. Noon is coming. It does not care about your feelings. Noon is sigma.'),
-      boss('Serve the special at lunch. After dark, bags. Everyone respects bags. Bags are the final boss of trust.'),
+      boss('Noon approaches, and it does not care how you feel about it. Please be ready.'),
+      boss('Serve the special at lunch. Make deliveries after dark. A delivered bag is the only thing the town trusts.'),
     ],
     outro: [
       boss(
-        'Prophecy complete. I did not read it. I had my nephew read it to me in a TikTok voice. Take sixty dollars and a motivational fog.',
+        'The directive is complete. I did not read it, as my nephew read it to me in the voice of a news anchor. Here is sixty dollars and my sincere regard.',
       ),
     ],
     reward: 60,
   },
   {
-    title: 'The Star Delivery',
+    title: 'Night Operations',
     goals: [
       { text: 'Earn the starred delivery stunt tip', need: 1, on: 'star' },
       { text: 'Reach day', need: 4, read: 'day' },
     ],
     intro: [
       phone(
-        'The neighbors only open their doors at night. One order is starred. The star is lying about being a star. It is giving lamppost.',
+        'The residents of this town open their doors only at night. One of tonight\'s orders is marked with a star. I cannot confirm that the star is a real star.',
       ),
       boss(
-        'Jump or crouch near the star with the right bag. Do not ask. The bag knows. The bag has seen things. The bag went to Ohio once and came back different.',
+        'Jump or crouch beside the starred door while carrying the correct bag. I cannot explain the bag. The bag has seen things, and it has been to Delaware.',
       ),
     ],
     daily: [
-      boss('A star walks among us tonight. Possibly. Probably a neighbor with a doorbell and delusions. Delulu is the solulu.'),
-      boss('Jump for tips. Crouch for tips. Do not walk like a normal person. Normal people do not get tips. Normal people get mortgages.'),
+      boss('A starred order may appear tonight. It may be a neighbour with a doorbell and strong beliefs.'),
+      boss('Jump or crouch for the tip. Do not walk up like a normal person. Normal people are not tipped.'),
     ],
     outro: [
-      phone('The star is satisfied. The star says thank you. The star is also a pigeon. Everything is a pigeon. Hang up.'),
-      petrik('Great stunt. Ten out of ten. My lawyer gives it a seven. He is jealous.'),
+      phone('The star is satisfied, and it wishes to thank you. It is also a pigeon. I am obliged to end the call.'),
+      petrik('A fine stunt. Ten out of ten. My lawyer says seven, but he is jealous.'),
     ],
     reward: 80,
   },
   {
-    title: 'Final Boss Energy',
+    title: 'The Inspection',
     goals: [
       { text: 'Survive a Gregory Bacon inspection', need: 1, on: 'john' },
       { text: 'Hold cash', need: 300, read: 'cash' },
     ],
     intro: [
       boss(
-        'Final inspection. I arrive when I arrive. I will be in a good mood or a bad mood. Both cost money. The good mood costs more.',
+        'This is the final inspection. I arrive when I arrive, and I will be in a good mood or a bad one. Both are expensive. The good one costs more.',
       ),
       boss(
-        'Hold three hundred dollars. Be sigma. Be calm. Be extremely cooked, but quietly. Like a ham at a funeral.',
+        'Hold three hundred dollars, and remain calm. Be composed and be quiet, like a ham at a funeral.',
       ),
     ],
     daily: [
-      boss('Inspection day is near. Look sharp. Smell fine. Be cash. Become the receipt.'),
-      boss('Hold the numbers. Do not throw buns at me. A trophy is acceptable. A trophy shaped like me is mandatory.'),
+      boss('Inspection day is near. Please look sharp, smell acceptable and keep your money visible.'),
+      boss('Do not throw buns at me. A trophy is permitted. A trophy in my likeness is expected.'),
     ],
     outro: [
       boss(
-        'You did it. The chain, it turns out, was only ever this one building. The other four hundred branches are a screensaver. It bounces. Sometimes it hits the corner. I cry.',
+        'You have passed. I will now tell you something I should have said sooner: the chain was only ever this one building. The other four hundred branches are a screensaver. It bounces, and sometimes it hits the corner. I weep.',
       ),
-      petrik('I am regional manager now. Of what region? The left half of the parking lot. Coo. Old habits.'),
+      petrik('I am now regional manager. My region is the left half of the parking lot. Coo. Sorry.'),
       boss(
-        'You are promoted to Branch Manager of the same branch. Raise: two hundred dollars. The title is now in a bigger font.',
+        'You are promoted to Branch Manager of the same branch. Your raise is two hundred dollars. The title is now in a larger font.',
       ),
-      phone('Career complete. Endless unlocked. Same branch, same pigeon, infinite slop. Brain fully rotted. Congratulations.'),
+      phone('Career complete. Endless is now unlocked. It is the same branch, the same pigeon and no end. Congratulations, and please remain calm.'),
     ],
     reward: 200,
   },
@@ -169,12 +169,12 @@ export const chapters: Chapter[] = [
 // Bacon that sets the day's goals. Service time is the normal shift, with no story until the next
 // morning. Story is only ever shown in the call panel, never in the caption pop-ups.
 const openers = [
-  'Manager. You picked up. I was about to hang up. I was not. I never hang up. My hands are hooves.',
-  'Good morning. Or whatever this is. It is a Tuesday in my heart and a Friday in my wallet.',
-  'Ah, the payphone works. I was not sure. I paid for it in exposure and one gyatt.',
-  'Rise and grind. Mostly grind. The buns will not smash themselves. I asked them.',
-  'It is me. Bacon. Gregory Bacon. Do not say the full name out loud, it summons the sign.',
-  'I am calling from my yacht. The yacht is a bathtub. Do not perceive me.',
+  'Manager. You answered. I was about to hang up, which I have never done, because I do not have hands.',
+  'Good morning. It is a Tuesday in my heart and a Friday in my accounts. Please proceed.',
+  'The payphone works. I was not certain. I paid for it with exposure and one favour.',
+  'Good morning. Today is a day of work. The buns will not assemble themselves, and I have asked them.',
+  'It is Bacon. Gregory Bacon. Please do not say my full name aloud. It tends to summon the sign.',
+  'I am calling from my yacht. The yacht is a bathtub. Please do not make a note of it.',
 ];
 
 export type StoryState = {

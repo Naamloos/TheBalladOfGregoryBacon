@@ -34,7 +34,7 @@ Build a compact, dense neighborhood with walkable streets, delivery destinations
 
 ## Presentation and story
 
-High-resolution retro FPS with readable 3D spaces and camera-facing 2D meme cutouts. Avoid deliberate pixelation. Use 3D ingredients and physical props, flat finished-food images and expressive character reactions. Brainrot is central. Give memes mechanical effects, not just punchlines.
+High-resolution retro FPS with readable 3D spaces and camera-facing 2D meme cutouts. Avoid deliberate pixelation. Use 3D ingredients and physical props, flat finished-food images and expressive character reactions. Meme imagery and effects stay central. Give memes mechanical effects, not just punchlines.
 
 Use robotic TTS exclusively for NPC dialogue. Keep the player, menus, tickets, status messages, prompts and notes silent. Include positional audio, ambient restaurant noise, dynamic music and genuine internet meme clips. Keep captions and independent audio controls.
 
@@ -73,7 +73,7 @@ All five delivery homes face the front street opposite the branch. Timber fences
 
 ## Career mode (2026-12-17)
 
-The title offers Career and Endless as separate saves. Settings has a Delete all save data button that asks twice before removing both saves. Career runs five chapters of soft objectives with no deadline, no failing and no forced restart; players may ignore objectives and play freely. Story beats arrive as NPC-only spoken lines (Gregory Bacon, Petrik Hop, the payphone, the IRS agent) with silent captions, a silent objectives panel and a chapter card. Finishing the last chapter keeps the same branch and continues as Endless inside the Career save. The first payphone call is Gregory Bacon alone. The tone is deliberately dumb, brainrot, absurd and bonkers. The v1 chapters in src/story.ts are original placeholders; the developer's handcrafted outline replaces them when it arrives.
+The title offers Career and Endless as separate saves. Settings has a Delete all save data button that asks twice before removing both saves. Career runs five chapters of soft objectives with no deadline, no failing and no forced restart; players may ignore objectives and play freely. Story beats arrive as NPC-only spoken lines (Gregory Bacon, Petrik Hop, the payphone, the IRS agent) with silent captions, a silent objectives panel and a chapter card. Finishing the last chapter keeps the same branch and continues as Endless inside the Career save. The first payphone call is Gregory Bacon alone. The dialogue tone is deadpan and sincere: every character takes an absurd situation far too seriously, speaks in plain formal English and uses no internet slang (no aura, rizz, skibidi, Ohio and similar). The visuals and events stay absurd. The v1 chapters in src/story.ts are original placeholders; the developer's handcrafted outline replaces them when it arrives.
 
 Career conversations: all story text is shown in a call or chat panel, never in the top caption pop-ups. Each working day begins by answering the payphone, where Gregory Bacon speaks over several messages (the chapter introduction on its first morning, a daily briefing after, then the day's goals). During story time the player may also chat to sidewalk residents (Gail Mail, Jack Track, Brenda Loaf, Sidney Suds, Marge Hedge and Carl Curb): they greet over several messages, then the player picks silent topics. Messages advance with Next (click, tap, Enter or 1) and each is spoken. The IRS agent keeps collecting taxes on Use. Endless keeps the old one-line replies.
 
