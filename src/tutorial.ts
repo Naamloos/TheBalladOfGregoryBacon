@@ -92,7 +92,7 @@ const steps: Step[] = [
     desktop:
       'Several orders run at once. Each bar is a customer’s patience, and Q switches the selected ticket. The trash can clears a botched grill, the fridge restocks, M opens the shift report. Doors close at 20:00.',
     touch:
-      'Several orders run at once. Each bar is a customer’s patience, and TICKET switches the selected one. The trash can clears a botched grill, the fridge restocks, SHIFT opens the report. Doors close at 20:00.',
+      'Several orders run at once. Each bar is a customer’s patience; tap any ticket card to select it. The trash can clears a botched grill, the fridge restocks, and SHIFT opens the report. Doors close at 20:00.',
     done: (_, seconds) => seconds > 16,
   },
   {

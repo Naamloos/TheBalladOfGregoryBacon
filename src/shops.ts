@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { Batch, cyl, rbox, slab, std } from './props3d';
 import { playMechanical } from './ambience';
+import { placeholderPosterTexture, wallPosters } from './placeholders';
 import type { Prop } from './main';
 import type { Shift } from './shift';
 import type { VoiceGender } from './tts';
@@ -179,6 +180,20 @@ export function buildShops(
   let washerDrum: THREE.Object3D = new THREE.Group();
   let vaultWheel: THREE.Object3D = new THREE.Group();
 
+  const shopPoster = (id: string, x: number, y: number, z: number) => {
+    const spec = wallPosters[id];
+    const w = 1.04;
+    const h = 1.95;
+    hide(box(spec.id, spec.name, x, y, z, w, h, 0.12, 0x262228, false, spec.line));
+    detail(x, y, z, w + 0.08, h + 0.08, 0.06, 0x262228);
+    const art = new THREE.Mesh(
+      new THREE.PlaneGeometry(w, h),
+      new THREE.MeshBasicMaterial({ map: placeholderPosterTexture(spec), side: THREE.DoubleSide }),
+    );
+    art.position.set(x, y, z + 0.045);
+    scene.add(art);
+  };
+
   for (const s of shopDefs) {
     const cx = s.x;
     const h = s.h;
@@ -262,6 +277,7 @@ export function buildShops(
       place(slicer.build(), cx + 4.4, 0, -27.2);
 
       sign('TODAY: DENSE BREAD', cx, 3.1, zBack + 0.25, 4.4, 0x192f3c);
+      shopPoster('poster-shop-loaf', cx + 3.9, 2.15, zBack + 0.2);
     } else if (s.id === 'bank') {
       // Mahogany teller counter with brass bars.
       hide(box('bank-counter', 'Teller counter', cx, 0.62, -29.2, 4.8, 1.24, 1.1, 0x5c3622));
@@ -310,6 +326,7 @@ export function buildShops(
       place(atm.build(), cx + 4.95, 0, -28.4);
 
       sign('INSURED BY GRAVY', cx, 3.0, zBack + 0.25, 4.4, 0x192f3c);
+      shopPoster('poster-shop-bank', cx + 3.9, 2.15, zBack + 0.2);
     } else if (s.id === 'bytes') {
       // Tech & tackle counter.
       hide(box('bytes-counter', 'Repair counter', cx, 0.52, -29.2, 4.4, 1.04, 1.05, 0x354d66));
@@ -347,6 +364,7 @@ export function buildShops(
       place(cab.build(), cx - 4.5, 0, -27.1);
 
       sign('WORMS · RAM · NO REFUNDS', cx, 3.1, zBack + 0.25, 4.8, 0x192f3c);
+      shopPoster('poster-shop-bytes', cx + 3.9, 2.15, zBack + 0.2);
     } else if (s.id === 'suds') {
       // Attendant counter.
       hide(box('suds-counter', 'Laundromat desk', cx, 0.52, -29.2, 3.8, 1.04, 0.95, 0x357b84));
@@ -405,6 +423,7 @@ export function buildShops(
       place(board.build(), cx - 4.8, 0, -30.2);
 
       sign('NO CAR BATTERIES IN DELICATE', cx, 3.0, zBack + 0.25, 5.2, 0x192f3c);
+      shopPoster('poster-shop-suds', cx - 3.9, 2.15, zBack + 0.2);
     }
   }
 
@@ -437,7 +456,7 @@ const arcadeNames = [
 ];
 
 export function shopController(
-  scene: THREE.Scene,
+  scene: THREE.Object3D,
   byId: Map<string, Prop>,
   rig: { washerDrum: THREE.Object3D; vaultWheel: THREE.Object3D },
   ctx: ShopContext,

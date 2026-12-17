@@ -12,12 +12,12 @@ type Goal = {
   read?: 'cash' | 'day';
 };
 export type Line = { who: string; text: string; voice: VoiceGender };
-// intro plays on a chapter's first morning, daily on the others, outro when it is completed.
+// intro plays on a chapter's first morning, daily rotates by day on later mornings, outro when completed.
 type Chapter = {
   title: string;
   goals: Goal[];
   intro: Line[];
-  daily: Line[];
+  daily: Line[][];
   outro: Line[];
   reward: number;
 };
@@ -26,6 +26,11 @@ const boss = (text: string): Line => ({ who: 'Gregory Bacon', text, voice: 'male
 const petrik = (text: string): Line => ({ who: 'Petrik Hop', text, voice: 'male' });
 const phone = (text: string): Line => ({ who: 'The Payphone', text, voice: 'female' });
 const irs = (text: string): Line => ({ who: 'Beverly Talon', text, voice: 'female' });
+const salmon = (text: string): Line => ({ who: 'Sal Monella', text, voice: 'male' });
+const critic = (text: string): Line => ({ who: 'Francine Fork', text, voice: 'female' });
+const arthur = (text: string): Line => ({ who: 'Arthur Crumb', text, voice: 'male' });
+const millicent = (text: string): Line => ({ who: 'Millicent Ledger', text, voice: 'female' });
+const dorothy = (text: string): Line => ({ who: 'Dorothy Lint', text, voice: 'female' });
 
 export const chapters: Chapter[] = [
   {
@@ -47,10 +52,26 @@ export const chapters: Chapter[] = [
       ),
     ],
     daily: [
-      boss(
-        'Your probation continues. You are being observed through several cameras. One of them is a raisin I have chosen to trust.',
-      ),
-      boss('Do the work. Do not become a pigeon. That is the whole of my feedback.'),
+      [
+        boss(
+          'Your probation continues. You are being observed through several cameras. One of them is a raisin I have chosen to trust.',
+        ),
+        boss('Do the work. Do not become a pigeon. That is the whole of my feedback.'),
+      ],
+      [
+        arthur(
+          'Pardon the intrusion. Arthur Crumb, calling from The Loaf across the back road. Your buns remain alarmingly spherical.',
+        ),
+        boss(
+          'Hang up, Arthur. Manager, ignore the baker. Serve customers, hold your cash and stop looking at the parking lot with longing.',
+        ),
+      ],
+      [
+        boss(
+          'Another morning on probation. The sleeping bag appears to have improved your posture. I will be billing you for the lumbar support.',
+        ),
+        boss('Clear the counter, take the money and do not disappoint the raisin.'),
+      ],
     ],
     outro: [
       boss(
@@ -74,8 +95,22 @@ export const chapters: Chapter[] = [
       ),
     ],
     daily: [
-      boss('The IRS still has faith in you. I consider that their first mistake. Their second is the hat.'),
-      boss('File the taxes and serve the public. Nobody has to be audited into a pigeon, again.'),
+      [
+        boss('The IRS still has faith in you. I consider that their first mistake. Their second is the hat.'),
+        boss('File the taxes and serve the public. Nobody has to be audited into a pigeon, again.'),
+      ],
+      [
+        irs(
+          'Beverly Talon on the line. My clipboard is freshly sharpened and the letter M remains available on your keyboard.',
+        ),
+        boss('You heard the eagle. Open the shift report, pay the government and keep my furniture inside the building.'),
+      ],
+      [
+        millicent(
+          'Millicent Ledger, Gravy Bank. Your ledger has been discussed in three separate meetings, none of them warm.',
+        ),
+        boss('Thank you, Millicent. Manager, file the taxes and serve eight tickets before the bank starts charging interest in soup.'),
+      ],
     ],
     outro: [
       irs('Filing received. The notebook is closed, for now. I will return, in spirit and in a larger hat.'),
@@ -98,8 +133,22 @@ export const chapters: Chapter[] = [
       ),
     ],
     daily: [
-      boss('Noon approaches, and it does not care how you feel about it. Please be ready.'),
-      boss('Serve the special at lunch. Make deliveries after dark. A delivered bag is the only thing the town trusts.'),
+      [
+        boss('Noon approaches, and it does not care how you feel about it. Please be ready.'),
+        boss('Serve the special at lunch. Make deliveries after dark. A delivered bag is the only thing the town trusts.'),
+      ],
+      [
+        critic(
+          'Francine Fork, Municipal Gazette. I am watching your noon service from an undisclosed bush. Please season the featured item.',
+        ),
+        boss('Do not feed the bush, Manager. Focus on the lunch tickets and pack tonight’s deliveries properly.'),
+      ],
+      [
+        petrik(
+          'Petrik Hop again. My lawyer says the noon directive is legally binding in four parking stalls. Coo. Excuse me.',
+        ),
+        boss('Somebody cut Petrik’s line. Manager, hit the lunch rush and walk those night bags to Main Street.'),
+      ],
     ],
     outro: [
       boss(
@@ -123,8 +172,22 @@ export const chapters: Chapter[] = [
       ),
     ],
     daily: [
-      boss('A starred order may appear tonight. It may be a neighbour with a doorbell and strong beliefs.'),
-      boss('Jump or crouch for the tip. Do not walk up like a normal person. Normal people are not tipped.'),
+      [
+        boss('A starred order may appear tonight. It may be a neighbour with a doorbell and strong beliefs.'),
+        boss('Jump or crouch for the tip. Do not walk up like a normal person. Normal people are not tipped.'),
+      ],
+      [
+        dorothy(
+          'Dorothy Lint calling from Suds. If you are delivering at night, please keep gravy off the pavement. My customers track it in.',
+        ),
+        boss('Noted, Dorothy. Manager, earn the starred stunt tip after dark and keep the branch standing until day four.'),
+      ],
+      [
+        salmon(
+          'Inspector Sal Monella. Night operations are still subject to municipal sanitation standards. Keep dish soap visible.',
+        ),
+        phone('The salmon has hung up. The star awaits on Main Street tonight. Please stretch before jumping.'),
+      ],
     ],
     outro: [
       phone('The star is satisfied, and it wishes to thank you. It is also a pigeon. I am obliged to end the call.'),
@@ -147,8 +210,22 @@ export const chapters: Chapter[] = [
       ),
     ],
     daily: [
-      boss('Inspection day is near. Please look sharp, smell acceptable and keep your money visible.'),
-      boss('Do not throw buns at me. A trophy is permitted. A trophy in my likeness is expected.'),
+      [
+        boss('Inspection day is near. Please look sharp, smell acceptable and keep your money visible.'),
+        boss('Do not throw buns at me. A trophy is permitted. A trophy in my likeness is expected.'),
+      ],
+      [
+        critic(
+          'Francine Fork. Rumour has it the chairman himself is inspecting soon. I hope your grill has found its dignity.',
+        ),
+        boss('My grill has more dignity than the Gazette, Francine. Manager, hold three hundred dollars and survive my visit.'),
+      ],
+      [
+        irs(
+          'Beverly Talon. Should you fail the chairman’s inspection, my notebook has room for a second footnote.',
+        ),
+        boss('Everyone off my payphone. Manager, stay calm, keep the cash up and greet me professionally when I walk in.'),
+      ],
     ],
     outro: [
       boss(
@@ -175,6 +252,10 @@ const openers = [
   'Good morning. Today is a day of work. The buns will not assemble themselves, and I have asked them.',
   'It is Bacon. Gregory Bacon. Please do not say my full name aloud. It tends to summon the sign.',
   'I am calling from my yacht. The yacht is a bathtub. Please do not make a note of it.',
+  'Good morning. I checked the billboard on my drive in. My monocle still gleams at forty yards.',
+  'Manager. I trust the sleeping bag offered a competitive eight minutes of rest.',
+  'Good morning. The back-road shops are open again. Please do not let the baker criticise our buns.',
+  'It is your chairman. I am calling early so the day understands who owns it.',
 ];
 
 export type StoryState = {
@@ -206,7 +287,13 @@ type Hooks = {
   reward: (amount: number) => void;
   // The call is over, so the shift can start.
   briefed: () => void;
-  shift: () => { day: number; balance: number };
+  shift: () => {
+    day: number;
+    balance: number;
+    taxOwed: number;
+    unpaidDays: number;
+    lunchName: string;
+  };
 };
 
 export class Story {
@@ -288,16 +375,38 @@ export class Story {
       return;
     }
     const chapter = chapters[this.chapter];
-    const day = this.hooks.shift().day;
+    const info = this.hooks.shift();
+    const day = info.day;
     this.heading = 'Chapter ' + (this.chapter + 1) + ' · ' + chapter.title;
-    lines.push(
-      ...(first
-        ? chapter.intro
-        : [
-            { who: 'Gregory Bacon', text: openers[day % openers.length], voice: 'male' as const },
-            ...chapter.daily,
-          ]),
-    );
+    if (first) {
+      lines.push(...chapter.intro);
+    } else {
+      const dailyLines = chapter.daily[(Math.max(1, day) - 1) % chapter.daily.length];
+      lines.push(boss(openers[day % openers.length]), ...dailyLines);
+      if (info.unpaidDays >= 2 && info.taxOwed >= 1) {
+        lines.push(
+          irs(
+            'Brief interruption. You owe ' +
+              Math.ceil(info.taxOwed) +
+              ' dollars in overdue taxes. I am already ironing my pearls.',
+          ),
+        );
+      } else if (info.balance < 0) {
+        lines.push(
+          millicent(
+            'Courtesy call from Gravy Bank. Your balance is negative. Please serve a meal or collect your daily dividend.',
+          ),
+        );
+      } else if (this.chapter >= 2 && info.lunchName) {
+        lines.push(
+          boss(
+            'One operational note. Today’s featured lunch special from noon to fourteen hundred is ' +
+              info.lunchName.toLowerCase() +
+              '. Five extra dollars per order.',
+          ),
+        );
+      }
+    }
     const todo = chapter.goals
       .filter((goal, i) => this.progress[i] < goal.need)
       .map((goal) => goal.text + ', ' + (goal.read === 'cash' ? '$' : '') + goal.need);

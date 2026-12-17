@@ -263,7 +263,7 @@ export const residents = [
   },
 ];
 
-export function visitors(scene: THREE.Scene, byId: Map<string, Prop>, ctx: Context) {
+export function visitors(scene: THREE.Object3D, byId: Map<string, Prop>, ctx: Context) {
   const walkers = residents.map(r => {
     const model = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture(r.image), alphaTest: 0.3 }));
     model.scale.set(1.45, 1.85, 1);

@@ -322,6 +322,8 @@ input:focus-visible {
 /* Career conversations. */
 .talk {
   width: min(460px, calc(100vw - 24px));
+  max-height: calc(100dvh - 20px);
+  overflow-y: auto;
   box-sizing: border-box;
   padding: 16px 18px 18px;
   background: #fff3d4;
@@ -467,4 +469,36 @@ body.story-time #money {
 .talk header [hidden],
 .talk [hidden] {
   display: none;
+}
+/* Compact conversation layout for short landscape phone viewports with four topic buttons. */
+@media (max-height: 520px) {
+  .talk {
+    padding: 10px 14px 12px;
+  }
+  .talk header {
+    margin-bottom: 6px;
+    gap: 8px;
+  }
+  .talk header img,
+  .talk header .phone {
+    width: 42px;
+    height: 42px;
+  }
+  .talk header b {
+    font-size: 21px;
+  }
+  .talk .bubble {
+    min-height: 2.8em;
+    margin-bottom: 8px;
+    padding: 8px 10px;
+    font-size: 14px;
+  }
+  .talk nav {
+    gap: 6px;
+  }
+  .talk nav button {
+    min-height: 38px;
+    padding: 6px 10px;
+    font-size: 13px;
+  }
 }

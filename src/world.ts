@@ -4,6 +4,7 @@ import { plan, bins, pantryIslands } from './layout';
 import { ingredients } from './menu';
 import { checker } from './surfaces';
 import { buildShops } from './shops';
+import { placeholderPosterTexture, wallPosters } from './placeholders';
 import {
   Batch,
   booth,
@@ -405,17 +406,38 @@ export function buildWorld(
   jar.add(rbox(0.07, 0.1, 0.03, 0.005), std(0x63a65e), 0.03, 0.08, -0.02, 0, -0.4, -0.15);
   place(jar.build(), 3.65, 1.05, 8.95);
 
-  hide(box('employee-plaque', 'Employee of the Month', -10.8, 2.2, 11.4, 0.14, 1.15, 0.9, 0xd4a62a));
-  detail(-10.82, 2.2, 11.4, 0.08, 1.12, 0.88, 0xd4a62a);
-  detail(-10.77, 2.2, 11.4, 0.05, 0.96, 0.74, 0x192f3c);
+  hide(box('employee-plaque', 'Employee of the Month', -10.8, 2.05, 10.1, 0.14, 1.15, 0.9, 0xd4a62a));
+  detail(-10.82, 2.05, 10.1, 0.08, 1.12, 0.88, 0xd4a62a);
+  detail(-10.77, 2.05, 10.1, 0.05, 0.96, 0.74, 0x192f3c);
   const plaqueFace = new THREE.Mesh(
     new THREE.PlaneGeometry(0.62, 0.74),
     new THREE.MeshBasicMaterial({ map: bossArt, transparent: true, side: THREE.DoubleSide }),
   );
   plaqueFace.rotation.y = Math.PI / 2;
-  plaqueFace.position.set(-10.73, 2.26, 11.4);
+  plaqueFace.position.set(-10.73, 2.11, 10.1);
   scene.add(plaqueFace);
-  text('EMPLOYEE OF MONTH', -10.72, 1.82, 11.4, 66, 0xffcf46, Math.PI / 2, 0.74, 2);
+  text('EMPLOYEE OF MONTH', -10.71, 1.67, 10.1, 66, 0xffcf46, Math.PI / 2, 0.74, 2);
+
+  // Wall posters inside the branch, sized to the 546x1024 (3x3) sheet cell ratio (~0.533).
+  const wallPoster = (id: string, x: number, y: number, z: number, yaw: number, w = 1.07, h = 2.0) => {
+    const spec = wallPosters[id];
+    const facingZ = Math.abs(Math.sin(yaw)) < 0.5;
+    hide(box(spec.id, spec.name, x, y, z, facingZ ? w : 0.12, h, facingZ ? 0.12 : w, 0x262228, false, spec.line));
+    const frame = detail(x, y, z, facingZ ? w + 0.08 : 0.06, h + 0.08, facingZ ? 0.06 : w + 0.08, 0x262228);
+    void frame;
+    const art = new THREE.Mesh(
+      new THREE.PlaneGeometry(w, h),
+      new THREE.MeshBasicMaterial({ map: placeholderPosterTexture(spec), side: THREE.DoubleSide }),
+    );
+    art.rotation.y = yaw;
+    art.position.set(x + Math.sin(yaw) * 0.045, y, z + Math.cos(yaw) * 0.045);
+    scene.add(art);
+  };
+  wallPoster('poster-kitchen-safety', -10.82, 2.45, 4.5, Math.PI / 2);
+  wallPoster('poster-slop-pyramid', -10.82, 2.45, 6.8, Math.PI / 2);
+  wallPoster('poster-combo-promo', 10.82, 2.45, 10.1, -Math.PI / 2);
+  wallPoster('poster-gregory-motivate', -2.45, 2.45, -0.82, 0, 0.99, 1.85);
+  wallPoster('poster-health-grade', 2.45, 2.8, -0.82, 0, 0.99, 1.85);
 
   hide(box('suggestion-box', 'Suggestion box', -2.3, 1.42, 16.75, 0.48, 0.56, 0.32, teal));
   const sug = new Batch();
@@ -841,11 +863,9 @@ export function buildWorld(
     [17.5, 27],
     [-22, 26.5],
     [22, 26.5],
-    [-15, -27],
-    [15, -27],
+    [0, -29.5],
     [-15, -9],
     [18, -9],
-    [8, -27],
   ].entries())
     tree(x, z, i);
 
@@ -901,7 +921,7 @@ export function buildWorld(
   const gardens = new Batch();
   const block = new THREE.BoxGeometry();
   const picket = std(0xffedc7);
-  for (const x of [-40, -24, -8, 8, 24, 40]) tree(x, 44, Math.abs(x) / 8);
+  for (const x of [-40, -24, -8, 8, 24, 40]) tree(x, x === -8 ? 45.8 : 44, Math.abs(x) / 8);
   for (const [i, h] of plan.houses.entries()) {
     const doorZ = h.z - h.side * 4.05;
     box('house-' + i, h.name, h.x, 2.6, h.z, 9, 5.2, 8, h.color, false, 'Somebody lives here. Allegedly.');
@@ -949,7 +969,8 @@ export function buildWorld(
     for (const y of [0.55, 2.42, 2.91])
       landscape.add(block, timber, 0, y, z, 0, 0, 0, 96, 0.14, 0.31);
     for (let i = -10; i <= 10; i++) {
-      const offset = 4 + 3 * Math.sin(i * 42);
+      // Keep rear pine groves far enough behind the timber fence that branches never poke into the back-road shops.
+      const offset = (side < 0 ? 7.5 : 4) + 3 * Math.sin(i * 42);
       grove(i * 5, z + side * offset, i + side);
       const row = 10 + i * 5;
       if (Math.abs(row + 18) > 6 && Math.abs(row - 35) > 6)
@@ -960,7 +981,7 @@ export function buildWorld(
       landscape.add(ridge, hill, i * 6, -2, z + side * (19 + offset), 0, i, 0, 20, height, 17);
       landscape.add(ridge, hill, side * (74 + offset), -2, 10 + i * 6, 0, i, 0, 17, height, 20);
     }
-    for (const x of [side * 36, side * 30]) tree(x, -28, 1);
+    for (const x of [side * 39, side * 34]) tree(x, -28.5, 1);
     for (const z of [-18, 35]) {
       const x = side * 42;
       box('edge-post-' + x + '-' + z, 'Town limits', x, 1.45, z - 4.65, 0.14, 2.9, 0.14, 0x495348);

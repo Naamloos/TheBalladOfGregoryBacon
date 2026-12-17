@@ -62,12 +62,23 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x99d9ed);
 // Phones and tablets get a lighter renderer: no antialiasing or shadows, shorter view distance.
 const mobile = matchMedia('(pointer:coarse)').matches;
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 scene.fog = new THREE.Fog(0xffe2bf, mobile ? 18 : 22, mobile ? 46 : 61);
 const camera = new THREE.PerspectiveCamera(76, 1, 0.035, mobile ? 52 : 90);
-const titleCamera = new THREE.PerspectiveCamera(64, 1, 0.1, 90);
-titleCamera.position.set(0, 5.5, 37);
-titleCamera.lookAt(0, 4.5, 17);
+const titleCamera = new THREE.PerspectiveCamera(64, 1, 0.1, 105);
+const titleTarget = new THREE.Vector3(0, 3.8, 8);
+const titleRadius = mobile ? 25 : 28;
+function updateTitleCamera(elapsedSeconds: number) {
+  const angle = reducedMotion ? 0 : elapsedSeconds * 0.11;
+  titleCamera.position.set(
+    titleTarget.x + Math.sin(angle) * titleRadius,
+    10.8 - Math.cos(angle) * 2.6,
+    titleTarget.z + Math.cos(angle) * titleRadius,
+  );
+  titleCamera.lookAt(titleTarget);
+}
 let title = true;
+let titleTime = 0;
 const renderer = new THREE.WebGLRenderer({
   canvas: document.querySelector('#game')!,
   antialias: false,
@@ -282,24 +293,28 @@ for (let i = 0; i < 3; i++) {
 box('car', 'Drive-through car', plan.carX, 0.69, 23, 1.87, 0.88, 4, 0xffffff).visible = false;
 box('driver', 'Driver', plan.carX - 0.47, 1.27, 23, 0.42, 2, 1.02, 0xffffff).visible = false;
 await loadingStep('Hiring the staff…', 0.65);
+function resetPlayerToSpawn() {
+  held = undefined;
+  flights.clear();
+  vertical = grace = jumpQueue = 0;
+  momentum.setScalar(0);
+  bob = 0;
+  height = standing;
+  eyeHeight = 2 * height - 0.15;
+  capsule.setShape(new R.Capsule(height - radius, radius));
+  controls.yaw = Math.PI;
+  controls.pitch = 0;
+  player.setTranslation(spawn, true);
+  player.setNextKinematicTranslation(spawn);
+  view();
+}
 const service = startService(
   scene,
   props,
   say,
   controls.suspend,
   speak,
-  () => {
-    held = undefined;
-    flights.clear();
-    vertical = grace = jumpQueue = 0;
-    momentum.setScalar(0);
-    bob = 0;
-    controls.yaw = Math.PI;
-    controls.pitch = 0;
-    player.setTranslation(spawn, true);
-    player.setNextKinematicTranslation(spawn);
-    view();
-  },
+  resetPlayerToSpawn,
   { rig: worldRig, setLights: renderScene.setLights, iceCubes },
 );
 await loadingStep('Greasing the walls…', 0.85);
@@ -327,7 +342,6 @@ const standing = 0.9;
 const low = 0.54;
 let height = standing;
 const momentum = new THREE.Vector3();
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let stride = 0,
   bob = 0,
   eyeHeight = standing * 2 - 0.15;
@@ -575,25 +589,45 @@ function interact() {
     : undefined;
   const aim = held ? service.aim(held, camera.position, direction) : undefined;
   const action = nearby && service.hint(nearby.id, held);
-  const use = touch ? 'Use' : 'E';
-  const grab = touch ? 'Grab' : 'G';
   let hint = '';
-  if (staged) hint = (touch ? 'Grab' : 'LMB') + ' · ' + staged.item.name + '   /   ' + use + ' · Cook';
-  else if (aim) hint = (touch ? 'Throw' : 'LMB / F') + ' · ' + aim.label;
-  else if (nearby?.body && !held) hint = (touch ? 'Grab' : 'LMB') + ' · ' + (action || nearby.name);
+  if (staged)
+    hint = touch
+      ? 'GRAB · ' + staged.item.name + '  /  COOK'
+      : 'LMB · ' + staged.item.name + '   /   E · Cook';
+  else if (aim) hint = (touch ? 'THROW' : 'LMB / F') + ' · ' + aim.label;
+  else if (nearby?.body && !held) hint = (touch ? 'GRAB' : 'LMB') + ' · ' + (action || nearby.name);
   else if (action && !nearby?.body)
-    hint =
-      (held && nearby && service.acceptsDrop(nearby.id, held) ? grab + ' / ' + use : use) + ' · ' + action;
-  else if (held) hint = held.name + '  /  ' + grab + ' Drop · ' + (touch ? 'Throw' : 'F Throw');
+    hint = touch
+      ? 'USE · ' + action
+      : (held && nearby && service.acceptsDrop(nearby.id, held) ? 'G / E' : 'E') + ' · ' + action;
+  else if (held) hint = touch ? held.name : held.name + '  /  G Drop · F Throw';
 
   const karate = !held && !staged && nearby?.id === 'irs-agent' && service.canPunch();
-  controls.showKarate(karate);
+  const canGive = !!(held && nearby && service.acceptsDrop(nearby.id, held));
+  controls.setTouchState(
+    karate
+      ? { mainLabel: 'KARATE', mainAction: 'throw', mainTone: 'karate', mainReady: true, altLabel: 'PAY', altAction: 'use' }
+      : staged
+        ? { mainLabel: 'GRAB', mainAction: 'grab', mainTone: 'grab', mainReady: true, altLabel: 'COOK', altAction: 'use' }
+        : held
+          ? {
+              mainLabel: 'THROW',
+              mainAction: 'throw',
+              mainTone: 'throw',
+              mainReady: true,
+              altLabel: canGive ? 'USE' : 'DROP',
+              altAction: canGive ? 'use' : 'grab',
+            }
+          : nearby?.body
+            ? { mainLabel: 'GRAB', mainAction: 'grab', mainTone: 'grab', mainReady: true, altLabel: '', altAction: '' }
+            : { mainLabel: 'USE', mainAction: 'use', mainTone: 'use', mainReady: !!nearby, altLabel: '', altAction: '' },
+  );
   const punch = service.punchTime;
   const pose = punch >= 0
     ? punch < 0.26 ? 'jab' : punch < 0.34 ? 'guard' : punch < 0.63 ? 'cross' : 'guard'
     : held ? 'carry' : karate ? 'guard' : performance.now() < throwingUntil ? 'throw' : 'idle';
   if (hands.className !== pose) hands.className = pose;
-  if (karate) hint += touch ? ' / KARATE' : ' / F · Karate';
+  if (karate) hint = touch ? 'Beverly Talon · KARATE or PAY' : hint + ' / F · Karate';
   outline.visible = !!(nearby?.body && !held);
   if (outline.visible && nearby) outline.setFromObject(nearby.mesh);
   if (staged) {
@@ -608,7 +642,20 @@ function interact() {
     const point = staged
       ? staged.piece.getWorldPosition(new THREE.Vector3())
       : new THREE.Vector3().copy(ray.pointAt(hit?.timeOfImpact ?? 10));
-    const inside = Math.abs(point.x) <= plan.wall + 0.2 && point.z >= -1.2 && point.z <= 17.2;
+    const areaOf = (pt: THREE.Vector3) => {
+      if (Math.abs(pt.x) <= plan.wall + 0.2 && pt.z >= -1.2 && pt.z <= 17.2)
+        return pt.z < plan.counterZ ? 'Kitchen' : 'Dining Room';
+      if (pt.x > plan.wall && pt.x < 15 && pt.z >= -1.5 && pt.z <= 17.5) return 'Drive-Through';
+      if (pt.z <= -25.2 && pt.z >= -32.8) {
+        if (Math.abs(pt.x + 23) <= 6.2) return 'Gravy Bank';
+        if (Math.abs(pt.x + 9) <= 6.2) return 'The Loaf';
+        if (Math.abs(pt.x - 9) <= 6.2) return 'Bait & Bytes';
+        if (Math.abs(pt.x - 23) <= 6.2) return 'Suds';
+      }
+      if (pt.x >= -8.6 && pt.x <= -5.8 && pt.z >= -9 && pt.z <= -6.2) return 'Staff Restroom';
+      if (pt.z >= 28.5) return 'Main Street';
+      return 'Parking Lot';
+    };
     controls.pause();
     openNotes(
       say,
@@ -617,11 +664,12 @@ function interact() {
             targetId: annotated?.id ?? 'scenery',
             type: annotated ? (annotated.body ? 'prop' : 'fixture') : 'location',
             name: annotated?.name ?? 'Scenery',
-            area: inside ? 'Restaurant' : 'Outside',
+            area: areaOf(point),
             position: (staged ? point : (annotated?.mesh.position ?? point)).toArray(),
             hit: point.toArray(),
             player: playerPosition(),
             view: direction.toArray(),
+            ...service.noteMeta(),
           }
         : undefined,
     );
@@ -705,12 +753,27 @@ const shiftSave = localShift(
     height = p.height;
     eyeHeight = 2 * height - 0.15;
     capsule.setShape(new R.Capsule(height - radius, radius));
-    // Older saves can be inside a newly placed building.
-    const blocked = [...props.values()].some(({ id, mesh }) =>
-      (id.startsWith('house-') || id.startsWith('shop-')) &&
-      new THREE.Box3().setFromObject(mesh).containsPoint(new THREE.Vector3(p.x, p.y, p.z)));
+    // Older saves can be out of bounds or inside a newly placed building/fixture.
+    const outOfBounds =
+      p.y < -2 ||
+      Math.abs(p.x) > plan.town.end ||
+      p.z <= plan.town.back ||
+      p.z >= plan.town.front;
+    const blocked =
+      outOfBounds ||
+      [...props.values()].some(
+        ({ id, mesh }) =>
+          (id.startsWith('house-') ||
+            id.startsWith('shop-') ||
+            id.startsWith('restroom-') ||
+            id === 'ice-vending' ||
+            id === 'water-kiosk' ||
+            id === 'back-dumpster') &&
+          new THREE.Box3().setFromObject(mesh).containsPoint(new THREE.Vector3(p.x, p.y, p.z)),
+      );
     player.setTranslation(blocked ? spawn : p, true);
     player.setNextKinematicTranslation(blocked ? spawn : p);
+    if (blocked) say('Restored behind the restaurant so you are not stuck inside scenery.');
     vertical = p.vertical;
     controls.yaw = p.yaw;
     controls.pitch = p.pitch;
@@ -731,6 +794,10 @@ const shiftSave = localShift(
   () => service.storyState(),
 );
 controls.onNotes = () => openNotes(say);
+controls.onUnstuck = () => {
+  resetPlayerToSpawn();
+  say('Moved back behind the restaurant.');
+};
 const saveShift = shiftSave.save;
 controls.titleFor(
   shiftSave.endlessDay,
@@ -744,6 +811,7 @@ controls.titleFor(
 // Continue restores the save; New game and Tutorial keep the untouched world loaded with the page.
 controls.onStart = (mode, kind) => {
   title = false;
+  service.setNpcsVisible(true);
   theme.stop();
   const story = shiftSave.begin(kind, mode !== 'continue');
   if (mode === 'tutorial') service.beginTutorial();
@@ -762,6 +830,7 @@ let playing = false;
 let previous = performance.now();
 let elapsed = 0;
 let drawn = false;
+updateTitleCamera(0);
 view();
 service.sync(camera);
 renderer.setAnimationLoop((now) => {
@@ -775,8 +844,13 @@ renderer.setAnimationLoop((now) => {
       saveShift();
     }
   }
+  const dtFrame = Math.min(0.1, Math.max(0, (now - previous) / 1000));
   if (running) tuneResolution(now - previous);
-  elapsed = running ? elapsed + Math.min(0.1, (now - previous) / 1000) : 0;
+  elapsed = running ? elapsed + dtFrame : 0;
+  if (title) {
+    titleTime += dtFrame;
+    updateTitleCamera(titleTime);
+  }
   previous = now;
   if (running) {
     controls.update();

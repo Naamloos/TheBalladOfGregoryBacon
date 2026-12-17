@@ -168,40 +168,163 @@
   color: #a72c25;
   margin-left: 7px;
 }
-.slop-touch {
+/* Streamlined mobile touch controls (single source of truth). */
+.stick {
+  position: fixed;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  width: 108px;
+  height: 108px;
+  border: 2px solid #fff8;
+  border-radius: 50%;
+  background: #12213466;
+  box-shadow: inset 0 0 0 2px #0003;
+  z-index: 10;
+  transition: border-color 120ms, box-shadow 120ms;
+}
+.stick.sprint {
+  border-color: #f6ba41;
+  box-shadow: 0 0 14px #f6ba4188;
+}
+.stick i {
+  display: block;
+  margin: 32px;
+  width: 44px;
+  height: 44px;
+  background: #fff4d8cc;
+  border-radius: 50%;
+}
+.slop-touch,
+.slop-touch-bar {
   position: fixed;
   z-index: 21;
-  right: 16px;
-  bottom: 18px;
   display: none;
-  grid-template-columns: repeat(3, 60px);
-  gap: 7px;
   touch-action: none;
+  user-select: none;
+}
+.slop-touch {
+  right: max(14px, env(safe-area-inset-right));
+  bottom: max(14px, env(safe-area-inset-bottom));
+  grid-template-columns: 60px 76px;
+  grid-template-rows: 54px 76px;
+  align-items: center;
+  justify-items: center;
+  gap: 10px;
 }
 .slop-touch button {
-  min-height: 48px;
-  border: 2px solid #17263b;
-  background: #f4dfb6;
+  border: 3px solid #17263b;
+  border-radius: 999px;
+  background: #f4dfb6e8;
   color: #17263b;
-  box-shadow: 3px 3px #a72c25;
+  box-shadow: 0 3px 0 #17263b;
   font:
-    400 11px 'Luckiest Guy',
+    400 12px 'Luckiest Guy',
     Impact,
     sans-serif;
+  letter-spacing: 0.03em;
+  touch-action: none;
+  padding: 0 8px;
+}
+.slop-touch .touch-crouch {
+  grid-column: 1;
+  grid-row: 1;
+}
+.slop-touch .touch-jump {
+  grid-column: 2;
+  grid-row: 1;
+}
+.slop-touch .touch-jump,
+.slop-touch .touch-crouch {
+  width: 54px;
+  height: 54px;
+  font-size: 11px;
+}
+.slop-touch .touch-crouch.active {
+  background: #f6ba41;
+  border-color: #a72c25;
+}
+.slop-touch .touch-alt {
+  grid-column: 1;
+  grid-row: 2;
+  width: 60px;
+  height: 50px;
+  font-size: 12px;
+  background: #fff3d4f0;
+}
+.slop-touch .touch-alt[hidden] {
+  display: none;
+}
+.slop-touch .touch-main {
+  grid-column: 2;
+  grid-row: 2;
+  width: 76px;
+  height: 76px;
+  font-size: 15px;
+  border-width: 3px;
+  background: #35be93;
+  color: #10202e;
+}
+.slop-touch .touch-main[data-tone='grab'] {
+  background: #f6ba41;
+  color: #17263b;
+}
+.slop-touch .touch-main[data-tone='throw'] {
+  background: #e67a35;
+  color: #fff6e0;
+}
+.slop-touch .touch-main[data-tone='karate'] {
+  background: #c93632;
+  color: #fff4d8;
+}
+.slop-touch .touch-main.idle {
+  opacity: 0.62;
+}
+.slop-touch button:active,
+.slop-touch-bar button:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+.slop-touch-bar {
+  left: 50%;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  gap: 8px;
+}
+.slop-touch-bar button {
+  min-width: 48px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 2px solid #fff4d688;
+  border-radius: 999px;
+  background: #122134dd;
+  color: #fff4d8;
+  box-shadow: 0 2px 0 #0a122088;
+  font:
+    400 12px 'Luckiest Guy',
+    Impact,
+    sans-serif;
+  letter-spacing: 0.04em;
   touch-action: none;
 }
-.slop-touch button:active {
-  background: #e6ad3d;
-}
-.slop-screen:not(.hidden) ~ .slop-touch {
-  display: none;
+.slop-screen:not(.hidden) ~ .slop-touch,
+.slop-screen:not(.hidden) ~ .slop-touch-bar {
+  display: none !important;
 }
 @media (pointer: coarse) {
   .slop-touch {
     display: grid;
   }
+  .slop-touch-bar {
+    display: flex;
+  }
 }
-@media (max-width: 600px) {
+.touch-play .slop-screen.hidden ~ .slop-touch {
+  display: grid;
+}
+.touch-play .slop-screen.hidden ~ .slop-touch-bar {
+  display: flex;
+}
+@media (max-width: 600px), (max-height: 460px) {
   .slop-card {
     width: calc(100vw - 24px);
   }
@@ -215,14 +338,33 @@
     padding-top: 10px;
   }
   .slop-touch {
-    right: 7px;
-    bottom: 7px;
-    grid-template-columns: repeat(3, 48px);
-    gap: 5px;
+    right: max(10px, env(safe-area-inset-right));
+    bottom: max(10px, env(safe-area-inset-bottom));
+    grid-template-columns: 54px 66px;
+    grid-template-rows: 48px 66px;
+    gap: 8px;
   }
-  .slop-touch button {
-    min-height: 42px;
-    font-size: 9px;
+  .slop-touch .touch-jump,
+  .slop-touch .touch-crouch {
+    width: 48px;
+    height: 48px;
+    font-size: 10px;
+  }
+  .slop-touch .touch-alt {
+    width: 54px;
+    height: 44px;
+    font-size: 11px;
+  }
+  .slop-touch .touch-main {
+    width: 66px;
+    height: 66px;
+    font-size: 13px;
+  }
+  .slop-touch-bar button {
+    min-width: 42px;
+    min-height: 32px;
+    padding: 0 9px;
+    font-size: 11px;
   }
 }
 @media (max-height: 500px) {
@@ -239,6 +381,23 @@
   }
   .slop-kicker {
     font-size: 14px;
+  }
+  .slop-page h2 {
+    margin: 2px 0 6px;
+    font-size: 18px;
+  }
+  .sensitivity {
+    margin-top: 4px;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .slop-page > button {
+    margin-top: 8px;
+    padding: 6px 18px;
+    font-size: 14px;
+  }
+  .slop-page > .slop-wipe {
+    margin-top: 10px;
   }
 }
 

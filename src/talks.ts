@@ -435,6 +435,8 @@ const faces: Record<string, string> = {
   'Gregory Bacon': '/gregory-full.png',
   'Petrik Hop': '/petrik.png',
   'Beverly Talon': '/irs.png',
+  'Sal Monella': '/inspector.png',
+  'Francine Fork': '/critic.png',
   'Gail Mail': '/gail-mail.png',
   'Jack Track': '/jack-track.png',
   'Brenda Loaf': '/brenda-loaf.png',

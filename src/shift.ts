@@ -22,8 +22,14 @@ export class Shift {
   rejected = 0;
   markup = 0;
   combo = 0;
+  bestCombo = 0;
   expired = 0;
   bonus = 0;
+  // Daily rush recap counters (reset each morning; migrated to 0 for older saves).
+  lunchServed = 0;
+  lunchPay = 0;
+  dinnerStreaks = 0;
+  dinnerPay = 0;
   // Daily: junk spending, Gregory's verdicts and tax payments or IRS penalties.
   personal = 0;
   boss = 0;
@@ -31,10 +37,14 @@ export class Shift {
   // Carried across days: 10% of every sale is owed until filed.
   taxOwed = 0;
   unpaidDays = 0;
+  get lunchItem() {
+    return lunchRotation[(this.day - 1) % lunchRotation.length];
+  }
+  get lunchName() {
+    return ingredients[this.lunchItem];
+  }
   get lunch() {
-    return !this.night && this.minutes >= 720 && this.minutes < 840
-      ? lunchRotation[(this.day - 1) % lunchRotation.length]
-      : '';
+    return !this.night && this.minutes >= 720 && this.minutes < 840 ? this.lunchItem : '';
   }
   get dinner() {
     return !this.night && this.minutes >= 1080 && !this.late;
@@ -90,7 +100,8 @@ export class Shift {
     this.expenses = 0;
     this.personal = this.boss = this.taxes = 0;
     if (this.taxOwed >= 1) this.unpaidDays++;
-    this.combo = this.expired = this.bonus = 0;
+    this.combo = this.bestCombo = this.expired = this.bonus = 0;
+    this.lunchServed = this.lunchPay = this.dinnerStreaks = this.dinnerPay = 0;
     this.rejected = 0;
   }
   private shownBalance?: number;
@@ -137,6 +148,25 @@ export class Shift {
       (this.taxes ? row('Taxes and penalties', -this.taxes) : '') +
       row('Net income', this.net) +
       row('Cash on hand', this.balance);
+    const lunchStatus =
+      this.lunchServed > 0
+        ? `× ${this.lunchServed} · ${dollars(this.lunchPay)}`
+        : this.minutes < 720
+          ? '12:00–14:00'
+          : 'None served';
+    const dinnerProgress = this.dinner ? ` (${this.combo % dinnerGoal}/${dinnerGoal})` : '';
+    const dinnerStatus =
+      this.dinnerStreaks > 0
+        ? `× ${this.dinnerStreaks} · ${dollars(this.dinnerPay)}${dinnerProgress}`
+        : this.dinner
+          ? `0 streaks${dinnerProgress}`
+          : this.minutes < 1080
+            ? '18:00–20:00'
+            : 'None completed';
+    const recap =
+      `<div><span>Lunch (${this.lunchName})</span><b>${lunchStatus}</b></div>` +
+      `<div><span>Dinner streaks (×${dinnerGoal})</span><b>${dinnerStatus}</b></div>` +
+      `<div><span>Best combo · Tips & bonuses</span><b>${this.bestCombo > 1 ? '×' + this.bestCombo : '—'} · ${dollars(this.bonus)}</b></div>`;
     const phase = this.night
       ? 'Night. Deliver, explore, then sleep in your sleeping bag.'
       : this.late
@@ -144,7 +174,8 @@ export class Shift {
         : 'Doors close at 20:00. Night deliveries follow.';
     dialog.innerHTML = `<form method="dialog"><header>DAY ${this.day} · ${this.time}<button aria-label="Close">×</button></header>
       <h2>Shift report</h2><section>${statement}</section>
-      <p>${this.rejected} rejected · ${this.expired} left · ${dollars(this.bonus)} in tips and bonuses · ${phase}</p>
+      <h3>Rush recap</h3><section class="recap">${recap}</section>
+      <p>${this.rejected} rejected · ${this.expired} left · ${phase}</p>
       <label>Menu adjustment <b></b><input type="range" min="-25" max="75" step="5" value="${this.markup}"></label>
       <p class="quote"></p>
       <p>New orders only. Higher prices slow the next arrival. Supplies can be bought on credit.</p>

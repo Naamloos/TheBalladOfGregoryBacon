@@ -9,6 +9,9 @@ export type Snapshot = {
   hit: number[];
   player: number[];
   view: number[];
+  day?: number;
+  phase?: string;
+  mode?: string;
 };
 
 type Note = Snapshot & { id: string; timestamp: string; text: string };
@@ -16,6 +19,10 @@ const database = 'slopperia-notes';
 
 function openDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
+    if (typeof indexedDB === 'undefined') {
+      reject(new Error('IndexedDB unavailable'));
+      return;
+    }
     const request = indexedDB.open(database, 1);
     request.onupgradeneeded = () => request.result.createObjectStore('notes', { keyPath: 'id' });
     request.onsuccess = () => resolve(request.result);
@@ -91,8 +98,10 @@ export function openNotes(speak: (line: string) => void, snapshot?: Snapshot): v
   const context = dialog.querySelector('.sn-context')!;
   const status = dialog.querySelector('.sn-status')!;
   const textarea = dialog.querySelector('textarea')!;
-  if (snapshot) context.textContent = `${snapshot.name} · ${snapshot.area} · ${snapshot.targetId}`;
-  else {
+  if (snapshot) {
+    const meta = snapshot.day ? ` · Day ${snapshot.day}${snapshot.phase ? ` (${snapshot.phase})` : ''}` : '';
+    context.textContent = `${snapshot.name} · ${snapshot.area} · ${snapshot.targetId}${meta}`;
+  } else {
     context.textContent = 'Review saved notes and export them as JSON.';
     dialog.querySelector('.sn-label')!.remove();
     textarea.remove();
@@ -120,10 +129,11 @@ export function openNotes(speak: (line: string) => void, snapshot?: Snapshot): v
     }
     try {
       await save({ ...snapshot!, id: createId(), timestamp: new Date().toISOString(), text });
+      textarea.value = '';
       announce('Note saved.');
       await refresh();
     } catch {
-      announce('Could not save note.');
+      announce('Could not save note. Browser storage may be blocked.');
     }
   });
   // Two clicks: the first arms the button so a stray tap cannot wipe every note.
@@ -155,7 +165,7 @@ export function openNotes(speak: (line: string) => void, snapshot?: Snapshot): v
       link.href = url;
       link.download = 'slopperia-notes.json';
       link.click();
-      URL.revokeObjectURL(url);
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       announce('Export downloaded.');
     } catch {
       announce('Could not export notes.');

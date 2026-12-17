@@ -40,7 +40,11 @@ export function startService(
   let active = front,
     clock = 0,
     reaction = 0;
-  const guests = customers(scene, byId, lanes);
+  // Keep all NPC cutouts in a single group hidden on the title screen until play begins.
+  const npcs = new THREE.Group();
+  npcs.visible = false;
+  scene.add(npcs);
+  const guests = customers(npcs, byId, lanes);
   orders.seated = guests.seated;
   // Payphone purchases still in the world, and the Gregory Bacon and IRS visits.
   const owned = new Set<string>();
@@ -52,7 +56,13 @@ export function startService(
       shift.boss += amount;
       shift.render();
     },
-    shift: () => ({ day: shift.day, balance: shift.balance }),
+    shift: () => ({
+      day: shift.day,
+      balance: shift.balance,
+      taxOwed: shift.taxOwed,
+      unpaidDays: shift.unpaidDays,
+      lunchName: shift.lunchName,
+    }),
     briefed: () => say(shift.late ? 'Back to work.' : 'Day ' + shift.day + ' begins. Doors open.'),
   });
   // Hidden from enumeration so snapshots of the shift never include the hook.
@@ -65,7 +75,7 @@ export function startService(
     enumerable: false,
   });
   const criticPool = ['bun', 'cheese', 'pickle-jar', 'beans', 'soda-cup', 'eyeball', 'soap', 'sponge', 'battery', 'mustard', 'ketchup'];
-  const callers = visitors(scene, byId, {
+  const callers = visitors(npcs, byId, {
     shift,
     story: (event) => story.note(event),
     dialogue: (name, line, voice) => dialogue(name, line, voice),
@@ -107,7 +117,7 @@ export function startService(
       shift.render();
     },
   });
-  const shops = shopController(scene, byId, world.rig, {
+  const shops = shopController(npcs, byId, world.rig, {
     shift,
     dialogue: (name, line, voice) => dialogue(name, line, voice),
     say,
@@ -185,7 +195,7 @@ export function startService(
   const wantsJump = (d: Delivery) => d.person % 2 === 0;
   const doorstep = new THREE.Sprite(new THREE.SpriteMaterial({ alphaTest: 0.32 }));
   doorstep.visible = false;
-  scene.add(doorstep);
+  npcs.add(doorstep);
   let greeted: Delivery | undefined;
   let impressed: Delivery | undefined;
   // One physical bag per house; a packed delivery enables its bag on the bagging table.
@@ -377,9 +387,17 @@ export function startService(
   }
   function collectPayment(lane: Ticket) {
     shift.combo = shift.dinner ? shift.combo + 1 : Math.min(5, shift.combo + 1);
+    if (shift.combo > shift.bestCombo) shift.bestCombo = shift.combo;
     const tip = Math.floor((4 * lane.patience) / lane.budget) + Math.min(5, shift.combo) - 1;
     const streak = shift.dinner && shift.combo % dinnerGoal === 0;
     const extra = streak ? dinnerBonus : lane.items.includes(shift.lunch) ? lunchBonus : 0;
+    if (streak) {
+      shift.dinnerStreaks++;
+      shift.dinnerPay += dinnerBonus;
+    } else if (extra) {
+      shift.lunchServed++;
+      shift.lunchPay += lunchBonus;
+    }
     shift.bonus += tip + extra;
     const total = lane.price + tip + extra;
     shift.pay(lane.lane, total);
@@ -987,8 +1005,8 @@ export function startService(
     orders.next = data.next;
     orders.persons = data.persons;
     orders.recipes = data.recipes;
-    active = lanes[data.selected];
-    focus = grills[data.focus];
+    active = lanes[data.selected] ?? front;
+    focus = grills[data.focus] ?? grills[0];
     recall();
     grills.forEach((g, i) => {
       const batch = data.batches[i];
@@ -1083,6 +1101,27 @@ export function startService(
     },
     get speedMultiplier() {
       return fixtures.speedMultiplier;
+    },
+    setNpcsVisible(visible: boolean) {
+      npcs.visible = visible;
+    },
+    noteMeta() {
+      const guided = !!tutorial && !tutorial.finished;
+      return {
+        day: shift.day,
+        mode: guided ? 'tutorial' : story.active ? 'career' : 'endless',
+        phase: guided
+          ? 'tutorial'
+          : story.waiting
+            ? 'story'
+            : shift.night
+              ? 'night'
+              : shift.late
+                ? 'closing'
+                : shift.rush
+                  ? 'rush'
+                  : 'day',
+      };
     },
     beginTutorial,
     hitVisitor(id: string, item: Prop) {

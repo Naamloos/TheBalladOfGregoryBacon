@@ -548,6 +548,97 @@ Implemented Priority 5 audio atmosphere, enterable back-road shops with four new
 
 Playtest the new audio sliders/ambience, the four enterable back-road shops (Endless and Career story time), the light switch, the Ice Cube Vending Machine / Luxury Water Buyback loop, and all new fixtures at `http://localhost:5173/?testing=1`. Once verified, next proposed implementation is either generating/cutting out final art for the four shopkeepers or adding a shift-report rush recap and day-specific Career payphone briefings.
 
+## 2026-12-17 — NPC-free 3D orbiting title screen
+
+Moved all NPC visuals (customers, drive-through cars/drivers, booth diners, special visitors, sidewalk residents including Jack Track, shopkeepers and doorstep sprites) into a single `THREE.Group` inside `src/service.ts` that stays hidden while the title screen is active and becomes visible on start (`service.setNpcsVisible(true)`). Updated `titleCamera` in `src/main.ts` to orbit smoothly in 3D around the restaurant and town `(0, 3.8, 8)` with a gentle elevation sweep (`y = 8.2` front hero angle up to `13.4` over the rear lot and shops), staying stationary when `prefers-reduced-motion` is set.
+
+- **Files updated:** `src/main.ts`, `src/service.ts`, `src/customers.ts`, `src/visitors.ts`, `src/shops.ts`, `ROADMAP.md`, `DEVLOG.md`.
+- **New dependencies:** None.
+- **Validation status:** Not run (diff inspected only; no build, type check or browser playthrough executed).
+- **Blockers:** None.
+
+### Proposed next plan awaiting approval
+
+Playtest the orbiting NPC-free title screen along with the new ambience, enterable back-road shops and fixtures at `http://localhost:5173/?testing=1`. On `continue`, add shift-report rush recaps and day-specific Career payphone briefings (or generate final cutouts for the four shopkeepers).
+
+## 2026-12-17 — Shop tree clearances, Employee of the Month placement, and wall poster placeholders
+
+- **Trees clear of shops (`src/world.ts`):** Removed the three trees that sat inside or against The Loaf and Bait & Bytes (`[-15, -27]`, `[15, -27]`, `[8, -27]`), moved the outer back-road trees out to `x = ±34, ±39` with one tree in the open center gap `[0, -29.5]`, nudged the front tree at `x = -8` back to `z = 45.8` to clear the Luxury Water Buyback Kiosk, and pushed the rear perimeter pine grove farther behind the back fence (`offset = 7.5 + ...`) so branches no longer poke through shop rear walls.
+- **Employee of the Month plaque (`src/world.ts`):** Moved `employee-plaque` from `z = 11.4` to `z = 10.1, y = 2.05` on the west dining wall so it sits cleanly clear of the `CHEW AT OWN RISK` wall sign (`z = 11.5..15.7`).
+- **Placeholder wall posters (`src/placeholders.ts`, `src/world.ts`, `src/shops.ts`):** Added 9 framed, interactive, annotatable `512×640` canvas placeholder posters badged `PLACEHOLDER POSTER` with stable IDs for easy image replacement: `poster-kitchen-safety`, `poster-slop-pyramid`, `poster-combo-promo`, `poster-gregory-motivate`, `poster-health-grade` (inside the branch) and `poster-shop-loaf`, `poster-shop-bank`, `poster-shop-bytes`, `poster-shop-suds` (one per enterable back-road shop). Preserved the developer's updated shopkeeper PNG loading in `src/shops.ts`.
+
+- **Files updated:** `src/placeholders.ts`, `src/world.ts`, `src/shops.ts`, `ASSETS.md`, `DEVLOG.md`.
+- **New dependencies:** None.
+- **Validation status:** Not run (diff inspected only; no build, type check or browser playthrough executed).
+- **Blockers:** None.
+
+### Proposed next plan awaiting approval
+
+Reload at `http://localhost:5173/?testing=1` to confirm the back-road shops are tree-free, the Employee of the Month plaque is clear of wall text, and all 9 placeholder wall posters sit cleanly. On `continue`, wire generated poster PNGs once ready or add shift-report rush recaps and day-specific Career payphone briefings.
+
+## 2026-12-17 — Wall poster sprite sheet wired
+
+Converted the developer-supplied 3×3 poster sheet (`546×1024`) to `public/posters.png` and wired `placeholderPosterTexture()` in `src/placeholders.ts` to slice all 9 cells in reading order via `quadrants('posters', 3, 3)`. Matched the branch and back-road shop poster frames in `src/world.ts` (`1.07×2.0`, `0.99×1.85`) and `src/shops.ts` (`1.04×1.95`) to the sheet's `546:1024` (~`0.533`) cell aspect ratio so every poster renders cleanly without stretching.
+
+- **Files added:** `public/posters.png`.
+- **Files updated:** `src/placeholders.ts`, `src/world.ts`, `src/shops.ts`, `ASSETS.md`, `DEVLOG.md`.
+- **New dependencies:** None.
+- **Validation status:** Not run (converted image dimensions and diff inspected only; no build, type check or browser playthrough executed).
+- **Blockers:** None.
+
+### Proposed next plan awaiting approval
+
+Reload at `http://localhost:5173/?testing=1` to inspect all 9 sliced posters across the branch and back-road shops. On `continue`, add shift-report rush recaps and day-specific Career payphone briefings.
+
+## 2026-12-17 — Shift-report rush recap and day-specific Career payphone briefings
+
+- **Shift-report rush recap (`src/shift.ts`, `src/shift.css`, `src/service.ts`, `src/save.ts`):** Added daily tracking for `bestCombo`, `lunchServed`, `lunchPay`, `dinnerStreaks` and `dinnerPay` on `Shift`, recorded on each payout in `service.ts` and reset each morning. `Shift.manage()` now shows a dedicated **Rush recap** block listing today's featured lunch ingredient, lunch bonus totals, 3-order dinner streak totals (with live progress during dinner rush), peak combo and total tips/bonuses. Added backward-compatible save backfilling in `src/save.ts` so existing Endless and Career saves load cleanly without resetting.
+- **Day-specific Career payphone briefings (`src/story.ts`, `src/talks.ts`, `src/service.ts`):** Expanded Gregory Bacon's morning openers from 6 to 10, replaced each chapter's single repeating `daily` briefing with three day-rotating briefing variants featuring deadpan guest callers (**Arthur Crumb**, **Beverly Talon**, **Millicent Ledger**, **Francine Fork**, **Petrik Hop**, **Dorothy Lint**, **Sal Monella**), registered Sal Monella and Francine Fork portraits in `src/talks.ts`, and added live-state situational morning lines (overdue tax warning from Beverly Talon, negative-cash courtesy call from Millicent Ledger, or today's featured lunch ingredient from Gregory Bacon). Chapter 1's opening call remains Gregory Bacon alone.
+
+- **Files updated:** `src/shift.ts`, `src/shift.css`, `src/save.ts`, `src/service.ts`, `src/story.ts`, `src/talks.ts`, `ARCHITECTURE.md`, `ROADMAP.md`, `DEVLOG.md`.
+- **New dependencies:** None.
+- **Validation status:** Not run (diff inspected only; no build, type check or browser playthrough executed).
+- **Blockers:** None.
+
+### Proposed next plan awaiting approval
+
+Playtest the Shift Report rush recap (`M` during lunch/dinner rush and reload recovery on an existing save) and multi-day Career payphone briefings at `http://localhost:5173/?testing=1`. On `continue`, run a Priority 6 v1 readiness pass: touch layout & overflow audit across menus/dialogs/HUD, annotation target coverage review, and save-failure/recovery hardening.
+
+## 2026-12-17 — Priority 6 v1 readiness pass (touch overflow, notes metadata, save & stuck recovery)
+
+- **Touch & landscape overflow polish (`src/ui.css`, `src/shift.css`, `src/notes.css`, `src/controls.css`):** Added `max-height: calc(100dvh - 20px)` + `overflow-y: auto` and compact `@media (max-height: 520–540px)` rules to Career `.talk` (so 4 topics + Goodbye fit on landscape phones), Shift Report `.ledger` (with the Rush recap), `.slopperia-notes` (plus 44px touch targets and wrapping footer buttons), and Settings (5 sliders + wipe + back).
+- **Annotation metadata & reliability (`src/notes.ts`, `src/service.ts`, `src/main.ts`):** Added `day`, `phase`, and `mode` to exported note snapshots, refined `area` names (`Kitchen`, `Dining Room`, `Drive-Through`, `The Loaf`, `Gravy Bank`, `Bait & Bytes`, `Suds`, `Staff Restroom`, `Main Street`, `Parking Lot`), guarded unavailable `indexedDB`, cleared the textarea after saving to prevent accidental duplicate taps, and deferred `URL.revokeObjectURL` for mobile JSON exports.
+- **Save & stuck-player recovery (`src/save.ts`, `src/controls.ts`, `src/main.ts`, `src/service.ts`):** Deduplicated storage warning banners, validated shift day/minutes and finite player bounds, expanded restore collision checks to cover the new exterior fixtures (`restroom-*`, `ice-vending`, `water-kiosk`, `back-dumpster`) and out-of-bounds positions, added safe fallbacks in `service.restore()`, and added a pause-menu **UNSTUCK (BACK LOT)** button (desktop and touch) that teleports the player cleanly back to the sleeping bag spawn without losing progress.
+
+- **Files updated:** `src/ui.css`, `src/shift.css`, `src/notes.css`, `src/controls.css`, `src/notes.ts`, `src/save.ts`, `src/controls.ts`, `src/service.ts`, `src/main.ts`, `ARCHITECTURE.md`, `ROADMAP.md`, `DEVLOG.md`.
+- **New dependencies:** None.
+- **Validation status:** Not run (diff inspected only; no build, type check, lint or browser playthrough executed).
+- **Blockers:** None.
+
+### Proposed next plan awaiting approval
+
+Playtest the full v1 pass on desktop and touch at `http://localhost:5173/?testing=1` (checking Settings/Talk/Ledger/Notes dialogs in landscape phone sizes, Pause -> Unstuck, JSON note export, and save reload). On `continue`, confirm whether to remove unused legacy files (`public/anton.ttf`, `public/john.png`, `public/john-full.png`, `assets/source/john-pork.png`) and prepare a clean README/media-provenance release audit, or wait for your custom story outline and meme pack (Priority 7).
+
+## 2026-12-17 — Touch controls overhaul
+
+Replaced the 11-button touch grid, `•••` overflow drawer, duplicate buttons (`NOTES` already in Pause, `TICKET` redundant with direct receipt taps, always-shown separate `GRAB`/`THROW`/`USE`), hold-only crouch, and four conflicting `.slop-touch` CSS blocks spread across `controls.css` and `shift.css`:
+
+- **4-button contextual thumb cluster (`src/controls.ts`, `src/main.ts`):** Explicit 2×2 bottom-right grid where every button keeps a fixed slot:
+  - Large **Primary** button (`.touch-main`, color-coded): automatically adapts to `KARATE` (IRS nearby), `THROW` (holding item), `GRAB` (looking at loose prop or staged grill item), or `USE` (looking at fixture/NPC/station).
+  - Conditional **Secondary** button (`.touch-alt`): appears ONLY when a real second verb exists (`PAY`, `COOK`, `USE` on drop-accepting stations, or `DROP` when carrying), hiding otherwise so two buttons never duplicate the same action.
+  - **`JUMP`** button and **toggle `CROUCH`** button (stays crouched with active gold highlight while moving with both thumbs; resets on pause/unstuck).
+- **Compact bottom-center utility bar (`SHIFT`, `NOTE`, `❚❚`):** Separated from the action thumb cluster and clear of top-left receipts and top-right cash/story HUD.
+- **Floating movement stick & consolidated CSS (`src/controls.css`, `src/shift.css`, `src/tutorial.ts`):** Expanded left move zone to 45%, added gold `.stick.sprint` feedback at full deflection, removed all duplicate `.slop-touch` / `.stick` / `.secondary` rules from `src/shift.css` into one source of truth in `src/controls.css`, and updated touch prompts and tutorial wording.
+
+- **Files updated:** `src/controls.ts`, `src/controls.css`, `src/shift.css`, `src/main.ts`, `src/tutorial.ts`, `SPEC.md`, `ROADMAP.md`, `DEVLOG.md`.
+- **New dependencies:** None.
+- **Validation status:** Not run (diff inspected only; no build, type check or device/browser playthrough executed).
+- **Blockers:** None.
+
+### Proposed next plan awaiting approval
+
+Playtest the overhauled touch controls on a phone or touch emulation at `http://localhost:5173/?testing=1` (movement/sprint ring, toggle crouch, contextual Grab/Throw/Drop/Use/Cook/Karate transitions, direct ticket tapping, and bottom-center Shift/Note/Pause pills). On `continue`, audit `README.md` and `ASSETS.md` media provenance and confirm whether to remove unused legacy files (`public/anton.ttf`, `public/john.png`, `public/john-full.png`, `assets/source/john-pork.png`).
+
 ## 2026-12-17 — Shopkeeper artwork
 
 Added four transparent public/shopkeeper-*.png cutouts for shops.ts, cast.ts and talks.ts. Updated asset and project docs. No new dependencies or blockers. Checked PNG dimensions and alpha. Developer playtest pending. Next, run npm.cmd run dev and check all four shops, conversations and Cast at http://localhost:5173/?testing=1.

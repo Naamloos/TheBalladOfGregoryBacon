@@ -2,6 +2,14 @@ import "./controls.css";
 import { castList } from "./cast";
 
 export type StartMode = "continue" | "new" | "tutorial";
+export type TouchState = {
+  mainLabel: string;
+  mainAction: "use" | "grab" | "throw";
+  mainTone: "use" | "grab" | "throw" | "karate";
+  mainReady: boolean;
+  altLabel: string;
+  altAction: "use" | "grab" | "";
+};
 type Action =
   | "primary"
   | "jump"
@@ -22,6 +30,7 @@ export class Controls {
   private started = false;
   private hasSave = { endless: false, career: false };
   onNotes?: () => void;
+  onUnstuck?: () => void;
   onQuit?: () => void;
   onWipe?: () => void;
   active = false;
@@ -32,11 +41,30 @@ export class Controls {
   yaw = Math.PI;
   pitch = 0;
   crouch = false;
-  private throwButton?: HTMLButtonElement;
-  showKarate(available: boolean) {
-    const label = available ? "KARATE" : "THROW";
-    if (this.throwButton && this.throwButton.textContent !== label)
-      this.throwButton.textContent = label;
+  private mainButton?: HTMLButtonElement;
+  private altButton?: HTMLButtonElement;
+  private crouchButton?: HTMLButtonElement;
+  private mainAction: "use" | "grab" | "throw" = "use";
+  private altAction: "use" | "grab" | "" = "";
+  setTouchState(state: TouchState): void {
+    this.mainAction = state.mainAction;
+    this.altAction = state.altAction;
+    if (this.mainButton) {
+      if (this.mainButton.textContent !== state.mainLabel)
+        this.mainButton.textContent = state.mainLabel;
+      this.mainButton.dataset.tone = state.mainTone;
+      this.mainButton.classList.toggle("idle", !state.mainReady);
+    }
+    if (this.altButton) {
+      const show = !!state.altAction;
+      this.altButton.hidden = !show;
+      if (show && this.altButton.textContent !== state.altLabel)
+        this.altButton.textContent = state.altLabel;
+    }
+    if (this.crouchButton) {
+      this.crouchButton.classList.toggle("active", this.crouch);
+      this.crouchButton.setAttribute("aria-pressed", String(this.crouch));
+    }
   }
   get sprint() {
     return (
@@ -87,7 +115,7 @@ export class Controls {
     this.overlay.className = "slop-screen title";
     this.overlay.innerHTML = `
       <section class="slop-card"><p class="slop-kicker">THE BALLAD OF</p><h1>GREGORY BACON</h1><p class="slop-tag">Gregory Bacon’s Slopperia · One branch. Zero breaks. Infinite slop.</p>
-      <nav class="slop-menu" data-page="main"><div class="slop-mode"><button class="slop-career">CAREER</button><button type="button" class="slop-career-new" hidden aria-label="New career">NEW</button></div><div class="slop-mode"><button class="slop-start">ENDLESS</button><button type="button" class="slop-new" hidden aria-label="New endless">NEW</button></div><button type="button" class="slop-tutorial">TUTORIAL</button><button type="button" class="slop-notes" hidden>NOTES</button><div class="slop-extras"><button type="button" data-open="settings">SETTINGS</button><button type="button" data-open="controls">HOW TO PLAY</button><button type="button" data-open="cast">CAST</button><button type="button" data-open="credits">CREDITS</button></div><button type="button" class="slop-title" hidden>QUIT TO TITLE</button></nav>
+      <nav class="slop-menu" data-page="main"><div class="slop-mode"><button class="slop-career">CAREER</button><button type="button" class="slop-career-new" hidden aria-label="New career">NEW</button></div><div class="slop-mode"><button class="slop-start">ENDLESS</button><button type="button" class="slop-new" hidden aria-label="New endless">NEW</button></div><button type="button" class="slop-tutorial">TUTORIAL</button><button type="button" class="slop-notes" hidden>NOTES</button><button type="button" class="slop-unstuck" hidden>UNSTUCK (BACK LOT)</button><div class="slop-extras"><button type="button" data-open="settings">SETTINGS</button><button type="button" data-open="controls">HOW TO PLAY</button><button type="button" data-open="cast">CAST</button><button type="button" data-open="credits">CREDITS</button></div><button type="button" class="slop-title" hidden>QUIT TO TITLE</button></nav>
       <div class="slop-page" data-page="settings" hidden><h2>Settings</h2><label class="sensitivity">Look speed <input id="look" type="range" min="35" max="350" value="175"></label><label class="sensitivity">Speech <input id="speech" type="range" min="0" max="100" value="100"></label><label class="sensitivity">Effects <input id="effects" type="range" min="0" max="100" value="55"></label><label class="sensitivity">Ambience <input id="ambience" type="range" min="0" max="100" value="45"></label><label class="sensitivity">Music <input id="music" type="range" min="0" max="100" value="18"></label><button type="button" class="slop-wipe">DELETE ALL SAVE DATA</button><button type="button" data-open="main">BACK</button></div>
       <div class="slop-page" data-page="controls" hidden><h2>How to play</h2><p class="slop-howto">Orders arrive automatically. Beat each timer. Toss ingredients onto either grill, grab to undo, use to cook, serve at the teal counter or teal drive-through window. Single items are served raw. Doors close at 20:00, then deliver at night and sleep in your bag.</p><div class="slop-guide"><b>WASD</b> move <b>MOUSE</b> look <b>SPACE</b> jump <b>SHIFT</b> sprint <b>C</b> crouch<br><b>E / RMB</b> use <b>LMB</b> grab / throw <b>G</b> drop <b>F</b> throw <b>Q</b> ticket <b>M</b> shift <b>Wheel</b> reach <b>N</b> note <b>TAB</b> notes <b>ESC</b> pause</div><button type="button" data-open="main">BACK</button></div>
       <div class="slop-page" data-page="cast" hidden><h2>Cast</h2><button type="button" data-open="main">BACK</button></div>
@@ -183,6 +211,16 @@ export class Controls {
     }
     this.overlay.querySelector<HTMLButtonElement>(".slop-notes")!.onclick =
       () => this.onNotes?.();
+    this.overlay.querySelector<HTMLButtonElement>(".slop-unstuck")!.onclick =
+      (e) => {
+        this.onUnstuck?.();
+        this.onResume?.();
+        this.touchStart =
+          (e as PointerEvent).pointerType === "touch" ||
+          matchMedia("(pointer:coarse)").matches;
+        if (this.touchStart) this.startTouch();
+        else void this.requestLook();
+      };
     this.overlay.querySelector<HTMLButtonElement>(".slop-title")!.onclick =
       () => this.onQuit?.();
     // Deleting every save asks twice; leaving Settings disarms it.
@@ -196,7 +234,7 @@ export class Controls {
     };
     if (matchMedia("(pointer:coarse)").matches) {
       this.overlay.querySelector(".slop-guide")!.textContent =
-        "Drag left to move · Drag right to look · Grab then Throw";
+        "Drag left to move (push far to sprint) · Drag right to look · Tap tickets to switch · Crouch toggles";
     }
     document.addEventListener("keydown", (e) => {
       if (e.code === "Escape" && this.active) this.pause();
@@ -217,55 +255,79 @@ export class Controls {
   }
 
   private addTouchActions(): void {
+    // Bottom-right contextual thumb cluster: 4 ergonomic controls, zero duplicate buttons.
     const pad = document.createElement("nav");
     pad.className = "slop-touch";
-    const actions: [string, Action | "crouch"][] = [
-      ["JUMP", "jump"],
-      ["CROUCH", "crouch"],
-      ["USE", "use"],
-      ["GRAB", "grab"],
-      ["THROW", "throw"],
-      ["NOTE", "note"],
-      ["NOTES", "notes"],
-      ["TICKET", "switch"],
-      ["SHIFT", "manage"],
-    ];
-    for (const [label, action] of actions) {
-      const button = document.createElement("button");
-      button.textContent = label;
-      if (action === "throw") this.throwButton = button;
-      if (["note", "notes", "manage", "switch"].includes(action))
-        button.className = "secondary";
+    pad.setAttribute("aria-label", "Actions");
+
+    const bind = (
+      button: HTMLButtonElement,
+      onPress: () => void,
+    ) => {
+      button.type = "button";
       button.addEventListener("pointerdown", (e) => {
         e.preventDefault();
         e.stopPropagation();
-        button.setPointerCapture(e.pointerId);
-        if (this.active) {
-          if (action === "crouch") this.crouch = true;
-          else this.pressed.add(action);
-          if (button.className === "secondary")
-            pad.classList.remove("expanded");
-        }
+        if (this.active) onPress();
       });
-      button.addEventListener("pointerup", (e) => {
+    };
+
+    const jump = document.createElement("button");
+    jump.className = "touch-jump";
+    jump.textContent = "JUMP";
+    bind(jump, () => this.pressed.add("jump"));
+
+    const crouch = document.createElement("button");
+    crouch.className = "touch-crouch";
+    crouch.textContent = "CROUCH";
+    crouch.setAttribute("aria-pressed", "false");
+    bind(crouch, () => {
+      this.crouch = !this.crouch;
+      crouch.classList.toggle("active", this.crouch);
+      crouch.setAttribute("aria-pressed", String(this.crouch));
+    });
+    this.crouchButton = crouch;
+
+    const alt = document.createElement("button");
+    alt.className = "touch-alt";
+    alt.textContent = "DROP";
+    alt.hidden = true;
+    bind(alt, () => {
+      if (this.altAction) this.pressed.add(this.altAction);
+    });
+    this.altButton = alt;
+
+    const main = document.createElement("button");
+    main.className = "touch-main idle";
+    main.dataset.tone = "use";
+    main.textContent = "USE";
+    bind(main, () => this.pressed.add(this.mainAction));
+    this.mainButton = main;
+
+    pad.append(crouch, jump, alt, main);
+
+    // Compact bottom-center utility bar: Shift report, Leave note, Pause (no duplicate Notes/Ticket).
+    const bar = document.createElement("nav");
+    bar.className = "slop-touch-bar";
+    bar.setAttribute("aria-label", "Utilities");
+    for (const [label, aria, handler] of [
+      ["SHIFT", "Shift report and prices", () => this.pressed.add("manage")],
+      ["NOTE", "Leave note on target", () => this.pressed.add("note")],
+      ["❚❚", "Pause menu", () => this.pause()],
+    ] as const) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = label;
+      btn.setAttribute("aria-label", aria);
+      btn.addEventListener("pointerdown", (e) => {
         e.preventDefault();
-        if (action === "crouch") this.crouch = false;
+        e.stopPropagation();
+        if (this.active) handler();
       });
-      button.addEventListener("pointercancel", () => {
-        if (action === "crouch") this.crouch = false;
-      });
-      pad.append(button);
+      bar.append(btn);
     }
-    const more = document.createElement("button");
-    more.textContent = "•••";
-    more.setAttribute("aria-label", "Ticket, shift and notes");
-    more.onclick = () => pad.classList.toggle("expanded");
-    pad.append(more);
-    const pause = document.createElement("button");
-    pause.textContent = "PAUSE";
-    pause.onclick = this.pause;
-    pad.append(pause);
-    this.overlay.after(pad);
+
+    this.overlay.after(pad, bar);
   }
 
   take(action: Action): boolean {
@@ -293,8 +355,11 @@ export class Controls {
     this.pressed.clear();
     this.pointers.clear();
     this.stick.hidden = true;
+    this.stick.classList.remove("sprint");
     this.moveTouch = { x: 0, y: 0 };
     this.crouch = false;
+    this.crouchButton?.classList.remove("active");
+    this.crouchButton?.setAttribute("aria-pressed", "false");
   }
   // Title labels for an existing save (day number), or none.
   // Career is null without a save, else a short progress label such as "CH 2".
@@ -340,6 +405,7 @@ export class Controls {
     this.overlay.querySelector<HTMLElement>(".slop-career-new")!.hidden = true;
     this.overlay.querySelector<HTMLElement>(".slop-tutorial")!.hidden = true;
     this.overlay.querySelector<HTMLElement>(".slop-notes")!.hidden = false;
+    this.overlay.querySelector<HTMLElement>(".slop-unstuck")!.hidden = false;
     this.overlay.querySelector<HTMLElement>(".slop-title")!.hidden = false;
     this.active = false;
     this.clearInput();
@@ -436,7 +502,7 @@ export class Controls {
       return;
     }
     const zone =
-      !this.fallback && e.clientX < innerWidth * 0.42 ? "move" : "look";
+      !this.fallback && e.clientX < innerWidth * 0.45 ? "move" : "look";
     if ([...this.pointers.values()].some((p) => p.zone === zone)) return;
     this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, zone });
     this.canvas.setPointerCapture(e.pointerId);
@@ -471,6 +537,10 @@ export class Controls {
       const strength =
         Math.min(1, Math.max(0, (length - 6) / 48)) / Math.max(length, 1);
       this.moveTouch = { x: dx * strength, y: dy * strength };
+      this.stick.classList.toggle(
+        "sprint",
+        Math.hypot(this.moveTouch.x, this.moveTouch.y) > 0.94,
+      );
       this.stick.firstElementChild!.setAttribute(
         "style",
         "transform:translate(" +
@@ -490,6 +560,7 @@ export class Controls {
     if (this.pointers.get(e.pointerId)?.zone === "move") {
       this.moveTouch = { x: 0, y: 0 };
       this.stick.hidden = true;
+      this.stick.classList.remove("sprint");
     }
     this.pointers.delete(e.pointerId);
   };

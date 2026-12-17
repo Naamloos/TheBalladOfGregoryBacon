@@ -25,7 +25,7 @@ Kitchen relayout, roof sign, John Pork visits, taxes and IRS visits, payphone ju
 
 Town pass written. All five homes face Main Street. Added gardens, back-road shops, wooded hills, perimeter fences and trip recovery at either road end. Desktop screenshots captured. Touch review pending.
 
-Title screen now shows a fixed live view of the restaurant from Main Street.
+Title screen now orbits smoothly in 3D around the restaurant and town (static under `prefers-reduced-motion`) with all NPC cutouts hidden until play starts.
 
 Procedural color and normal maps cover the loaded lit 3D meshes. Desktop rendering reviewed. Mobile performance remains unverified.
 
@@ -37,7 +37,7 @@ Removed oversized station signs and their supports. Ingredient labels remain. Tu
 
 Counter and dining booth model pass written. Added inset panels, a customer-facing register display, service bell, cups, padded seats, placemats, condiment caddies and stool footrests. Dinner rush awards $10 every three consecutive correct handoffs from 18:00 to 20:00.
 
-Lighting pass adds contact shading, material reflections, warm work lights and moving shadow coverage. Desktop uses MSAA; FXAA was removed after a Firefox black screen. Rush recap remains next, with save incompatibility accepted for that future change.
+Lighting pass adds contact shading, material reflections, warm work lights and moving shadow coverage. Desktop uses MSAA; FXAA was removed after a Firefox black screen. Shift-report rush recap (lunch specials, dinner streaks, best combo, with backward-compatible save migration) and day-specific Career payphone briefings with guest callers are now written, awaiting playtest.
 
 UI pass written: order tickets are paper receipts with a torn edge, countdown strip and dotted item list. src/ui.css adds shared HUD panel styling, button states and motion (receipt entrance and exit, urgent shake, money flash, toast pop, dialog and menu entrances) with reduced-motion support. Developer playtest pending, touch unverified.
 
@@ -62,3 +62,5 @@ Dialogue rewritten in a deadpan, sincere tone with no internet slang (customer p
 Added Mousebert plus five new customers (Barnaby Bucket, Patty Puddle, Vernon Vacuum, Mabel Mailbox, Otis Ottoman; 40 total) and two new random event visitors (Sal Monella the salmon health inspector and Francine Fork the swan food critic) with mutual exclusion across all four special visitors. Added You (The Manager) to the Cast page (`public/player.png`, 51 cast entries total). All new cutouts are finished and edge-checked on teal. Awaiting playtest.
 
 Positional ambience, dynamic jukebox filtering, independent audio sliders (Speech, Effects, Ambience, Music), expanded branch/town fixture gags (working light switch, ringing service bell, caffeinated coffee urn, Ice Cube Vending Machine + Luxury Water Buyback Kiosk, staff restroom, dumpster, newspaper box, tip jar, suggestion box, Employee of the Month plaque) and four enterable back-road shops (The Loaf, Gravy Bank, Bait & Bytes, Suds) with four shopkeepers with final cutouts (Arthur Crumb, Millicent Ledger, Chipper Hook, Dorothy Lint; 55 cast entries total) written, save-compatible. Awaiting developer validation and playtest.
+
+Priority 6 v1 readiness pass written, awaiting playtest: landscape-phone/touch overflow polish across `.talk`, `.ledger`, `.slopperia-notes`, and Settings; richer annotation metadata (`day`, `phase`, `mode`, granular area names including all four back-road shops, mobile-safe JSON export, IndexedDB guard, duplicate-save clearing); hardened save validation/deduplicated warnings/scenery-overlap restore; pause-menu `UNSTUCK (BACK LOT)` recovery; and a full touch controls overhaul replacing the 11-button grid and `•••` overflow drawer with a 4-button contextual thumb cluster, toggle crouch, sprint-lit floating stick, and compact bottom-center `SHIFT / NOTE / ❚❚` bar.

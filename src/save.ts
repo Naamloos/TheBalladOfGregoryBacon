@@ -95,10 +95,23 @@ function valid(value: Save, initial: Save) {
     Number.isInteger(s.tutorial) &&
     s.tutorial >= -1 &&
     s.tutorial <= tutorialSteps &&
+    Number.isInteger(s.shift.day) &&
+    s.shift.day >= 1 &&
+    Number.isFinite(s.shift.minutes) &&
+    s.shift.minutes >= 0 &&
+    s.shift.bestCombo >= 0 &&
+    s.shift.lunchServed >= 0 &&
+    s.shift.lunchPay >= 0 &&
+    s.shift.dinnerStreaks >= 0 &&
+    s.shift.dinnerPay >= 0 &&
     s.owned.every((id) => typeof id === 'string' && junkById.has(id)) &&
     Object.values(s.stock).every((n) => Number.isSafeInteger(n) && n >= 0) &&
     value.bodies.every((body, i) => body.id === initial.bodies[i].id) &&
-    (value.player.height === 0.9 || value.player.height === 0.54)
+    (value.player.height === 0.9 || value.player.height === 0.54) &&
+    Math.abs(value.player.x) < 120 &&
+    Math.abs(value.player.z) < 120 &&
+    value.player.y > -20 &&
+    value.player.y < 60
   );
 }
 
@@ -120,11 +133,16 @@ export function localShift(
   let active: Kind = 'endless',
     started = false;
   const buttons: Record<Kind, string> = { endless: '.slop-start', career: '.slop-career' };
+  const notices: Partial<Record<Kind, HTMLParagraphElement>> = {};
   function warn(kind: Kind, message: string) {
     slots[kind].enabled = false;
-    const notice = document.createElement('p');
+    let notice = notices[kind];
+    if (!notice) {
+      notice = document.createElement('p');
+      notices[kind] = notice;
+      document.querySelector(buttons[kind])?.after(notice);
+    }
     notice.textContent = message;
-    document.querySelector(buttons[kind])?.after(notice);
   }
   for (const kind of kinds) {
     const slot = (slots[kind] = { last: null, data: null, enabled: true } as (typeof slots)[Kind]);
@@ -132,6 +150,13 @@ export function localShift(
       slot.last = localStorage.getItem(keys[kind]);
       if (slot.last !== null) {
         const { story, ...parsed } = JSON.parse(slot.last);
+        // Backfill daily rush recap counters so saves from before the recap stay valid.
+        const savedShift = parsed?.game?.shift;
+        if (savedShift && typeof savedShift === 'object') {
+          for (const field of ['bestCombo', 'lunchServed', 'lunchPay', 'dinnerStreaks', 'dinnerPay'] as const) {
+            if (savedShift[field] === undefined) savedShift[field] = 0;
+          }
+        }
         if (!valid(parsed, snapshot()) || (kind === 'career' && !validStory(story)))
           throw new Error('Invalid shift');
         slot.data = parsed;
@@ -182,6 +207,8 @@ export function localShift(
         return slot.story;
       }
       slot.enabled = true;
+      notices[kind]?.remove();
+      delete notices[kind];
       try {
         slot.last = localStorage.getItem(keys[kind]);
       } catch {

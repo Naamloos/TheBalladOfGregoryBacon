@@ -57,7 +57,7 @@ Use the supplied floor plan with the front entrance centered between the seating
 
 Orders arrive automatically when customers reach the red order counter or window, then move to the teal pickup area. Up to six tickets run at once across both lanes, each with a patience timer. Fast service earns tips and combos. Customers leave angrily when time runs out. Lunch and dinner rushes speed up arrivals. No game over. Each grill is independent and can serve either lane. Dine-in guests take their meals to booths. Keep the ticket strip compact along the top edge. Keep NPC speech separate from silent UI and start the rotating jukebox by default.
 
-Randomize customers and orders independently across service lanes. Give every guest a first name and a literal joke surname, such as William Meow or Randall Roo. Keep recipes deterministic. Show one active order, cash, time and contextual prompts. Shift sprints and C crouches. Touch uses full stick deflection for sprint and the overflow button for secondary actions.
+Randomize customers and orders independently across service lanes. Give every guest a first name and a literal joke surname, such as William Meow or Randall Roo. Keep recipes deterministic. Show one active order, cash, time and contextual prompts. Shift sprints and C crouches. Touch uses a left-half floating stick (full deflection sprints), right-half drag-to-look, a 4-button contextual right thumb cluster (primary USE/GRAB/THROW/KARATE, conditional secondary DROP/USE/COOK/PAY, JUMP and toggle CROUCH), direct receipt taps to switch tickets, and a compact bottom-center utility bar (SHIFT, NOTE, Pause).
 
 ## Developer notes pass (2026-12-17)
 

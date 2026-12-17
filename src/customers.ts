@@ -383,7 +383,7 @@ export class Orders {
   }
 }
 
-function makeCar(scene: THREE.Scene) {
+function makeCar(scene: THREE.Object3D) {
   const { group, paint, taxi, exhaust } = buildCar();
   scene.add(group);
   return {
@@ -432,7 +432,7 @@ const inbound = (stall: Point, goal: Point): Point[] => [
   goal,
 ];
 
-export function customers(scene: THREE.Scene, byId: Map<string, Prop>, slots: Ticket[]) {
+export function customers(scene: THREE.Object3D, byId: Map<string, Prop>, slots: Ticket[]) {
   const maps = [
     texture('pigeon'), texture('petrik'), ...quadrants('guests'),
     ...quadrants('regulars', 4, 3), ...quadrants('neighbors', 4, 2),
