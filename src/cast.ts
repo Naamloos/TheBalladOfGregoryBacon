@@ -22,6 +22,14 @@ export const cast: Member[] = [
     portrait: ['gregory-full'],
   },
   {
+    name: 'You (The Manager)',
+    age: 'On the clock',
+    about: 'The silent, bald sole manager of Gregory Bacon’s Slopperia. Sleeps in a parking-lot sleeping bag, carries car batteries with psychic telekinesis and settles federal tax disputes with kitchen karate.',
+    likes: 'Exact throws, sleeping behind the branch, complete silence',
+    dislikes: 'Taxes, expired tickets, Gregory detecting naps',
+    portrait: ['player'],
+  },
+  {
     name: 'Beverly Talon',
     age: '48',
     about: 'The IRS Agent. A bald eagle in pearls who writes your name in a very small notebook. Collects back taxes and, when late, your furniture.',

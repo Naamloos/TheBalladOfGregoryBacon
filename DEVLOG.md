@@ -483,3 +483,17 @@ Generated and cut out transparent PNGs for **Sal Monella** (`public/inspector.pn
 ### Proposed next plan awaiting approval
 
 Playtest the 6 new customers (including Mousebert's 3-ingredient munchies preference), Sal Monella's inspection (soap/sponge grant, $15 fee, table-jump violation), Francine Fork's cooked-meal review, special visitor non-overlap, and the Cast page via `npm.cmd run dev` at `http://localhost:5173/?testing=1`.
+
+## 2026-12-17 — Player added to Cast
+
+Cut out the developer-supplied portrait of **You (The Manager)** to transparent ARGB (`public/player.png`, 1024×1536, preserving the cyan psychic-hand glow and punching out the spatula slots) and added the entry right after Gregory Bacon in `src/cast.ts` (51 Cast entries total).
+
+- **Files added:** `public/player.png`.
+- **Files updated:** `src/cast.ts`, `ASSETS.md`, `ROADMAP.md`, `DEVLOG.md`.
+- **New dependencies:** None.
+- **Validation status:** Not run (cutout edge-checked visually against teal; no build, type check, lint or playthrough executed).
+- **Blockers:** None.
+
+### Proposed next plan awaiting approval
+
+Playtest the Cast page (including You, Mousebert, the 5 new customers, Sal Monella and Francine Fork) and the new visitor interactions via `npm.cmd run dev` at `http://localhost:5173/?testing=1`.
