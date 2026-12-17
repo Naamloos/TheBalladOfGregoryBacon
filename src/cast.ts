@@ -1,4 +1,5 @@
 import './cast.css';
+import { shopkeepers } from './shops';
 
 // Menu cast page. Portraits are cropped from the same sprite sheets the game uses; a sheet is
 // [file, columns, rows, cell index], a lone image is [file].
@@ -421,12 +422,20 @@ export const cast: Member[] = [
     dislikes: 'Jaywalkers, dogs, airborne burgers',
     portrait: ['carl-curb'],
   },
+  ...shopkeepers.map((s) => ({
+    name: s.name,
+    age: s.age,
+    about: s.about,
+    likes: s.likes,
+    dislikes: s.dislikes,
+    portrait: [s.id] as Portrait,
+  })),
 ];
 
 function portrait(source: Portrait): HTMLElement {
-  const [file, cols, rows, index] = source as [string, number?, number?, number?];
   const box = document.createElement('div');
   box.className = 'cast-portrait';
+  const [file, cols, rows, index] = source as [string, number?, number?, number?];
   box.style.backgroundImage = `url(/${file}.png)`;
   if (cols && rows && index !== undefined) {
     // Sheet cells are square, so percentage sizing crops exactly one cell.

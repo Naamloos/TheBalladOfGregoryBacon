@@ -9,6 +9,10 @@ export function jukebox() {
   let index = 0,
     playing = false,
     failures = 0;
+  let baseVolume = 0.18;
+  let envGain = 1;
+  let audioCtx: AudioContext | null = null;
+  let filter: BiquadFilterNode | null = null;
   const slider = document.querySelector<HTMLInputElement>('#music')!;
   const credits = document.querySelector('.songs')!;
   credits.innerHTML =
@@ -25,12 +29,36 @@ export function jukebox() {
       .join(' / ') +
     ' / <a target="_blank" rel="noopener" href="https://incompetech.com/music/royalty-free/music.html">Pixel Peeker Polka - faster</a> (title)' +
     ' · <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a target="_blank" rel="noopener" href="/luckiestguy-license.txt">Luckiest Guy font license</a>';
-  audio.volume = Number(slider.value) / 100;
-  slider.oninput = () => {
-    audio.volume = Number(slider.value) / 100;
+  const applyVolume = () => {
+    audio.volume = Math.max(0, Math.min(1, baseVolume * envGain));
   };
+  baseVolume = Number(slider.value) / 100;
+  applyVolume();
+  slider.addEventListener('input', () => {
+    baseVolume = Number(slider.value) / 100;
+    applyVolume();
+  });
+  function connectFilter() {
+    if (audioCtx) return;
+    const Ctor = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!Ctor) return;
+    try {
+      audioCtx = new Ctor();
+      const source = audioCtx.createMediaElementSource(audio);
+      filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 18000;
+      source.connect(filter);
+      filter.connect(audioCtx.destination);
+    } catch {
+      audioCtx = null;
+      filter = null;
+    }
+  }
   function play() {
     playing = true;
+    connectFilter();
+    if (audioCtx && audioCtx.state === 'suspended') void audioCtx.resume().catch(() => {});
     if (!audio.src) audio.src = '/' + tracks[index][0] + '.mp3';
     void audio.play().catch(() => {
       /* Browser may require another gesture. */
@@ -42,6 +70,17 @@ export function jukebox() {
     if (playing) play();
     return tracks[index][1];
   }
+  function setEnvironment(inside: boolean, distance: number, rush: boolean, night: boolean) {
+    // Crisp and present near the jukebox indoors; muffled and softer across town or inside shops.
+    const distFactor = Math.max(0.18, Math.min(1, 1.12 - distance / 34));
+    envGain = inside ? Math.max(0.65, distFactor) : distFactor * (night ? 0.36 : 0.46);
+    applyVolume();
+    const rate = rush ? 1.07 : night ? 0.94 : 1;
+    if (Math.abs(audio.playbackRate - rate) > 0.01) audio.playbackRate = rate;
+    if (filter && audioCtx && audioCtx.state === 'running') {
+      filter.frequency.setTargetAtTime(inside ? 18000 : 1050, audioCtx.currentTime, 0.14);
+    }
+  }
   audio.onended = next;
   audio.onplaying = () => {
     failures = 0;
@@ -52,6 +91,7 @@ export function jukebox() {
   return {
     play,
     next,
+    setEnvironment,
     pause() {
       playing = false;
       audio.pause();

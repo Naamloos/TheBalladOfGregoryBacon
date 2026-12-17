@@ -1,4 +1,5 @@
 import type { VoiceGender } from './tts';
+import { shopkeepers } from './shops';
 
 // Career conversations. Story time ends with a payphone call from Gregory Bacon (openCall), played as
 // a run of messages in a panel. Gail Mail and Jack Track can also be chatted to: they greet you in
@@ -15,6 +16,10 @@ export const speakers: Record<string, { name: string; voice: VoiceGender; face: 
   'town-suds': { name: 'Sidney Suds', voice: 'male', face: '/sidney-suds.png' },
   'town-hedge': { name: 'Marge Hedge', voice: 'female', face: '/marge-hedge.png' },
   'town-curb': { name: 'Carl Curb', voice: 'male', face: '/carl-curb.png' },
+  'shopkeeper-loaf': { name: 'Arthur Crumb', voice: 'male', face: '/shopkeeper-loaf.png' },
+  'shopkeeper-bank': { name: 'Millicent Ledger', voice: 'female', face: '/shopkeeper-bank.png' },
+  'shopkeeper-bytes': { name: 'Chipper Hook', voice: 'male', face: '/shopkeeper-bytes.png' },
+  'shopkeeper-suds': { name: 'Dorothy Lint', voice: 'female', face: '/shopkeeper-suds.png' },
 };
 
 const talk = (greeting: string, ...topics: [string, string][]): Talk => ({ greeting, topics });
@@ -287,6 +292,71 @@ const carlLate = talk(
 );
 const carl = [carlEarly, carlEarly, carlEarly, carlLate, carlLate, carlLate];
 
+const arthurTalk = talk(
+  'Good morning. Arthur Crumb, The Loaf. Yes, Brenda walked out with the sourdough. No, I will not be closing. Mother Number Four and I have a lease.',
+  [
+    'How is business?',
+    'Dense. Yesterday a customer dropped a rye loaf and fractured the pavement. I considered it a five-star review.',
+  ],
+  [
+    'What do you think of our buns?',
+    'Suspiciously round and emotionally hollow. Bring me one during service and I will pay eight dollars just to remove it from the neighbourhood.',
+  ],
+  [
+    'What is Mother Number Four?',
+    'A sourdough starter from 1987. It has voting rights in this building and objects strongly to Gregory Bacon.',
+  ],
+);
+const millicentTalk = talk(
+  'Gravy Bank. Millicent Ledger speaking. Please keep your hands off the vault wheel and your pen attached to its chain.',
+  [
+    'Why is there gravy in the vault?',
+    'Municipal policy since 1974. Cash fluctuates, Manager. A properly thickened brown gravy holds its value through any recession.',
+  ],
+  [
+    'Can I get a loan?',
+    'Use the ATM on the east wall during service for your ten-dollar daily municipal gravy dividend. That is the extent of our generosity.',
+  ],
+  [
+    'Does Gregory Bacon bank here?',
+    'He has four accounts, one yacht ledger and an unpaid invoice for a golden stapler. We are very polite to him.',
+  ],
+);
+const chipperTalk = talk(
+  'Bait and Bytes. Chipper Hook. Whether it is trout or a frozen motherboard, the answer is usually fresh bait and a reboot.',
+  [
+    'Why sell bait and computers together?',
+    'Both require patience, cold storage and explaining to customers that water damage is not covered under warranty.',
+  ],
+  [
+    'What is that arcade machine?',
+    'Slop-Man. One dollar a play. Beat the high score during service and it dispenses five dollars in warm quarters.',
+  ],
+  [
+    'Do you need anything from the restaurant?',
+    'Bring me a car battery or an eyeball during service. Ten dollars for the consultation. Please do not ask which shelf it goes on.',
+  ],
+);
+const dorothyTalk = talk(
+  'Suds Laundromat. Dorothy Lint. We are open twenty-four hours, despite Sidney Suds walking off the job on his own legs.',
+  [
+    'What happened with Sidney?',
+    'He developed opinions in 2019, swallowed a red sock and marched onto the pavement. Machine Three still shakes in solidarity.',
+  ],
+  [
+    'Any tips for the laundromat?',
+    'Nudge Machine Three during service if you need pocket change. And if you bring dish soap or a sponge, I will pay eight dollars to copy the label.',
+  ],
+  [
+    'Whose socks are on the board?',
+    'Half the town’s. Gregory Bacon lost a monogrammed cashmere sock and offered two dollars. I framed the letter.',
+  ],
+);
+const arthur = [arthurTalk];
+const millicent = [millicentTalk];
+const chipper = [chipperTalk];
+const dorothy = [dorothyTalk];
+
 // One more optional topic per conversation, appended after the main ones so saved keys stay valid.
 // Each list is indexed like its tree: by chapter, clamped to the last entry.
 const extras: Record<string, [label: string, reply: string][]> = {
@@ -323,6 +393,18 @@ const extras: Record<string, [label: string, reply: string][]> = {
     ['Do dogs bother you?', 'They have a view on hydrants. I have a view on dogs. Neither of us will discuss it.'],
     ['What is your biggest dream?', 'A fully compliant pavement. It is a small dream, and it is mine.'],
   ],
+  'shopkeeper-loaf': [
+    ['Do you miss Brenda?', 'I miss her proofing basket. She took the good one.'],
+  ],
+  'shopkeeper-bank': [
+    ['Is my money safe?', 'Your cash is safe. Your gravy is safer.'],
+  ],
+  'shopkeeper-bytes': [
+    ['Is the worm cooler loud?', 'It runs at four degrees and eighty decibels. The worms prefer bass.'],
+  ],
+  'shopkeeper-suds': [
+    ['Why no car batteries?', 'They dent the drums and void the spin warranty.'],
+  ],
 };
 
 const trees: Record<string, Talk[]> = {
@@ -332,6 +414,10 @@ const trees: Record<string, Talk[]> = {
   'town-suds': sidney,
   'town-hedge': marge,
   'town-curb': carl,
+  'shopkeeper-loaf': arthur,
+  'shopkeeper-bank': millicent,
+  'shopkeeper-bytes': chipper,
+  'shopkeeper-suds': dorothy,
 };
 
 // The tree for this character at this chapter (past the last chapter, the finished set).
@@ -357,7 +443,11 @@ const faces: Record<string, string> = {
   'Carl Curb': '/carl-curb.png',
 };
 
-// Splits a speech into short messages of a sentence or two, always at least two when it can.
+function faceFor(who: string) {
+  if (faces[who]) return faces[who];
+  const keeper = shopkeepers.find((s) => s.name === who);
+  return keeper ? `/${keeper.id}.png` : '';
+}
 export function chunks(text: string) {
   const sentences = text.match(/[^.!?]+[.!?]+/g) ?? [text];
   const out: string[] = [];
@@ -395,7 +485,7 @@ function panel(heading: string) {
     keys: (_e: KeyboardEvent) => {},
     // Shows one message: the speaker's face and name, and the line itself.
     show(m: Message) {
-      const face = faces[m.who];
+      const face = faceFor(m.who);
       img.hidden = !face;
       if (face) img.src = face;
       handset.hidden = !!face;

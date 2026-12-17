@@ -523,3 +523,31 @@ All 12 cells in `public/regulars.png` (Douglas Tusk through Patrick Fine) still 
 ### Proposed next plan awaiting approval
 
 Reload the Cast page via `npm.cmd run dev` at `http://localhost:5173/?testing=1` to confirm Douglas Tusk through Patrick Fine blend cleanly into the cards, then playtest the 6 new customers and 2 new visitors.
+
+## 2026-12-17 — Positional ambience, enterable back-road shops, placeholder shopkeepers and fixture gags
+
+Implemented Priority 5 audio atmosphere, enterable back-road shops with four new placeholder-art shopkeepers, and expanded branch/town fixture interactions while keeping existing Career and Endless saves compatible:
+
+- **Positional ambience, dynamic music & audio controls (`src/ambience.ts`, `src/jukebox.ts`, `src/tts.ts`, `src/effects.ts`, `src/controls.ts`):** Added Web Audio interior fluorescent hum, distance-attenuated cooking grill sizzle, outdoor breeze/night crickets, distinct interior hums per back-road shop, and procedural mechanical fixture sounds (bell, switch, flush, dryer, clunk, arcade, vault, cash chime, coffee). `src/jukebox.ts` now attenuates and low-pass filters music outside the branch and shifts playback energy during rushes and night. Added independent **Speech** and **Ambience** sliders in Settings and persisted all five Settings sliders in `slopperia.settings.v1`.
+- **Enterable back-road shops & placeholder shopkeepers (`src/shops.ts`, `src/placeholders.ts`, `src/world.ts`, `src/cast.ts`, `src/talks.ts`):** Rebuilt **The Loaf**, **Gravy Bank**, **Bait & Bytes** and **Suds** behind the restaurant as open-doorway enterable rooms with translucent windows, bespoke interiors and interactive activities, staffed by four new deadpan shopkeepers using procedural canvas placeholder cutouts (`PLACEHOLDER ART` badged, no generated images yet):
+  - **Arthur Crumb** (The Loaf): deck oven, Mother #4 sourdough vat, bread slicer, and daily $8 bun inspection trade.
+  - **Millicent Ledger** (Gravy Bank): spinning Gravy Vault wheel, tethered bank pen, and Gravy Bank ATM paying a daily $10 municipal gravy dividend.
+  - **Chipper Hook** (Bait & Bytes): playable Slop-Man arcade cabinet ($1 play / $5 high-score jackpot), live worm cooler, vintage PC repair bench, and daily $10 battery/eyeball consultation.
+  - **Dorothy Lint** (Suds): spinning Washer #3 ($4 daily forgotten pocket change), quarter changer, Lost Sock Board, and daily $8 soap/sponge formula trade.
+  All four shopkeepers support prop-throw reactions, Career morning story-time chats, and appear on the Cast page (55 entries total).
+- **Interactive fixtures & town gags (`src/fixtures.ts`, `src/world.ts`, `src/shading.ts`, `src/service.ts`, `src/main.ts`):** Added working interior **light switch** (toggles ceiling tubes and shading lights with deadpan NPC reactions), ringing **service bell** (with spam scolds), **Tuesday’s coffee urn** (12-second movement speed boost), **tip jar**, **Employee of the Month** plaque, **suggestion box**, **fire extinguisher**, interactive **cash register** drawer, **drive-through intercom**, outdoor **staff restroom** (flushing toilet + wall hand dryer), **Corporate Archives dumpster**, **Municipal Gazette** newspaper box, **fire hydrant**, and the **Ice Cube Vending Machine** / cross-street **Luxury Water Buyback Kiosk** loop using three transient physics ice cubes kept outside `loose` so existing saves stay valid.
+
+- **Files added:** `src/ambience.ts`, `src/placeholders.ts`, `src/shops.ts`, `src/fixtures.ts`.
+- **Files updated:** `src/world.ts`, `src/shading.ts`, `src/jukebox.ts`, `src/tts.ts`, `src/effects.ts`, `src/controls.ts`, `src/cast.ts`, `src/talks.ts`, `src/service.ts`, `src/main.ts`, `SPEC.md`, `ARCHITECTURE.md`, `ROADMAP.md`, `ASSETS.md`, `DEVLOG.md`.
+- **New dependencies:** None.
+- **Setup:** Run `npm.cmd run dev` and open `http://localhost:5173/?testing=1`.
+- **Validation status:** Not run (no build, type check, lint or browser playthrough executed per developer validation rule; changed files formatted and diff inspected).
+- **Blockers:** Final cutout artwork for Arthur Crumb, Millicent Ledger, Chipper Hook and Dorothy Lint is intentionally deferred as placeholders.
+
+### Proposed next plan awaiting approval
+
+Playtest the new audio sliders/ambience, the four enterable back-road shops (Endless and Career story time), the light switch, the Ice Cube Vending Machine / Luxury Water Buyback loop, and all new fixtures at `http://localhost:5173/?testing=1`. Once verified, next proposed implementation is either generating/cutting out final art for the four shopkeepers or adding a shift-report rush recap and day-specific Career payphone briefings.
+
+## 2026-12-17 — Shopkeeper artwork
+
+Added four transparent public/shopkeeper-*.png cutouts for shops.ts, cast.ts and talks.ts. Updated asset and project docs. No new dependencies or blockers. Checked PNG dimensions and alpha. Developer playtest pending. Next, run npm.cmd run dev and check all four shops, conversations and Cast at http://localhost:5173/?testing=1.

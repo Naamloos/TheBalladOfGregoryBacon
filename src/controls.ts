@@ -88,7 +88,7 @@ export class Controls {
     this.overlay.innerHTML = `
       <section class="slop-card"><p class="slop-kicker">THE BALLAD OF</p><h1>GREGORY BACON</h1><p class="slop-tag">Gregory Bacon’s Slopperia · One branch. Zero breaks. Infinite slop.</p>
       <nav class="slop-menu" data-page="main"><div class="slop-mode"><button class="slop-career">CAREER</button><button type="button" class="slop-career-new" hidden aria-label="New career">NEW</button></div><div class="slop-mode"><button class="slop-start">ENDLESS</button><button type="button" class="slop-new" hidden aria-label="New endless">NEW</button></div><button type="button" class="slop-tutorial">TUTORIAL</button><button type="button" class="slop-notes" hidden>NOTES</button><div class="slop-extras"><button type="button" data-open="settings">SETTINGS</button><button type="button" data-open="controls">HOW TO PLAY</button><button type="button" data-open="cast">CAST</button><button type="button" data-open="credits">CREDITS</button></div><button type="button" class="slop-title" hidden>QUIT TO TITLE</button></nav>
-      <div class="slop-page" data-page="settings" hidden><h2>Settings</h2><label class="sensitivity">Look speed <input type="range" min="35" max="350" value="175"></label><label class="sensitivity">Effects <input id="effects" type="range" min="0" max="100" value="55"></label><label class="sensitivity">Music <input id="music" type="range" min="0" max="100" value="18"></label><button type="button" class="slop-wipe">DELETE ALL SAVE DATA</button><button type="button" data-open="main">BACK</button></div>
+      <div class="slop-page" data-page="settings" hidden><h2>Settings</h2><label class="sensitivity">Look speed <input id="look" type="range" min="35" max="350" value="175"></label><label class="sensitivity">Speech <input id="speech" type="range" min="0" max="100" value="100"></label><label class="sensitivity">Effects <input id="effects" type="range" min="0" max="100" value="55"></label><label class="sensitivity">Ambience <input id="ambience" type="range" min="0" max="100" value="45"></label><label class="sensitivity">Music <input id="music" type="range" min="0" max="100" value="18"></label><button type="button" class="slop-wipe">DELETE ALL SAVE DATA</button><button type="button" data-open="main">BACK</button></div>
       <div class="slop-page" data-page="controls" hidden><h2>How to play</h2><p class="slop-howto">Orders arrive automatically. Beat each timer. Toss ingredients onto either grill, grab to undo, use to cook, serve at the teal counter or teal drive-through window. Single items are served raw. Doors close at 20:00, then deliver at night and sleep in your bag.</p><div class="slop-guide"><b>WASD</b> move <b>MOUSE</b> look <b>SPACE</b> jump <b>SHIFT</b> sprint <b>C</b> crouch<br><b>E / RMB</b> use <b>LMB</b> grab / throw <b>G</b> drop <b>F</b> throw <b>Q</b> ticket <b>M</b> shift <b>Wheel</b> reach <b>N</b> note <b>TAB</b> notes <b>ESC</b> pause</div><button type="button" data-open="main">BACK</button></div>
       <div class="slop-page" data-page="cast" hidden><h2>Cast</h2><button type="button" data-open="main">BACK</button></div>
       <div class="slop-page" data-page="credits" hidden><h2>Credits</h2><p class="credits">Made by <a target="_blank" rel="noopener" href="https://github.com/naamloos">github.com/naamloos</a> · Source <a target="_blank" rel="noopener" href="https://github.com/naamloos/john-porks-slopperia">github.com/naamloos/john-porks-slopperia</a><br><span class="songs"></span><br>FX ·<a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Sad_Trombone-Joe_Lamb-665429450.ogg">Sad Trombone</a> by Joe Lamb · <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a></p><button type="button" data-open="main">BACK</button></div></section>`;
@@ -105,9 +105,35 @@ export class Controls {
     this.stick.innerHTML = "<i></i>";
     this.stick.hidden = true;
     document.body.append(this.overlay, this.stick);
-    this.overlay.querySelector("input")!.oninput = (e) => {
-      this.sensitivity = Number((e.target as HTMLInputElement).value) / 100;
+    const settingsKey = "slopperia.settings.v1";
+    const sliders = ["look", "speech", "effects", "ambience", "music"]
+      .map((id) => this.overlay.querySelector<HTMLInputElement>("#" + id)!)
+      .filter(Boolean);
+    try {
+      const saved = JSON.parse(localStorage.getItem(settingsKey) ?? "{}") as Record<string, unknown>;
+      for (const s of sliders) {
+        const v = Number(saved[s.id]);
+        if (Number.isFinite(v) && v >= Number(s.min) && v <= Number(s.max)) s.value = String(v);
+      }
+    } catch {
+      /* Ignore storage failures. */
+    }
+    const saveSettings = () => {
+      try {
+        localStorage.setItem(
+          settingsKey,
+          JSON.stringify(Object.fromEntries(sliders.map((s) => [s.id, Number(s.value)]))),
+        );
+      } catch {
+        /* Ignore storage failures. */
+      }
     };
+    for (const s of sliders) s.addEventListener("input", saveSettings);
+    const lookSlider = this.overlay.querySelector<HTMLInputElement>("#look")!;
+    this.sensitivity = Number(lookSlider.value) / 100;
+    lookSlider.addEventListener("input", () => {
+      this.sensitivity = Number(lookSlider.value) / 100;
+    });
     document.addEventListener("pointerlockerror", this.dragLook);
     canvas.addEventListener(
       "wheel",

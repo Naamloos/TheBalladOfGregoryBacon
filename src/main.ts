@@ -15,7 +15,10 @@ import { startService } from './service';
 import { finish, textureScene } from './surfaces';
 import { createShading } from './shading';
 import { connectEffects } from './effects';
-import { speak } from './tts';
+import { connectAmbience } from './ambience';
+import { connectSpeech, speak } from './tts';
+import { shopkeepers } from './shops';
+import { iceVendingDrop } from './fixtures';
 import { loadingStep, loadingDone } from './loading';
 import { chapters } from './story';
 import './game.css';
@@ -71,7 +74,9 @@ const renderer = new THREE.WebGLRenderer({
   powerPreference: 'high-performance',
 });
 const controls = new Controls(renderer.domElement);
+connectSpeech(document.querySelector<HTMLInputElement>('#speech')!);
 connectEffects(document.querySelector<HTMLInputElement>('#effects')!);
+connectAmbience(document.querySelector<HTMLInputElement>('#ambience')!);
 const sun = new THREE.DirectionalLight(0xffe0b0, 2.25);
 sun.position.set(-12, 22, -9);
 sun.shadow.mapSize.set(1024, 1024);
@@ -126,6 +131,8 @@ export type Prop = {
 };
 const props = new Map<number, Prop>();
 const loose: Prop[] = [];
+// Transient dynamic props (e.g. dispensed single ice cubes) stay outside `loose` so saved body lists remain compatible.
+const transient: Prop[] = [];
 function box(
   id: string,
   name: string,
@@ -192,7 +199,7 @@ box(
   'Your landlord calls this a studio apartment.',
 );
 await loadingStep('Building the restaurant…', 0.4);
-buildWorld(scene, box);
+const worldRig = buildWorld(scene, box);
 const updateDoor = addSwingDoor(scene, physics, R, 8.95, plan.counterZ, 3.82);
 for (const suffix of ['-2', '-3']) {
   box('customer' + suffix, 'Customer', 0, -12, 0, 0.8, 2, 0.38, 0xffffff).visible = false;
@@ -233,6 +240,45 @@ for (const [i, seat] of plan.booths.entries()) {
 for (const base of plan.grills) {
   box(base.meal, 'Meal', base.x, 1.33, base.z, 0.42, 0.44, 0.4, 0xffffff, true);
 }
+// Three reusable transient single ice cubes for the Ice Cube Vending Machine / Luxury Water Buyback gag.
+const iceCubes: Prop[] = [];
+for (let i = 0; i < 3; i++) {
+  const mesh = new THREE.Mesh(
+    new RoundedBoxGeometry(0.28, 0.28, 0.28, 2, 0.04),
+    new THREE.MeshPhysicalMaterial({
+      color: 0xbef6ff,
+      roughness: 0.08,
+      metalness: 0.05,
+      transparent: true,
+      opacity: 0.78,
+    }),
+  );
+  mesh.position.copy(iceVendingDrop);
+  mesh.castShadow = true;
+  mesh.visible = false;
+  scene.add(mesh);
+  const body = physics.createRigidBody(
+    R.RigidBodyDesc.dynamic()
+      .setTranslation(iceVendingDrop.x, iceVendingDrop.y, iceVendingDrop.z)
+      .setCcdEnabled(true)
+      .setAngularDamping(0.5),
+  );
+  const shape = R.ColliderDesc.cuboid(0.14, 0.14, 0.14).setMass(0.35).setFriction(0.12).setRestitution(0.22);
+  const collider = physics.createCollider(shape, body);
+  body.setEnabled(false);
+  const prop: Prop = {
+    collider,
+    id: 'ice-cube-' + i,
+    name: 'Single ice cube',
+    line: 'Purchased on credit. Worth $7 across the street as Artisanal Luxury Water.',
+    mesh,
+    body,
+    home: iceVendingDrop.clone(),
+  };
+  props.set(collider.handle, prop);
+  transient.push(prop);
+  iceCubes.push(prop);
+}
 box('car', 'Drive-through car', plan.carX, 0.69, 23, 1.87, 0.88, 4, 0xffffff).visible = false;
 box('driver', 'Driver', plan.carX - 0.47, 1.27, 23, 0.42, 2, 1.02, 0xffffff).visible = false;
 await loadingStep('Hiring the staff…', 0.65);
@@ -254,6 +300,7 @@ const service = startService(
     player.setNextKinematicTranslation(spawn);
     view();
   },
+  { rig: worldRig, setLights: renderScene.setLights, iceCubes },
 );
 await loadingStep('Greasing the walls…', 0.85);
 textureScene(scene);
@@ -261,9 +308,14 @@ const theme = titleTheme();
 controls.onResume = service.resume;
 const customerCollider = [...props.values()].find((prop) => prop.id === 'customer')!.collider;
 const flights = new Map<Prop, number>();
-const visitorColliders = ['john-visit', 'irs-agent', 'health-inspector', 'food-critic', ...residents.map(r => r.id)].map(
-  (id) => [id, [...props.values()].find((prop) => prop.id === id)!.collider] as const,
-);
+const visitorColliders = [
+  'john-visit',
+  'irs-agent',
+  'health-inspector',
+  'food-critic',
+  ...residents.map((r) => r.id),
+  ...shopkeepers.map((s) => s.id),
+].map((id) => [id, [...props.values()].find((prop) => prop.id === id)!.collider] as const);
 const outline = new THREE.BoxHelper(camera, 0xffd351);
 outline.visible = false;
 scene.add(outline);
@@ -380,7 +432,7 @@ function move() {
   const wish = new THREE.Vector3(controls.x, 0, -controls.forward)
     .clampLength(0, 1)
     .applyAxisAngle(up, controls.yaw)
-    .multiplyScalar(height === low ? 2.45 : controls.sprint ? 7.45 : 4.85);
+    .multiplyScalar((height === low ? 2.45 : controls.sprint ? 7.45 : 4.85) * service.speedMultiplier);
   const acceleration = grounded ? (wish.lengthSq() ? 46 : 68) : 14;
   momentum.add(wish.sub(momentum).clampLength(0, acceleration * step));
   const delta = momentum.clone().multiplyScalar(step);
@@ -456,17 +508,22 @@ function simulate() {
     if (age > 2.5 || Math.hypot(v.x, v.y, v.z) < 0.55) flights.delete(item);
     else if (flights.has(item)) flights.set(item, age + step);
   }
-  for (const { body, mesh, home } of loose) {
-    if (!body?.isEnabled()) continue;
-    const location = body.translation();
-    if (location.y < -4 || Math.abs(location.x) > plan.town.end + 3 ||
-        location.z < plan.town.back || location.z > plan.town.front) {
-      body.setTranslation(home, true);
-      body.setLinvel({ x: 0, y: 0, z: 0 }, true);
+  for (const list of [loose, transient])
+    for (const { body, mesh, home } of list) {
+      if (!body?.isEnabled()) continue;
+      const location = body.translation();
+      if (
+        location.y < -4 ||
+        Math.abs(location.x) > plan.town.end + 3 ||
+        location.z < plan.town.back ||
+        location.z > plan.town.front
+      ) {
+        body.setTranslation(home, true);
+        body.setLinvel({ x: 0, y: 0, z: 0 }, true);
+      }
+      mesh.position.copy(body.translation());
+      mesh.quaternion.copy(body.rotation());
     }
-    mesh.position.copy(body.translation());
-    mesh.quaternion.copy(body.rotation());
-  }
   view();
   const foot = player.translation();
   const onTable =
@@ -490,27 +547,28 @@ function interact() {
   // Assist narrow items only if the direct ray misses a grabbable prop.
   if (!held && !nearby?.body) {
     let best = touch ? 0.12 : 0.062;
-    for (const item of loose) {
-      if (!item.body?.isEnabled()) continue;
-      const aim = item.mesh.position.clone().sub(camera.position);
-      const distance = aim.length();
-      if (distance > 3.5 || distance < 0.01) continue;
-      aim.normalize();
-      const error = aim.distanceTo(direction);
-      if (error >= best) continue;
-      const test = physics.castRay(
-        new R.Ray(camera.position, aim),
-        distance + 0.05,
-        true,
-        undefined,
-        undefined,
-        capsule,
-      );
-      if (test?.collider.handle === item.collider.handle) {
-        best = error;
-        nearby = item;
+    for (const list of [loose, transient])
+      for (const item of list) {
+        if (!item.body?.isEnabled()) continue;
+        const aim = item.mesh.position.clone().sub(camera.position);
+        const distance = aim.length();
+        if (distance > 3.5 || distance < 0.01) continue;
+        aim.normalize();
+        const error = aim.distanceTo(direction);
+        if (error >= best) continue;
+        const test = physics.castRay(
+          new R.Ray(camera.position, aim),
+          distance + 0.05,
+          true,
+          undefined,
+          undefined,
+          capsule,
+        );
+        if (test?.collider.handle === item.collider.handle) {
+          best = error;
+          nearby = item;
+        }
       }
-    }
   }
   const staged = !held
     ? service.staged(camera.position, direction, Math.min(3.5, hit?.timeOfImpact ?? 24))

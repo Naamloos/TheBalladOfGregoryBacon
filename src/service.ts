@@ -17,6 +17,10 @@ import { openCall, openTalk, talkFor } from './talks';
 import { payphoneSpot } from './world';
 import { visitors } from './visitors';
 import { openShop, junkById, type Junk } from './junk';
+import { pauseAmbience, playMechanical, resumeAmbience, updateAmbience } from './ambience';
+import { shopController } from './shops';
+import { fixtureController, iceVendingDrop, waterKioskSpot } from './fixtures';
+import type { WorldRig } from './world';
 
 export function startService(
   scene: THREE.Scene,
@@ -25,6 +29,7 @@ export function startService(
   pause: () => void,
   speak: (line: string, voice?: VoiceGender) => void,
   resetPlayer: () => void,
+  world: { rig: WorldRig; setLights: (on: boolean) => void; iceCubes: Prop[] },
 ) {
   // The lesson is part of the save; it ends when the player sleeps after the last step.
   let tutorial: Tutorial | undefined;
@@ -101,6 +106,61 @@ export function startService(
     renderShift() {
       shift.render();
     },
+  });
+  const shops = shopController(scene, byId, world.rig, {
+    shift,
+    dialogue: (name, line, voice) => dialogue(name, line, voice),
+    say,
+    effect: (name) => effect(name, true),
+    returnProp: (item) => place(item),
+    renderShift: () => shift.render(),
+  });
+  function notifyRoom(reason: 'lights-off' | 'lights-on' | 'bell' | 'bell-spam') {
+    if (reaction > 0) return;
+    const seatedDiner = plan.booths
+      .map((_, i) => byId.get('diner-' + i))
+      .find((d) => d?.collider.isEnabled());
+    const speaker = front.accepted
+      ? { name: front.person.name, voice: front.person.voice }
+      : seatedDiner
+        ? { name: seatedDiner.name, voice: dinerVoice(seatedDiner.name) }
+        : undefined;
+    if (!speaker) return;
+    reaction = 3.5;
+    const lines = {
+      'lights-off': [
+        'Excuse me. I can no longer see my pickles. Please restore the ceiling.',
+        'Are we saving electricity? I did not authorise dining in the dark.',
+      ],
+      'lights-on': ['Thank you. My appetite has returned, reluctantly.'],
+      bell: ['I heard the bell. I am already standing right in front of you.'],
+      'bell-spam': ['Please stop ringing the bell. It is affecting my cholesterol.'],
+    }[reason];
+    dialogue(speaker.name, lines[Math.floor(Math.random() * lines.length)], speaker.voice);
+  }
+  const fixtures = fixtureController({
+    shift,
+    say,
+    dialogue: (name, line, voice) => dialogue(name, line, voice),
+    effect: (name) => effect(name, true),
+    setLights(on) {
+      world.setLights(on);
+      for (const m of world.rig.ceilingLights) m.color.setHex(on ? 0xfff8d5 : 0x45484f);
+    },
+    spawnIceCube() {
+      const cube = world.iceCubes.find((c) => !c.body?.isEnabled());
+      if (!cube?.body) return false;
+      cube.body.setEnabled(true);
+      cube.body.setTranslation(iceVendingDrop, true);
+      cube.body.setLinvel({ x: (Math.random() - 0.5) * 0.7, y: 1.2, z: 1.7 }, true);
+      cube.body.setAngvel({ x: 3, y: 2, z: -2 }, true);
+      cube.mesh.position.copy(iceVendingDrop);
+      cube.mesh.visible = true;
+      return true;
+    },
+    hideProp: (item) => hide(item),
+    renderShift: () => shift.render(),
+    notifyRoom,
   });
   function buyJunk(item: Junk) {
     if (!owned.has(item.id)) {
@@ -218,6 +278,9 @@ export function startService(
       message = 'Day 1. The training wheels are off.';
     } else shift.nextDay();
     callers.plan();
+    shops.resetDay();
+    fixtures.resetDay();
+    for (const c of world.iceCubes) hide(c);
     deliveries = [];
     hideBags();
     resetPlayer();
@@ -472,6 +535,10 @@ export function startService(
       say(shift.night ? 'Bring a finished delivery meal here.' : 'Bagging is for night deliveries.');
     } else if (callers.ids.includes(id)) {
       return callers.use(id, held);
+    } else if (shops.ids.includes(id)) {
+      return shops.use(id, held);
+    } else if (fixtures.ids.includes(id)) {
+      return fixtures.use(id, held);
     } else if (id === 'payphone') {
       if (held) say('Drop what you are holding first.');
       else {
@@ -535,8 +602,12 @@ export function startService(
         say('Cooking. Legally speaking.');
       }
       ticket();
-    } else if (lane) order(lane);
-    else if (destination) {
+    } else if (lane) {
+      if (id === 'cash-register' && !lane.accepted) {
+        playMechanical('cash');
+        say('Cash register drawer opened. Contains six paperclips and a motivational note from Gregory Bacon.');
+      } else order(lane);
+    } else if (destination) {
       if (held && ingredients[held.id] && !meal) return serveRaw(held, destination.lane);
       if (meal?.ready) return serve(destination, meal);
       if (destination.accepted) order(destination);
@@ -550,6 +621,8 @@ export function startService(
   }
   function hint(id: string, held?: Prop) {
     if (callers.ids.includes(id)) return callers.hint(id, held);
+    if (shops.ids.includes(id)) return shops.hint(id, held);
+    if (fixtures.ids.includes(id)) return fixtures.hint(id, held);
     if (id === 'payphone') return 'Dial-a-deal hotline';
     const g = grillAt(id),
       lane = orderPoint(id),
@@ -684,6 +757,8 @@ export function startService(
     const frozen = guided || story.waiting;
     if (guided) scriptTutorial();
     callers.tick(dt, camera.position, !shift.night && !frozen, onTable);
+    shops.tick(dt);
+    fixtures.tick(dt);
     if (!guided) story.update(dt);
     if (!frozen && shift.tick(dt)) {
       shift.render();
@@ -709,6 +784,15 @@ export function startService(
     const p = camera.position;
     viewer.position.copy(p);
     camera.getWorldDirection(viewer.forward);
+    updateAmbience({
+      position: p,
+      cookingGrills: grills.filter((g) => g.remaining > 0).map((g) => g.target),
+      night: shift.night,
+      lightsOn: fixtures.lightsOn,
+      washerActive: shops.washerActive,
+    });
+    const inside = Math.abs(p.x) < 11.2 && p.z > -1.3 && p.z < 17.3;
+    music.setEnvironment(inside, Math.hypot(p.x - 4.72, p.z - 16.26), shift.rush, shift.night);
     pointCompass(bagOf(held));
     doorstepVisit(bagOf(held), crouching, rising);
     // Finished goals move the story on at once, as soon as the floor is clear.
@@ -813,6 +897,12 @@ export function startService(
       center: new THREE.Vector3(plan.wall, 1.68, plan.pickupZ),
       half: new THREE.Vector3(0.82, 0.71, 1.32),
     },
+    {
+      id: 'water-kiosk',
+      label: 'Luxury Water Kiosk',
+      center: waterKioskSpot,
+      half: new THREE.Vector3(0.95, 1.25, 0.9),
+    },
   ];
   function aim(item: Prop, eye: THREE.Vector3, forward: THREE.Vector3) {
     let best = 0.96,
@@ -823,7 +913,9 @@ export function startService(
         ? ingredients[item.id] && canLoad(g)
         : goal.id === 'bagging-table'
           ? shift.night && batchOf(item)
-          : !shift.night && (batchOf(item) || rawOrder(item));
+          : goal.id === 'water-kiosk'
+            ? fixtures.isIceCube(item)
+            : !shift.night && (batchOf(item) || rawOrder(item));
       if (!usable) continue;
       const delta = goal.center.clone().sub(eye);
       if (delta.length() > 18) continue;
@@ -852,6 +944,9 @@ export function startService(
         if (!meal?.ready || !shift.night) continue;
         if (!pack(meal)) place(item);
         return true;
+      } else if (id === 'water-kiosk') {
+        if (!fixtures.isIceCube(item)) continue;
+        return fixtures.buybackIce(item);
       } else {
         const meal = batchOf(item);
         const type = id === 'customer' ? 'counter' : 'drive';
@@ -983,11 +1078,18 @@ export function startService(
     acceptsDrop(id: string, item: Prop) {
       if (doorOf(id) >= 0) return bagOf(item) >= 0;
       if (id === 'bagging-table') return !!batchOf(item);
-      if (callers.accepts(id, item)) return true;
+      if (callers.accepts(id, item) || shops.accepts(id, item) || fixtures.accepts(id, item)) return true;
       return !!(grillAt(id) && ingredients[item.id]) || !!(pickup(id) && (batchOf(item) || rawOrder(item)));
+    },
+    get speedMultiplier() {
+      return fixtures.speedMultiplier;
     },
     beginTutorial,
     hitVisitor(id: string, item: Prop) {
+      if (shops.keeperIds.includes(id)) {
+        shops.hit(id, item);
+        return;
+      }
       callers.hit(id, item);
     },
     hitByProp(item: Prop) {
@@ -999,9 +1101,13 @@ export function startService(
     },
     pause() {
       music.pause();
+      pauseAmbience();
       stopEffects();
       cancelSpeech();
     },
-    resume: music.play,
+    resume() {
+      resumeAmbience();
+      music.play();
+    },
   };
 }

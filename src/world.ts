@@ -3,6 +3,7 @@ import { modelSpecial } from './models';
 import { plan, bins, pantryIslands } from './layout';
 import { ingredients } from './menu';
 import { checker } from './surfaces';
+import { buildShops } from './shops';
 import {
   Batch,
   booth,
@@ -22,6 +23,7 @@ import {
   pedestal,
   pendantShade,
   pineTier,
+  rbox,
   register,
   slab,
   std,
@@ -34,6 +36,12 @@ import {
   urn,
 } from './props3d';
 import * as THREE from 'three';
+
+export type WorldRig = {
+  ceilingLights: THREE.MeshBasicMaterial[];
+  washerDrum: THREE.Object3D;
+  vaultWheel: THREE.Object3D;
+};
 
 // Where the payphone stands; the Career compass points here.
 export const payphoneSpot = { x: -10.5, z: -2 };
@@ -53,7 +61,7 @@ export function buildWorld(
     dynamic?: boolean,
     line?: string,
   ) => THREE.Mesh,
-): void {
+): WorldRig {
   const mat = (color: number, roughness = 0.8) => new THREE.MeshStandardMaterial({ color, roughness });
   // Detailed models sit at the same transform as the collider box, whose own mesh is hidden.
   const hide = (mesh: THREE.Mesh) => {
@@ -186,10 +194,13 @@ export function buildWorld(
   floor.position.set(0, 0.01, 8);
   floor.receiveShadow = true;
   scene.add(floor);
+  const ceilingLights: THREE.MeshBasicMaterial[] = [];
   for (const x of [-9, -4.5, 0, 4.5, 9])
     for (const z of [1, 5, 9, 13, 16]) {
       const light = detail(x, 4.78, z, 1.8, 0.12, 0.38, cream);
-      light.material = new THREE.MeshBasicMaterial({ color: 0xfff8d5 });
+      const glow = new THREE.MeshBasicMaterial({ color: 0xfff8d5 });
+      light.material = glow;
+      ceilingLights.push(glow);
     }
   const bossArt = new THREE.TextureLoader().load('/gregory.png');
   bossArt.colorSpace = THREE.SRGBColorSpace;
@@ -374,9 +385,51 @@ export function buildWorld(
       new THREE.SphereGeometry(0.14, 12, 8),
       new THREE.MeshBasicMaterial({ color: 0xffe6a1 }),
     );
+    ceilingLights.push(bulb.material);
     bulb.position.set(x, 3.21, z + 1);
     scene.add(bulb);
   }
+  // Branch interactive fixtures: wall light switch, tip jar, Employee of the Month plaque,
+  // suggestion box and kitchen fire extinguisher.
+  hide(box('light-switch', 'Light switch', 10.78, 1.45, 8.1, 0.16, 0.3, 0.2, cream));
+  const sw = new Batch();
+  sw.add(rbox(0.04, 0.26, 0.18, 0.01), std(cream, 0.4), 0, 0, 0);
+  sw.add(rbox(0.07, 0.09, 0.05, 0.01), std(red, 0.4), -0.04, 0.01, 0, 0, 0, 0.25);
+  place(sw.build(), 10.82, 1.45, 8.1);
+
+  hide(box('tip-jar', 'Tip jar', 3.65, 1.2, 8.95, 0.3, 0.34, 0.3, 0x85b8b8));
+  const jar = new Batch();
+  jar.add(cyl(0.11, 0.11, 0.28, 16), new THREE.MeshPhysicalMaterial({ color: 0xdff5f5, transparent: true, opacity: 0.45 }), 0, 0.14, 0);
+  jar.add(cyl(0.12, 0.12, 0.04, 16), std(0x287a78, 0.4), 0, 0.28, 0);
+  jar.add(rbox(0.08, 0.12, 0.03, 0.005), std(0x498a4a), -0.02, 0.09, 0.01, 0, 0.3, 0.2);
+  jar.add(rbox(0.07, 0.1, 0.03, 0.005), std(0x63a65e), 0.03, 0.08, -0.02, 0, -0.4, -0.15);
+  place(jar.build(), 3.65, 1.05, 8.95);
+
+  hide(box('employee-plaque', 'Employee of the Month', -10.8, 2.2, 11.4, 0.14, 1.15, 0.9, 0xd4a62a));
+  detail(-10.82, 2.2, 11.4, 0.08, 1.12, 0.88, 0xd4a62a);
+  detail(-10.77, 2.2, 11.4, 0.05, 0.96, 0.74, 0x192f3c);
+  const plaqueFace = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.62, 0.74),
+    new THREE.MeshBasicMaterial({ map: bossArt, transparent: true, side: THREE.DoubleSide }),
+  );
+  plaqueFace.rotation.y = Math.PI / 2;
+  plaqueFace.position.set(-10.73, 2.26, 11.4);
+  scene.add(plaqueFace);
+  text('EMPLOYEE OF MONTH', -10.72, 1.82, 11.4, 66, 0xffcf46, Math.PI / 2, 0.74, 2);
+
+  hide(box('suggestion-box', 'Suggestion box', -2.3, 1.42, 16.75, 0.48, 0.56, 0.32, teal));
+  const sug = new Batch();
+  sug.add(rbox(0.46, 0.52, 0.28, 0.03), std(teal, 0.45), 0, 0, 0);
+  sug.add(rbox(0.32, 0.03, 0.06, 0.005), std(0x14191a), 0, 0.27, 0);
+  place(sug.build(), -2.3, 1.42, 16.74);
+  text('IDEAS', -2.3, 1.45, 16.58, 112, 0xffcf46, Math.PI, 0.42, 2);
+
+  hide(box('fire-extinguisher', 'Fire extinguisher', 2.35, 1.25, -0.76, 0.3, 0.76, 0.3, red));
+  const ext = new Batch();
+  ext.add(cyl(0.11, 0.11, 0.58, 16), std(red, 0.35, 0.15), 0, 0.29, 0);
+  ext.add(cyl(0.035, 0.045, 0.12, 12), std(0x232933), 0, 0.62, 0);
+  ext.add(rbox(0.05, 0.05, 0.18, 0.01), std(0x232933), 0, 0.66, 0.08);
+  place(ext.build(), 2.35, 0.9, -0.76);
   // Loose countertop props invite grabbing, stacking and improvised meals.
   const sizes: Record<string, [number, number, number, number]> = {
     beans: [0.46, 0.58, 0.46, 0xca592e],
@@ -907,25 +960,6 @@ export function buildWorld(
       landscape.add(ridge, hill, i * 6, -2, z + side * (19 + offset), 0, i, 0, 20, height, 17);
       landscape.add(ridge, hill, side * (74 + offset), -2, 10 + i * 6, 0, i, 0, 17, height, 20);
     }
-    // Brick shops along the back road, with lit storefronts under striped awnings.
-    for (const [index, title] of (side < 0 ? ['THE LOAF', 'GRAVY BANK'] : ['BAIT & BYTES', 'SUDS']).entries()) {
-      const x = side * (9 + index * 14);
-      const accent = index ? teal : red;
-      const height = index ? 5 : 6.4;
-      box('shop-' + side + '-' + index, title, x, height / 2, -29, 12, height, 7, index ? 0xc07b58 : 0xd8bd89,
-        false, 'Closed for lunch. Indefinitely.');
-      landscape.add(block, picket, x, height, -29, 0, 0, 0, 12.4, 0.32, 7.4);
-      sign(title, x, height - 0.95, -25.38, 6, accent);
-      for (let j = -5; j <= 5; j++) {
-        landscape.add(block, std(j % 2 ? accent : cream), x + j, 3.2, -24.98, 0.32, 0, 0, 1, 0.17, 1.3);
-        landscape.add(block, std(0x293d49), x + j, 1.52, -25.44, 0, 0, 0, 1, 2.92, 0.15);
-        const door = Math.abs(j) <= 1;
-        const glass = door ? std(0x50767b) : std(0xffcd85, 0.5, 0, 0xb66523, 0.7);
-        landscape.add(block, glass, x + j, door ? 1.45 : 1.72, -25.34, 0, 0, 0, 0.92, door ? 2.64 : 1.98, 0.1);
-        if (j === 0) landscape.add(block, picket, x + 0.32, 1.2, -25.23, 0, 0, 0, 0.08, 0.46, 0.12);
-        if (!door) landscape.add(block, std(0x293d49), x + j, 2.25, -25.27, 0, 0, 0, 1, 0.07, 0.06);
-      }
-    }
     for (const x of [side * 36, side * 30]) tree(x, -28, 1);
     for (const z of [-18, 35]) {
       const x = side * 42;
@@ -944,6 +978,75 @@ export function buildWorld(
     }
   }
   scene.add(landscape.build(false));
+  // Enterable back-road shops behind the restaurant (Gravy Bank, The Loaf, Bait & Bytes, Suds).
+  const shopRig = buildShops(scene, box, detail, sign, text);
+
+  // Exterior gags & interactive town fixtures:
+  // 1. Ice Cube Vending Machine (front-west corner of the branch, sells single ice cubes on credit).
+  hide(box('ice-vending', 'Ice Cube Vending Machine', -12.4, 1.15, 16.2, 1.25, 2.3, 1.05, 0x3596b8));
+  const iceMach = new Batch();
+  iceMach.add(rbox(1.22, 2.26, 1.02, 0.06), std(0x3596b8, 0.38), 0, 1.13, 0);
+  iceMach.add(rbox(0.86, 0.88, 0.06, 0.03), std(0xbef6ff, 0.15, 0, 0x5bdcff, 0.9), -0.08, 1.56, 0.5);
+  iceMach.add(rbox(0.22, 0.42, 0.06, 0.02), std(0x1f2830), 0.44, 1.48, 0.5);
+  iceMach.add(rbox(0.92, 0.38, 0.12, 0.03), std(0x182128), 0, 0.58, 0.48);
+  place(iceMach.build(), -12.4, 0, 16.2);
+  text('SINGLE ICE $2', -12.4, 2.08, 16.75, 118, 0xffcf46, 0, 1.18, 2);
+
+  // 2. Cross-street Luxury Water Buyback Kiosk (buys melted ice cubes back as artisanal water).
+  hide(box('water-kiosk', 'Luxury Water Buyback Kiosk', -8.0, 1.15, 42.3, 1.35, 2.3, 1.05, 0x1a2842));
+  const kiosk = new Batch();
+  kiosk.add(rbox(1.32, 2.26, 1.02, 0.06), std(0x1a2842, 0.35, 0.15), 0, 1.13, 0);
+  kiosk.add(rbox(1.36, 0.14, 1.06, 0.03), std(0xd4a62a, 0.3, 0.7), 0, 2.24, 0);
+  kiosk.add(rbox(0.88, 0.78, 0.06, 0.03), std(0x88f4ff, 0.15, 0, 0x3ec8f2, 1.0), 0, 1.5, -0.5);
+  kiosk.add(rbox(0.86, 0.34, 0.12, 0.03), std(0xd4a62a, 0.35, 0.65), 0, 0.66, -0.49);
+  place(kiosk.build(), -8.0, 0, 42.3);
+  text('LUXURY H2O $7', -8.0, 2.04, 41.75, 112, 0xffdf83, Math.PI, 1.24, 2);
+
+  // 3. Executive Staff Restroom behind the branch (open-front stall with toilet & hand dryer).
+  box('restroom-back', 'Staff restroom wall', -8.35, 1.35, -7.6, 0.2, 2.7, 2.4, cream);
+  box('restroom-north', 'Staff restroom wall', -7.2, 1.35, -8.7, 2.3, 2.7, 0.2, cream);
+  box('restroom-south', 'Staff restroom wall', -7.2, 1.35, -6.5, 2.3, 2.7, 0.2, cream);
+  box('restroom-roof', 'Staff restroom roof', -7.2, 2.75, -7.6, 2.5, 0.18, 2.6, teal);
+  sign('STAFF RESTROOM', -6.05, 2.48, -7.6, 2.2, red, Math.PI / 2);
+  hide(box('staff-toilet', 'Executive toilet', -7.75, 0.45, -7.85, 0.65, 0.9, 0.56, 0xf7f5ef));
+  const loo = new Batch();
+  loo.add(rbox(0.24, 0.62, 0.48, 0.04), std(0xf7f5ef, 0.25), -0.18, 0.62, 0);
+  loo.add(cyl(0.22, 0.17, 0.42, 16), std(0xf7f5ef, 0.22), 0.12, 0.21, 0);
+  loo.add(new THREE.TorusGeometry(0.18, 0.035, 8, 18), std(0xece8dd, 0.3), 0.12, 0.43, 0, Math.PI / 2, 0, 0);
+  loo.add(rbox(0.06, 0.04, 0.12, 0.01), std(0xaab3ba, 0.25, 0.8), -0.18, 0.86, 0.28);
+  place(loo.build(), -7.75, 0, -7.85);
+
+  hide(box('hand-dryer', 'Wall hand dryer', -7.1, 1.35, -6.68, 0.36, 0.42, 0.24, 0xcbd2d8));
+  const dryer = new Batch();
+  dryer.add(rbox(0.32, 0.38, 0.2, 0.05), std(0xcbd2d8, 0.3, 0.65), 0, 0, 0);
+  dryer.add(cyl(0.045, 0.055, 0.08, 12), std(0x283038), 0, -0.2, -0.02);
+  place(dryer.build(), -7.1, 1.35, -6.68);
+
+  // 4. Corporate Archives Dumpster behind the east rear wall.
+  hide(box('back-dumpster', 'Corporate Archives Dumpster', 7.4, 0.72, -6.8, 2.2, 1.44, 1.35, 0x2a543c));
+  const dump = new Batch();
+  dump.add(rbox(2.15, 1.24, 1.3, 0.05), std(0x2a543c, 0.65), 0, 0.62, 0);
+  dump.add(rbox(2.2, 0.14, 1.34, 0.04), std(0x1f2529, 0.55), 0, 1.32, -0.08, -0.18, 0, 0);
+  dump.add(rbox(2.18, 0.14, 0.04, 0.01), std(0xffcf46, 0.45), 0, 0.98, 0.66);
+  place(dump.build(), 7.4, 0, -6.8);
+
+  // 5. Municipal Gazette Newspaper Box & Fire Hydrant along Main Street sidewalk.
+  hide(box('news-box', 'Municipal Gazette Box', 9.9, 0.62, 28.9, 0.62, 1.24, 0.54, red));
+  const nbox = new Batch();
+  nbox.add(rbox(0.58, 1.18, 0.5, 0.04), std(red, 0.4), 0, 0.59, 0);
+  nbox.add(rbox(0.44, 0.42, 0.04, 0.02), std(0xf2e5c4, 0.5), 0, 0.84, 0.25);
+  nbox.add(rbox(0.48, 0.08, 0.08, 0.02), std(0xaab3ba, 0.3, 0.7), 0, 0.56, 0.26);
+  place(nbox.build(), 9.9, 0, 28.9);
+  text('GAZETTE', 9.9, 0.88, 29.18, 92, 0x161416, 0, 0.44, 2);
+
+  hide(box('fire-hydrant', 'Municipal fire hydrant', -12.6, 0.48, 29.2, 0.46, 0.96, 0.46, red));
+  const hyd = new Batch();
+  hyd.add(cyl(0.14, 0.17, 0.72, 14), std(red, 0.4), 0, 0.36, 0);
+  hyd.add(cyl(0.16, 0.16, 0.12, 14), std(red, 0.4), 0, 0.74, 0);
+  hyd.add(new THREE.SphereGeometry(0.14, 14, 10), std(red, 0.4), 0, 0.8, 0);
+  hyd.add(cyl(0.065, 0.065, 0.42, 10), std(0xaab3ba, 0.3, 0.7), 0, 0.56, 0, 0, 0, Math.PI / 2);
+  place(hyd.build(), -12.6, 0, 29.2);
+
   // Bagging table: night deliveries are bagged here, then carried out as physical bags.
   const bagging = plan.bagging;
   hide(box(
@@ -974,4 +1077,5 @@ export function buildWorld(
     'No signal. Somehow the phone is still ringing.',
   ));
   place(payphone(), payphoneSpot.x, 0, payphoneSpot.z, Math.PI);
+  return { ceilingLights, ...shopRig };
 }

@@ -79,3 +79,9 @@ Original procedural geometry in src/props3d.ts and src/world.ts for the counter 
 - `public/crowd.png` is a transparent 3×2 sheet (1332×888, 444×444 cells) for customers 35 through 40 (indices 34–39: Mousebert, Barnaby Bucket, Patty Puddle, Vernon Vacuum, Mabel Mailbox, Otis Ottoman). Vernon Vacuum and Mabel Mailbox are original ImageGen cutouts; Mousebert (inspired by the developer's Muisbertus reference), Barnaby Bucket, Patty Puddle and Otis Ottoman were supplied by the developer (2026-12-17) and cut out to transparent ARGB.
 - `public/critic.png` (1024×1536) is a transparent cutout of Francine Fork (white swan food critic in black beret, tortoiseshell glasses, turtleneck, burgundy scarf, notebook and fountain pen), supplied by the developer (2026-12-17) and chroma-keyed to ARGB.
 - `public/player.png` (1024×1536) is a transparent cutout of You (The Manager) — bald silent branch manager in burger visor, sleeping bag pack, spatula and cyan psychic hand — supplied by the developer (2026-12-17) and cut out to ARGB for the Cast page.
+
+## Shopkeeper cutouts & procedural fixtures (2026-12-17)
+
+- Original transparent ImageGen cutouts (1024×1536) in public/ are shopkeeper-loaf.png (Arthur Crumb, bulldog), shopkeeper-bank.png (Millicent Ledger, barn owl), shopkeeper-bytes.png (Chipper Hook, otter) and shopkeeper-suds.png (Dorothy Lint, sheep).
+- All new enterable shop interiors, vending machines, restroom stall, dumpster, newspaper box, fire hydrant, tip jar, suggestion box, fire extinguisher and light switch use procedural Three.js geometry and shared materials (`src/shops.ts`, `src/world.ts`).
+- `src/ambience.ts` generates procedural Web Audio ambience (hum, sizzle, breeze, night crickets, shop hums) and mechanical fixture sound effects (bell ding, switch click, flush, dryer, clunk, arcade, vault, cash chime). No external audio files or licenses added.

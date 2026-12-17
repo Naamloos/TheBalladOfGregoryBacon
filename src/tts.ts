@@ -21,6 +21,16 @@ let generation = 0;
 const maxVoices = 4;
 const playing = new Map<HTMLAudioElement, string>();
 const pendingText = new Map<number, { line: string; gender: VoiceGender; generation: number }>();
+let speechVolume = 1;
+
+export function connectSpeech(slider: HTMLInputElement) {
+  const apply = () => {
+    speechVolume = Number(slider.value) / 100;
+    for (const audio of playing.keys()) audio.volume = speechVolume;
+  };
+  apply();
+  slider.addEventListener('input', apply);
+}
 
 function createSlot(gender: VoiceGender): VoiceSlot {
   const slot: VoiceSlot = { worker: null, ready: false, failed: false };
@@ -76,6 +86,7 @@ function playWav(wav: ArrayBuffer, fallbackLine: string, gender: VoiceGender) {
   if (playing.size >= maxVoices) stop(playing.keys().next().value!);
   const url = URL.createObjectURL(new Blob([wav], { type: 'audio/wav' }));
   const audio = new Audio(url);
+  audio.volume = speechVolume;
   playing.set(audio, url);
   const cleanup = () => stop(audio);
   audio.addEventListener('ended', cleanup, { once: true });
@@ -99,6 +110,7 @@ function speakFallback(line: string, gender: VoiceGender) {
   const synth = window.speechSynthesis;
   const utterance = new SpeechSynthesisUtterance(line);
   utterance.lang = 'en-US';
+  utterance.volume = speechVolume;
   const voice = pickFallbackVoice(gender);
   if (voice) utterance.voice = voice;
   utterance.pitch = gender === 'female' ? 1.08 : 0.78;
@@ -114,7 +126,7 @@ export function cancelSpeech() {
 }
 
 export function speak(line: string, gender: VoiceGender = 'male') {
-  if (!line.trim()) return;
+  if (!line.trim() || speechVolume <= 0.005) return;
   const id = ++requestId;
   const slot = slots[gender];
   if (!slot.ready || slot.failed || !slot.worker) {

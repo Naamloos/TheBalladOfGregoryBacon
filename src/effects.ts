@@ -10,16 +10,21 @@ import surprise from '../assets/source/sfx/surprise reaction.mp3';
 import boom from '../assets/source/sfx/vine boom.mp3';
 import error from '../assets/source/sfx/windows-error-sound_9PcNR0C.mp3';
 
+import { setMechanicalVolume } from './ambience';
+
 const clips = { wow, rizz, angry, fart, shock, cat, rabbit, walk, surprise, boom, error, sad: '/sad.ogg' };
 type Cue = keyof typeof clips;
 const channel = new Audio();
 const last = new Map<Cue, number>();
 let volume = 0.55;
 export function connectEffects(slider: HTMLInputElement) {
-  slider.oninput = () => {
+  const apply = () => {
     volume = Number(slider.value) / 100;
+    setMechanicalVolume(volume);
     adjust();
   };
+  apply();
+  slider.addEventListener('input', apply);
 }
 let gain = 1;
 function adjust() {

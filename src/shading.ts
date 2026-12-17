@@ -12,6 +12,7 @@ export function createShading(renderer: THREE.WebGLRenderer, scene: THREE.Scene,
     generator.dispose();
   }
 
+  const lamps: { light: THREE.PointLight; base: number }[] = [];
   for (const [x, z, intensity] of [
     [-5, 2, 19],
     [5, 2, 19],
@@ -20,6 +21,7 @@ export function createShading(renderer: THREE.WebGLRenderer, scene: THREE.Scene,
     const lamp = new THREE.PointLight(0xffdfae, intensity, 8);
     lamp.position.set(x, x === 0 ? 4.3 : 3.1, z);
     scene.add(lamp);
+    lamps.push({ light: lamp, base: intensity });
   }
 
   const target = new THREE.WebGLRenderTarget(1, 1, {
@@ -94,8 +96,7 @@ export function createShading(renderer: THREE.WebGLRenderer, scene: THREE.Scene,
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), pass);
   quad.frustumCulled = false;
   const screen = new THREE.Camera();
-  // MSAA covers geometry edges; the contact pass draws straight to the screen.
-  return (camera: THREE.PerspectiveCamera) => {
+  const render = (camera: THREE.PerspectiveCamera) => {
     renderer.getDrawingBufferSize(size);
     target.setSize(size.x, size.y);
     uniforms.pixel.value.set(1 / size.x, 1 / size.y);
@@ -106,4 +107,9 @@ export function createShading(renderer: THREE.WebGLRenderer, scene: THREE.Scene,
     renderer.setRenderTarget(null);
     renderer.render(quad, screen);
   };
+  return Object.assign(render, {
+    setLights(on: boolean) {
+      for (const { light, base } of lamps) light.intensity = on ? base : base * 0.08;
+    },
+  });
 }
