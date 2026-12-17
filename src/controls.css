@@ -321,3 +321,24 @@
 .slop-screen.paused .slop-kicker {
   font-size: 15px;
 }
+/* Widen the menu card while browsing the Cast page so portraits can display large. */
+.slop-screen.title .slop-card:has([data-page='cast']:not([hidden])) {
+  width: min(820px, calc(100vw - 40px));
+  transform: none;
+}
+.slop-screen.title:has([data-page='cast']:not([hidden]))::after {
+  display: none;
+}
+.slop-screen.paused:has([data-page='cast']:not([hidden])) {
+  background: linear-gradient(90deg, #101722f2 0 min(820px, 100vw), #10172299);
+}
+.slop-screen.paused .slop-card:has([data-page='cast']:not([hidden])) {
+  width: min(780px, 100vw);
+  justify-content: flex-start;
+}
+.slop-card:has([data-page='cast']:not([hidden])) h1 {
+  font-size: min(8cqw, 6vh, 46px);
+}
+.slop-card:has([data-page='cast']:not([hidden])) .slop-tag {
+  margin: 8px 0 12px;
+}

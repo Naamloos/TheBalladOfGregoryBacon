@@ -497,3 +497,16 @@ Cut out the developer-supplied portrait of **You (The Manager)** to transparent 
 ### Proposed next plan awaiting approval
 
 Playtest the Cast page (including You, Mousebert, the 5 new customers, Sal Monella and Francine Fork) and the new visitor interactions via `npm.cmd run dev` at `http://localhost:5173/?testing=1`.
+
+## 2026-12-17 — Wider Cast menu and larger portraits
+
+Both the title menu (`460px`) and pause sidebar (`400px`) had been narrower than the Cast container query (`480px`), keeping portraits stuck at `104px`. Widened `.slop-card` while the Cast page is open (`820px` on title, `780px` on pause, hiding the title Gregory overlay while Cast is open) in `src/controls.css`, and enlarged `.cast-portrait` to `240×240px` (`176px` below `600px` container width, `124px` below `420px`) with a taller scroll area in `src/cast.css`.
+
+- **Files updated:** `src/controls.css`, `src/cast.css`, `DEVLOG.md`.
+- **New dependencies:** None.
+- **Validation status:** Not run (CSS diff inspected only; no build, type check or browser playthrough executed).
+- **Blockers:** None.
+
+### Proposed next plan awaiting approval
+
+Playtest the wider Cast page (desktop and touch), the 6 new customers, Sal Monella, Francine Fork and visitor non-overlap via `npm.cmd run dev` at `http://localhost:5173/?testing=1`.
