@@ -681,7 +681,15 @@ export function startService(
     camera.getWorldDirection(viewer.forward);
     pointCompass(bagOf(held));
     doorstepVisit(bagOf(held), crouching, rising);
-    if (!shift.late && !frozen) orders.schedule(dt, shift.markup, shift.rush, shift.lunch);
+    // Finished goals move the story on at once, as soon as the floor is clear.
+    if (!guided && !shift.night && story.ready && lanes.every((t) => t.phase === 'idle')) {
+      story.dayStart();
+      say('Story time. Somebody wants a word. Follow the compass to the payphone.');
+    }
+    // A Career serve goal caps orders: none arrive beyond what the story still needs.
+    const servesLeft = story.servesLeft;
+    const capped = servesLeft !== null && lanes.filter((t) => t.phase !== 'idle').length >= servesLeft;
+    if (!shift.late && !frozen && !capped) orders.schedule(dt, shift.markup, shift.rush, shift.lunch);
     for (const lane of lanes) {
       const event = lane.advance(dt, shift.markup);
       if (event === 'order') {

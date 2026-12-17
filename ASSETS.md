@@ -72,3 +72,5 @@ Original procedural geometry in src/props3d.ts and src/world.ts for the counter 
 - public/locals.png is an original transparent ImageGen 4 by 2 sheet for customers 27 through 34 in roster order (Gary Grease, Donna Mop, Burt Bulb, Wanda Wick, Trevor Trolley, Tanya Tuba, Milo Microwave, Cora Coral).
 
 - public/gregory-full.png and public/gregory.png are original transparent ImageGen cutouts of Gregory Bacon (filthy-rich pig billionaire mogul in burgundy velvet pinstripe suit, fur collar, monocle, gold chains, diamond cane and cash), replacing all runtime uses of public/john.png and public/john-full.png across visits, billboard, title card (the facade cutout was later removed), favicon, manifest, conversations and Cast. Earlier John Pork files (assets/source/john-pork.png, public/john.png, public/john-full.png) are no longer referenced and remain only until deletion is agreed.
+
+- `public/gregory.png` is also the social embed image (Open Graph and Twitter summary card in `index.html`). A 1200×630 landscape card image would suit large-preview embeds better; none is supplied yet.

@@ -384,3 +384,37 @@ Settings now has **Delete all save data**. The first press changes it to a can't
 ### Proposed next plan awaiting approval
 
 Check the pause menu and short landscape title, then continue the previously proposed Gregory Bacon / residents playtest.
+
+## 2026-12-17 — Social embed metadata
+
+Added a description, canonical URL, Open Graph tags and Twitter card tags to `index.html` so links to https://slop.naamloos.dev/ unfurl with the game title, description and Gregory Bacon image. The image is the existing `public/gregory.png` (1145×1373 portrait), declared with its dimensions and alt text, and the card uses the small `summary` format because a portrait cutout will not fill a landscape card.
+
+- **Files updated:** `index.html`, `ASSETS.md`, `DEVLOG.md`.
+- **New dependencies:** None.
+- **Validation status:** Not run. No build, preview or social-debugger check. Confirm with the Facebook Sharing Debugger, the X Card Validator or a Discord/Slack paste once deployed, since crawlers only see the live site.
+- **Blockers:** None. A dedicated 1200×630 card image would improve large previews but none exists yet.
+
+### Proposed next plan awaiting approval
+
+Once deployed, check the link unfurl in one chat app, then add a 1200×630 card image to ASSETS.md if you want a large preview.
+
+## 2026-12-17 — Career order cap
+
+When the current Career chapter has a "serve tickets" goal, no new orders are scheduled once the tickets already on the floor would meet it (`Story.servesLeft`, checked in `service.ts` before `orders.schedule`). Probation Arc therefore sees exactly 3 orders; an expired ticket frees a slot so another can arrive. Story then progresses on the next morning's call as before. Endless and the tutorial are unaffected.
+
+- **Files updated:** `src/story.ts`, `src/service.ts`, `DEVLOG.md`.
+- **New dependencies:** None.
+- **Validation status:** Written, not run or browser-checked. Probation Arc's $40 cash goal may not be reachable from 3 orders alone; confirm in play.
+- **Blockers:** None.
+
+### Proposed next plan awaiting approval
+
+Playtest Probation Arc; if $40 is out of reach with 3 orders, lower that goal or raise prices.
+
+## 2026-12-17 — Story advances when goals are met
+
+Playtest: with both goals done the chapter sat at 3/3 and waited for the next morning. Now `service.ts` calls `story.dayStart()` as soon as `story.ready` and every lane is idle (daytime only), so the payphone call and next chapter start immediately. Tickets already on the floor still finish first.
+
+- **Files updated:** `src/story.ts`, `src/service.ts`, `DEVLOG.md`.
+- **Validation status:** Written, not run.
+- **Next plan:** Playtest Probation Arc end to end, then Chapter 2.

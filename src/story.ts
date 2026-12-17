@@ -230,8 +230,15 @@ export class Story {
   get waiting() {
     return this.active && !this.briefed;
   }
-  // Every goal of the chapter is met; the next morning's call ends it and starts the next.
-  private get ready() {
+  // Serves the chapter still needs, or null when no serve goal is active. Orders stop arriving once
+  // the ones already on the floor would meet it, so the story is what moves the day on.
+  get servesLeft(): number | null {
+    if (!this.active || this.finished || this.waiting) return null;
+    const i = chapters[this.chapter].goals.findIndex((goal) => goal.on === 'served');
+    return i < 0 ? null : Math.max(0, chapters[this.chapter].goals[i].need - this.progress[i]);
+  }
+  // Every goal of the chapter is met; the next payphone call ends it and starts the next.
+  get ready() {
     return (
       !this.finished &&
       chapters[this.chapter].goals.every((goal, i) => this.progress[i] >= goal.need)
@@ -256,7 +263,7 @@ export class Story {
     }
     this.render();
   }
-  // Called each morning. A finished chapter plays its ending first, then the next one's introduction.
+  // Called each morning, or as soon as a chapter's goals are met. A finished chapter plays its ending first, then the next one's introduction.
   dayStart() {
     if (!this.active) return;
     if (this.ready) {
