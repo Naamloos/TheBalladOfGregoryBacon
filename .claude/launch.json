@@ -1,0 +1,7 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "slopperia", "runtimeExecutable": "npm.cmd", "runtimeArgs": ["run", "dev"], "port": 5173 },
+    { "name": "slopperia-alt", "runtimeExecutable": "npx.cmd", "runtimeArgs": ["vite", "--port", "5174", "--strictPort", "--bypass-lock"], "port": 5174 }
+  ]
+}

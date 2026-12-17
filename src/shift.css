@@ -1,0 +1,661 @@
+#money {
+  position: absolute;
+}
+#money {
+  right: 20px;
+  top: 20px;
+  padding: 8px 14px;
+  background: #123934;
+  color: #ffdd76;
+  border: 2px solid #fff4d6;
+  font-size: 19px;
+}
+
+#hud output {
+  top: 12%;
+  max-width: 40vw;
+  line-height: 1.35;
+}
+.slop-card a {
+  color: #68302b;
+}
+.credits {
+  font: 11px/1.4 Commissioner, Arial;
+  margin: 12px 0 0;
+}
+.slop-screen .slop-card {
+  background: linear-gradient(90deg, transparent 98%, #eacfa0 98%), #fff1cd;
+}
+.slop-screen .slop-tag {
+  line-height: 1.35;
+}
+.slop-screen {
+  overflow: auto;
+}
+@media (pointer: coarse), (max-width: 800px) {
+  #money {
+    right: 9px;
+    top: 9px;
+    font-size: 13px;
+  }
+
+  #hud output {
+    top: 17%;
+    font-size: 13px;
+    left: 64%;
+    max-width: 42vw;
+  }
+  #target {
+    font-size: 12px;
+    max-width: 56vw;
+  }
+}
+@media (max-width: 550px) {
+  #hud output {
+    top: 24%;
+    left: 50%;
+    max-width: 84vw;
+  }
+  #target {
+    top: 56%;
+  }
+}
+@media (max-height: 500px) {
+  #hud output {
+    top: 6px;
+    left: 50%;
+    max-width: 35vw;
+    font-size: 11px;
+  }
+  #target {
+    max-width: 32vw;
+  }
+  .credits {
+    margin-top: 5px;
+    font-size: 10px;
+  }
+  .slop-touch {
+    grid-template-columns: repeat(3, 50px);
+    bottom: 7px;
+    right: 7px;
+  }
+  .slop-touch button {
+    min-height: 40px;
+    font-size: 10px;
+  }
+}
+
+.sensitivity {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font: 700 13px Commissioner, Arial;
+  margin-top: 8px;
+}
+.sensitivity input {
+  accent-color: #ad2c20;
+}
+.stick {
+  position: fixed;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  width: 98px;
+  height: 98px;
+  border: 2px solid #fff9;
+  border-radius: 50%;
+  background: #21334866;
+  z-index: 10;
+}
+.stick i {
+  display: block;
+  margin: 28px;
+  width: 42px;
+  height: 42px;
+  background: #fff9;
+  border-radius: 50%;
+}
+.touch-play .slop-screen.hidden ~ .slop-touch {
+  display: grid;
+}
+.supplier {
+  background: #fff1d2;
+  color: #182339;
+  border: 4px solid #182339;
+  box-shadow: 6px 6px #b33422;
+  width: min(440px, 85vw);
+  padding: 14px;
+  font: 700 15px Commissioner, Arial;
+}
+.supplier::backdrop {
+  background: #10182bcc;
+}
+.supplier form {
+  display: flex;
+  flex-direction: column;
+  max-height: 80dvh;
+}
+.supplier header,
+.supplier footer,
+.supplier section div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.supplier header {
+  font:
+    400 23px 'Luckiest Guy',
+    Impact,
+    Commissioner, Arial;
+  justify-content: space-between;
+  color: #b33422;
+}
+.supplier p {
+  margin: 4px 0 12px;
+  font-size: 13px;
+}
+.supplier section {
+  overflow: auto;
+  min-height: 60px;
+  border-block: 2px dashed #997d61;
+}
+.supplier section div {
+  padding: 5px;
+  border-bottom: 1px solid #e4ceaa;
+}
+.supplier section span {
+  flex: 1;
+}
+.supplier small {
+  color: #7d5431;
+}
+.supplier button {
+  background: #f9c447;
+  color: #182339;
+  font-weight: 900;
+  border: 2px solid #182339;
+  padding: 7px;
+  min-width: 36px;
+  min-height: 36px;
+  cursor: pointer;
+}
+.supplier button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+.supplier footer {
+  flex-wrap: wrap;
+  margin-top: 12px;
+  justify-content: space-between;
+}
+.supplier footer strong {
+  flex-basis: 65%;
+}
+.supplier .buy {
+  background: #18665c;
+  color: white;
+  flex: 1;
+}
+@media (max-height: 550px), (max-width: 620px) {
+  .supplier footer {
+    margin-top: 5px;
+    gap: 4px;
+  }
+  .supplier button {
+    font-size: 12px;
+    min-height: 32px;
+  }
+  .supplier p {
+    margin-bottom: 4px;
+  }
+  .supplier form {
+    max-height: 83dvh;
+  }
+}
+
+@media (min-width: 801px) and (max-width: 1050px) {
+  #hud output {
+    left: 54%;
+    max-width: 34vw;
+  }
+}
+#money small {
+  display: block;
+  font: 800 12px Commissioner, Arial;
+  color: #fff4d8;
+  margin-bottom: 3px;
+}
+
+.ledger {
+  background: #fff3d4;
+  color: #17263b;
+  border: 4px solid #182339;
+  box-shadow: 6px 6px #b33422;
+  width: min(385px, 82vw);
+  padding: 20px;
+  max-height: 80dvh;
+  font: 700 15px Commissioner, Arial;
+}
+.ledger::backdrop {
+  background: #10182bd9;
+}
+.ledger header,
+.ledger footer,
+.ledger section div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ledger h2 {
+  margin: 4px 0 14px;
+  font:
+    400 32px 'Luckiest Guy',
+    Impact,
+    Commissioner, Arial;
+  color: #b33422;
+}
+.ledger section {
+  border-block: 2px dashed #997d61;
+  padding: 8px 0;
+  font:
+    700 15px/1.65 'Courier Prime', 'Courier New',
+    monospace;
+}
+.ledger section div:nth-last-child(2) {
+  color: #176156;
+  border-top: 1px dotted #997d61;
+}
+.ledger input {
+  width: 100%;
+  margin: 12px 0 0;
+  accent-color: #b33422;
+}
+.ledger label b {
+  float: right;
+}
+.ledger p {
+  font-size: 13px;
+  line-height: 1.35;
+}
+.ledger button {
+  background: #f9c447;
+  color: #182339;
+  font-weight: 900;
+  border: 2px solid #182339;
+  padding: 9px;
+  min-width: 36px;
+  cursor: pointer;
+}
+.ledger .confirm,
+.ledger .end {
+  background: #ae3227;
+  color: #fff3d4;
+}
+.slop-screen .slop-card {
+  margin-block: auto;
+}
+.slop-screen {
+  box-sizing: border-box;
+  padding-block: 12px;
+}
+
+@media (max-height: 650px) {
+  .slop-screen .slop-card::before {
+    display: none;
+  }
+  .slop-screen {
+    padding-top: 8px;
+  }
+}
+@media (max-width: 600px) {
+  #money {
+    font-size: 12px;
+  }
+  #money small {
+    font-size: 10px;
+  }
+}
+@media (pointer: coarse) {
+  .slop-touch {
+    grid-template-columns: repeat(4, 52px);
+  }
+}
+@media (max-width: 510px) {
+  .slop-touch {
+    grid-template-columns: repeat(3, 47px);
+  }
+}
+@media (min-width: 620px) and (max-height: 520px) {
+  .ledger {
+    width: min(670px, 89vw);
+    padding: 12px;
+    max-height: 85dvh;
+  }
+  .ledger form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px 20px;
+  }
+  .ledger header {
+    grid-column: 1/-1;
+  }
+  .ledger h2 {
+    grid-column: 1;
+    grid-row: 2;
+    font-size: 23px;
+    margin: 0;
+  }
+  .ledger section {
+    grid-column: 1;
+    grid-row: 3/6;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .ledger p {
+    font-size: 12px;
+    margin: 0;
+  }
+  .ledger p:first-of-type {
+    grid-column: 1;
+    grid-row: 6;
+  }
+  .ledger label {
+    grid-column: 2;
+    grid-row: 2/4;
+  }
+  .ledger p:not(:first-of-type),
+  .ledger footer {
+    grid-column: 2;
+  }
+  .ledger footer {
+    grid-row: 6;
+  }
+}
+@media (max-height: 460px) {
+}
+
+#hud #money {
+  top: 10px;
+  right: 10px;
+  font-size: clamp(11px, 1.3vw, 14px);
+  padding: 6px 9px;
+  border: none;
+}
+
+#hud #target,
+#hud output {
+  font-size: clamp(12px, 1.25vw, 16px);
+  padding: 0.38em 0.7em;
+  border: none;
+}
+.slop-card summary {
+  cursor: pointer;
+  margin: 12px auto;
+}
+
+.slop-touch:not(.expanded) .secondary {
+  display: none;
+}
+.slop-touch .secondary {
+  order: -1;
+}
+@media (max-height: 500px) {
+  #hud output {
+    font-size: 11px;
+    left: 55%;
+    max-width: 31vw;
+  }
+}
+
+/* Order receipts: paper slips with a torn edge, a countdown strip and a dotted item list. */
+#receipt {
+  position: absolute;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  left: 10px;
+  top: 10px;
+  max-width: calc(100vw - 200px);
+  padding: 0 6px 14px 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  pointer-events: none;
+}
+#receipt::-webkit-scrollbar {
+  display: none;
+}
+#receipt .receipt {
+  --paper: #e4d6b6;
+  --ink: #2a2a33;
+  position: relative;
+  flex: 0 0 auto;
+  width: 178px;
+  min-height: 92px;
+  box-sizing: border-box;
+  margin: 0 0 8px;
+  padding: 14px 12px 8px;
+  border: 0;
+  border-radius: 3px 3px 0 0;
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    700 16px/1.35 'Courier Prime', 'Courier New',
+    Courier,
+    monospace;
+  text-align: left;
+  cursor: pointer;
+  pointer-events: auto;
+  filter: drop-shadow(0 3px 0 #0a122066);
+  transform-origin: 50% 0;
+  transition:
+    transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    filter 160ms;
+}
+#receipt .receipt::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 6px;
+  border-radius: 3px 3px 0 0;
+  background: var(--timer, #35be93);
+  clip-path: inset(0 calc(100% - var(--remaining, 100%)) 0 0);
+  transition: clip-path 0.25s linear;
+}
+#receipt .receipt::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 7px;
+  background: conic-gradient(from 135deg at top, var(--paper) 90deg, transparent 0) 0 0 / 14px 7px;
+}
+#receipt .receipt.selected {
+  --paper: #fff6dc;
+  transform: translateY(2px) scale(1.04);
+  filter: drop-shadow(0 5px 0 #0a122099);
+}
+#receipt .receipt:hover:not(.selected) {
+  transform: translateY(2px);
+}
+#receipt .receipt:active {
+  transform: translateY(3px) scale(0.98);
+}
+#receipt .receipt:focus-visible {
+  outline: 3px solid #f6ba41;
+  outline-offset: 2px;
+}
+#receipt .receipt.match {
+  filter: drop-shadow(0 0 0 #35be93) drop-shadow(0 0 5px #35be93) drop-shadow(0 3px 0 #0a122066);
+}
+#receipt .receipt.done {
+  opacity: 0.5;
+}
+#receipt header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 6px;
+  border-bottom: 2px dashed #2a2a3366;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+}
+#receipt header span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#receipt header b {
+  color: #a72c25;
+  font-size: 16px;
+}
+#receipt .face {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #fff6dc center/cover no-repeat;
+  box-shadow: 0 0 0 2px #2a2a3355;
+}
+#receipt time {
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+}
+#receipt ul {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+#receipt li {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+#receipt li span {
+  flex: none;
+}
+#receipt li::before {
+  content: '';
+  order: 1;
+  flex: 1;
+  min-width: 6px;
+  border-bottom: 2px dotted #2a2a3380;
+  transform: translateY(-3px);
+}
+#receipt li b {
+  order: 2;
+  min-width: 1.4ch;
+  text-align: right;
+}
+#receipt li.have {
+  color: #2a2a3399;
+}
+#receipt li.have span {
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}
+#receipt li.have b {
+  color: #18665c;
+}
+#receipt p {
+  margin: 6px 0 0;
+  padding-top: 4px;
+  border-top: 2px dashed #2a2a3366;
+  font-size: 13px;
+}
+#receipt p.special {
+  color: #923f12;
+}
+#receipt p.raw {
+  font-style: italic;
+}
+@media (max-width: 850px) {
+  #receipt {
+    max-width: calc(100vw - 110px);
+    gap: 8px;
+  }
+  #receipt .receipt {
+    width: 148px;
+    padding: 12px 9px 6px;
+    font-size: 14px;
+  }
+  #receipt header {
+    font-size: 11px;
+  }
+  #receipt .face {
+    width: 24px;
+    height: 24px;
+  }
+}
+@media (max-width: 560px) {
+  #receipt {
+    max-width: calc(100vw - 12px);
+    left: 6px;
+    top: 5px;
+  }
+}
+#hud output {
+  top: max(60px, 10%);
+}
+@media (max-width: 850px) {
+  #hud #money {
+    font-size: 10px;
+    padding: 3px 5px;
+    max-width: 80px;
+  }
+}
+@media (max-width: 560px) {
+  #hud #money {
+    top: 54px;
+    right: 6px;
+  }
+  #hud output {
+    top: 78px;
+  }
+}
+@media (max-height: 500px) {
+  #hud output {
+    top: 52px;
+    max-width: 58vw;
+    left: 50%;
+  }
+}
+
+/* Delivery compass: shown while carrying a bag. */
+#hud #compass {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  background: #122134ec;
+  color: #ffefcd;
+  border-radius: 20px;
+  font:
+    700 14px Commissioner, Arial,
+    sans-serif;
+}
+#hud #compass[hidden] {
+  display: none;
+}
+#hud #compass i {
+  display: inline-block;
+  font-style: normal;
+  font-size: 20px;
+  color: #35be93;
+}
+#hud #compass small {
+  opacity: 0.7;
+}
+@media (max-width: 850px) {
+  #hud #compass {
+    top: auto;
+    bottom: 120px;
+  }
+}

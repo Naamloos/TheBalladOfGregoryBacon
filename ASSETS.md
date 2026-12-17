@@ -1,0 +1,74 @@
+# Asset register
+
+## Available
+
+| File | Origin | Intended use | State |
+| --- | --- | --- | --- |
+| assets/source/john-pork.png | Developer attachment, 2026-12-16 | Boss portrait, exterior sign and visiting boss cutout | Unmodified original preserved |
+
+## Intake
+
+- Preserve supplied originals. Create transparent character cutouts with clean edges and a consistent foot anchor. Keep the high-resolution look. Use recognizable silhouettes and sensible world scale. Gregory Bacon is the boss, never the player.
+- Use stable descriptive file names and IDs. Keep 3D ingredient models separate from finished meme-food PNGs. Register new foods without silently changing existing saved results.
+- For each addition record source path or direct URL, creator if known, usage terms or permission status, processing, runtime path and intended trigger. Flag unclear redistribution rights before release.
+- Source genuine internet audio for bruh, Vine boom and other recognizable meme effects. No synthesized replacements or TTS imitations. Retain source attribution, trim silence and balance loudness. Use cooldowns. Keep music, ambience and speech separate.
+- Still needed are a dedicated restaurant logo, customer cutouts, food PNGs, ingredient models, music, ambience and effects. Original v1 content is welcome. The developer plans to supply more memes after v1.
+
+
+## Runtime media
+
+- public/john.png is a transparent imagegen adaptation of assets/source/john-pork.png with reconstructed shoulders and torso. Used for clock-in, facade, billboard and behind the menu logo. The original remains available for exact photo work. See the service loop register below.
+
+## First service loop
+
+- public/pigeon.png is Barry and his waiting cousin. public/cone.png, public/fish.png and public/duck.png are Traffic Jam, Hot Cod and Quack Stack. All four are original transparent imagegen assets made for this game.
+- public/monkeys.mp3 is the unmodified [Monkeys Spinning Monkeys](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400011) by Kevin MacLeod, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Use the jukebox to advance playback.
+- public/sad.ogg is [Sad Trombone by Joe Lamb](https://commons.wikimedia.org/wiki/File:Sad_Trombone-Joe_Lamb-665429450.ogg), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), unmodified. Triggered by serving an incomplete meal. Keep attribution in the clock-in menu. Original bruh and Vine boom recordings still need verified redistribution terms.
+
+
+## Two queues
+
+- Original transparent imagegen assets in public. petrik.png is the tracksuit rabbit. guests.png contains Rita Rummage, William Meow, Glen Ribbit and Chad Chomp. specials.png contains Sole Food, Optical Pasta, Ham Francisco and Bean Freeze. The two sheets use a two-by-two grid in reading order.
+- All eleven MP3s in assets/source/sfx were provided by the developer and remain unchanged. See src/effects.ts for exact filenames. Rabbit and cat greet their customers, walking signals the queue, Vine boom accompanies a battery, surprise accompanies an eyeball, fart accompanies the bin, shock accompanies table jumping, Windows error indicates the wrong station, angry reacts to impacts and rejected drive-through meals, wow and rizz reward regular and extra ingredients. Effects have one playback channel with per-clip cooldowns and adjustable volume.
+- Original creators and public redistribution rights for supplied clips are unverified. Confirm before public release.
+
+## Shift update
+
+- [Luckiest Guy](https://github.com/google/fonts/tree/main/apache/luckiestguy) by Astigmatic, bundled as public/LuckiestGuy-Regular.ttf with public/luckiestguy-license.txt under Apache 2.0. Used for all display text: titles, buttons, headings and canvas signage. Body text uses Commissioner and receipts and the ledger use Courier Prime.
+- [Commissioner](https://github.com/google/fonts/tree/main/ofl/commissioner) by Kostas Bartsokas, bundled as public/Commissioner.ttf with public/commissioner-license.txt under SIL OFL 1.1. Used for body text. The file is the variable font reduced to the weight axis (300 to 800) and Latin glyphs, about 74 KB, using fontTools.
+- [Courier Prime](https://github.com/google/fonts/tree/main/ofl/courierprime) by Quote-Unquote Apps, bundled as public/CourierPrime-Regular.ttf and CourierPrime-Bold.ttf with public/courierprime-license.txt under SIL OFL 1.1. Used for order receipts and the shift ledger.
+- [Anton](https://github.com/google/fonts/tree/main/ofl/anton) by the Anton Project Authors, bundled as public/anton.ttf with public/anton-license.txt under SIL OFL 1.1. No longer used by the game; the files remain until removal is agreed.
+- Added three unmodified tracks by Kevin MacLeod (incompetech.com) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Fluffing a Duck](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100768) is public/duck.mp3, [Sneaky Snitch](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100772) is public/sneaky.mp3 and [Local Forecast - Elevator](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1300012) is public/elevator.mp3. These follow Monkeys Spinning Monkeys. The jukebox now starts at clock-in and interaction skips tracks. Preserve the menu credits.
+
+
+- Original ImageGen PNGs regulars.png and meals.png use four columns and three rows in reading order. Twelve customers follow the original six in customers.ts. Twelve dish cutouts each serve two named variations in menu.ts. The sky and new 3D ingredient models are procedural.
+
+- public/title.mp3 is the unmodified [Pixel Peeker Polka - faster](https://incompetech.com/music/royalty-free/music.html) by Kevin MacLeod (incompetech.com), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Downloaded 2026-12-17 from incompetech.com, 8,082,429 bytes. Loops on the title screen and fades at clock-in. Credited on the Credits page.
+
+## Visitor cutouts and karate (2026-12-17)
+
+- public/john-full.png extends the supplied portrait via public/john.png using ImageGen. Only visits use the full body. Original signage and menu artwork remain intact.
+- public/irs.png and public/fist.png are original transparent ImageGen assets. The eagle auditor replaces the procedural agent. The first-person combo mirrors the right fist for the left hand and reuses the shock and boom effects.
+- public/punch.png and public/psychic.png are ImageGen variations of the fist, showing a fully extended punch and open telekinetic grip. The HUD mirrors each pose and adds the cyan glow in CSS.
+
+## Surface maps (2026-12-17)
+
+src/surfaces.ts generates shared canvas textures for grass, concrete, paint and shingles alongside existing surfaces. Tangent-space normal maps are derived locally from the patterns, including the checker floor and packaging labels. No external files or licenses added.
+
+## Kitchen models (2026-12-17)
+
+Original procedural Three.js geometry in src/props3d.ts and src/junk.ts adds grill coils and extraction filters, fridge doors, pantry fittings, the packing bench and folded paper bags. No external model files.
+
+## Dining room (2026-12-17)
+
+Original procedural geometry in src/props3d.ts and src/world.ts for the counter panels, cups, bell, padded booths, tabletop caddies and stool footrests. Uses existing surface textures.
+
+- public/neighbors.png is an original ImageGen transparent 4 by 2 sheet for customers 19 through 26 in roster order.
+
+- public/gail-mail.png and public/jack-track.png are original transparent ImageGen cutouts for town, conversations and cast profiles.
+
+- public/brenda-loaf.png, public/sidney-suds.png, public/marge-hedge.png and public/carl-curb.png are original transparent ImageGen cutouts for the four additional sidewalk residents across town, Career conversations and cast profiles.
+
+- public/locals.png is an original transparent ImageGen 4 by 2 sheet for customers 27 through 34 in roster order (Gary Grease, Donna Mop, Burt Bulb, Wanda Wick, Trevor Trolley, Tanya Tuba, Milo Microwave, Cora Coral).
+
+- public/gregory-full.png and public/gregory.png are original transparent ImageGen cutouts of Gregory Bacon (filthy-rich pig billionaire mogul in burgundy velvet pinstripe suit, fur collar, monocle, gold chains, diamond cane and cash), replacing all runtime uses of public/john.png and public/john-full.png across visits, billboard, title card (the facade cutout was later removed), favicon, manifest, conversations and Cast. Earlier John Pork files (assets/source/john-pork.png, public/john.png, public/john-full.png) are no longer referenced and remain only until deletion is agreed.

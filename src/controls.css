@@ -1,0 +1,323 @@
+.slop-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at center, #252f40dd, #101722f5);
+  font-family: 'Luckiest Guy', Impact, sans-serif;
+  color: #fff4d8;
+  transition: opacity 0.2s;
+}
+.slop-screen.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+.slop-card {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  width: min(560px, calc(100vw - 40px));
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: clamp(14px, 4vh, 38px) clamp(16px, 7cqw, 42px);
+  text-align: center;
+  background: #f4dfb6;
+  border: 5px solid #a72c25;
+  box-shadow: 10px 10px 0 #17263b;
+  color: #17263b;
+  transform: rotate(-1deg);
+}
+/* Gregory Bacon's bust sits behind the title and fades out before the buttons. */
+.slop-card::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: 0;
+  width: 46%;
+  height: clamp(130px, 30vh, 230px);
+  background: url('/gregory.png') center top / cover no-repeat;
+  mask-image: linear-gradient(#000 55%, transparent);
+  opacity: 0.4;
+  pointer-events: none;
+}
+/* Wide title screens show him whole, standing beside the card instead. */
+@media (min-width: 1000px) and (min-height: 520px) {
+  .slop-screen.title::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    right: 4vw;
+    bottom: 0;
+    height: min(90vh, (100vw - 640px) * 1.25);
+    aspect-ratio: 1122 / 1402;
+    background: url('/gregory-full.png') center bottom / contain no-repeat;
+    filter: drop-shadow(8px 8px 0 #17263b88);
+    pointer-events: none;
+  }
+  .slop-screen.title .slop-card::before {
+    display: none;
+  }
+}
+.slop-kicker {
+  margin: 0;
+  color: #a72c25;
+  font-size: 20px;
+  letter-spacing: 0.3em;
+}
+.slop-card h1 {
+  font-size: min(11cqw, 9.5vh);
+  line-height: 0.95;
+  margin: 7px 0;
+  color: #a72c25;
+  text-shadow: 3px 3px #e6ad3d;
+  letter-spacing: 0.01em;
+}
+.slop-tag {
+  font:
+    700 15px Commissioner, Arial,
+    sans-serif;
+  margin: 18px 0 24px;
+}
+.slop-menu {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+/* Continue plus a small NEW beside it; the minor pages share one compact row. */
+.slop-mode {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.slop-extras {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  gap: 8px;
+}
+@container (max-width: 400px) {
+  .slop-extras {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.slop-menu .slop-mode > :first-child {
+  flex: 1;
+  white-space: nowrap;
+  padding-inline: clamp(8px, 4cqw, 32px);
+  font-size: min(clamp(15px, 2.8vh, 20px), 4.4cqw);
+}
+.slop-mode > p {
+  flex-basis: 100%;
+  margin: 0;
+}
+.slop-mode:not(:has(> button:not([hidden]))) {
+  display: none;
+}
+.slop-menu .slop-mode > .slop-career-new,
+.slop-menu .slop-mode > .slop-new {
+  min-width: 0;
+  padding-inline: 14px;
+  background: #f4dfb6;
+}
+.slop-menu .slop-extras {
+  margin-top: 6px;
+}
+.slop-menu .slop-extras > button {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 6px 10px;
+  font-size: clamp(12px, 2vh, 14px);
+  background: #f4dfb6;
+  box-shadow: 3px 3px #a72c25;
+}
+.slop-menu[hidden],
+.slop-menu [hidden],
+.slop-page[hidden] {
+  display: none;
+}
+.slop-menu button {
+  min-width: min(220px, 100%);
+  border: 3px solid #17263b;
+  background: #e6ad3d;
+  color: #17263b;
+  padding: clamp(7px, 1.8vh, 12px) clamp(14px, 6cqw, 32px);
+  font:
+    400 clamp(15px, 2.8vh, 20px) 'Luckiest Guy',
+    Impact,
+    sans-serif;
+  box-shadow: 4px 4px #a72c25;
+  cursor: pointer;
+}
+.slop-menu button:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px #a72c25;
+}
+.slop-guide {
+  font:
+    700 12px/2 Commissioner, Arial,
+    sans-serif;
+  margin-top: 27px;
+  border-top: 2px dashed #a72c25;
+  padding-top: 16px;
+}
+.slop-guide b {
+  color: #a72c25;
+  margin-left: 7px;
+}
+.slop-touch {
+  position: fixed;
+  z-index: 21;
+  right: 16px;
+  bottom: 18px;
+  display: none;
+  grid-template-columns: repeat(3, 60px);
+  gap: 7px;
+  touch-action: none;
+}
+.slop-touch button {
+  min-height: 48px;
+  border: 2px solid #17263b;
+  background: #f4dfb6;
+  color: #17263b;
+  box-shadow: 3px 3px #a72c25;
+  font:
+    400 11px 'Luckiest Guy',
+    Impact,
+    sans-serif;
+  touch-action: none;
+}
+.slop-touch button:active {
+  background: #e6ad3d;
+}
+.slop-screen:not(.hidden) ~ .slop-touch {
+  display: none;
+}
+@media (pointer: coarse) {
+  .slop-touch {
+    display: grid;
+  }
+}
+@media (max-width: 600px) {
+  .slop-card {
+    width: calc(100vw - 24px);
+  }
+  .slop-tag {
+    margin: 10px 0 14px;
+  }
+  .slop-guide {
+    font-size: 10px;
+    line-height: 1.6;
+    margin-top: 16px;
+    padding-top: 10px;
+  }
+  .slop-touch {
+    right: 7px;
+    bottom: 7px;
+    grid-template-columns: repeat(3, 48px);
+    gap: 5px;
+  }
+  .slop-touch button {
+    min-height: 42px;
+    font-size: 9px;
+  }
+}
+@media (max-height: 500px) {
+  .slop-card h1 {
+    margin: 2px;
+  }
+  .slop-tag {
+    margin: 6px;
+  }
+  .slop-guide {
+    margin-top: 8px;
+    padding-top: 6px;
+    line-height: 1.4;
+  }
+  .slop-kicker {
+    font-size: 14px;
+  }
+}
+
+/* Keep the restaurant visible beside the menu. */
+.slop-screen.title {
+  background: linear-gradient(90deg, #10172280, transparent 62%);
+  place-items: center start;
+  overflow: hidden;
+}
+.slop-screen.title .slop-card {
+  position: relative;
+  margin-left: max(24px, 7vw);
+  width: min(460px, calc(100vw - 48px));
+  text-align: left;
+  transform: rotate(-2deg);
+}
+.slop-screen.title .slop-menu,
+.slop-screen.paused .slop-menu {
+  align-items: stretch;
+}
+.slop-page h2 {
+  margin: 4px 0 12px;
+  color: #a72c25;
+}
+.slop-page > button {
+  margin-top: 14px;
+  border: 3px solid #17263b;
+  background: #e6ad3d;
+  padding: 8px 24px;
+  font:
+    400 16px 'Luckiest Guy',
+    Impact,
+    sans-serif;
+  box-shadow: 3px 3px #a72c25;
+  cursor: pointer;
+}
+.slop-page > .slop-wipe {
+  display: block;
+  margin: 18px auto 0;
+  background: #f4dfb6;
+  color: #a72c25;
+  border-color: #a72c25;
+  box-shadow: 3px 3px #17263b;
+}
+.slop-howto {
+  font:
+    700 14px/1.5 Commissioner, Arial,
+    sans-serif;
+}
+/* Pause: a sidebar over a dimmed, frozen game. */
+.slop-screen.paused {
+  place-items: stretch start;
+  background: linear-gradient(90deg, #101722f2 0 min(440px, 100vw), #10172299);
+}
+.slop-screen.paused {
+  padding: 0;
+}
+.slop-screen.paused .slop-card {
+  width: min(400px, 100vw);
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  transform: none;
+  border-width: 0 5px 0 0;
+  box-shadow: none;
+  text-align: left;
+  overflow-y: auto;
+}
+@media (max-width: 700px) {
+  .slop-screen.title .slop-card {
+    margin: 0 auto;
+  }
+}
+.slop-screen.paused .slop-card h1 {
+  font-size: min(13.5cqw, 9vh);
+}
+.slop-screen.paused .slop-kicker {
+  font-size: 15px;
+}

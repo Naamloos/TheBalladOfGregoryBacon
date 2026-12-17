@@ -1,0 +1,470 @@
+/* Shared interface polish and motion. Loaded last so it refines the other stylesheets. */
+:root {
+  --ui-navy: #122134;
+  --ui-cream: #fff2cf;
+  --ui-gold: #f6ba41;
+  --ui-red: #a72c25;
+  --ui-green: #35be93;
+  --ui-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* HUD panels share one look: navy slab, gold edge, soft corner. */
+#hud #money,
+#hud #target,
+#hud output {
+  background: #122134ee;
+  border-radius: 6px;
+  border-left: 4px solid var(--ui-gold);
+  box-shadow: 0 3px 0 #0a122066;
+  line-height: 1.3;
+}
+#hud #money {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  transform-origin: 100% 0;
+}
+#hud #money small {
+  opacity: 0.8;
+}
+#hud #compass {
+  border-left: 4px solid var(--ui-green);
+  box-shadow: 0 3px 0 #0a122066;
+}
+#hud .tutorial {
+  border-radius: 6px;
+}
+
+/* Controls: every button answers hover, press and keyboard focus. */
+.slop-menu button,
+.slop-page > button,
+.slop-touch button,
+.supplier button,
+.ledger button,
+.slopperia-notes button {
+  transition:
+    transform 120ms var(--ui-ease),
+    box-shadow 120ms var(--ui-ease),
+    background-color 120ms;
+}
+.slop-menu button:hover,
+.slop-page > button:hover {
+  background: #f2bb52;
+}
+.slop-menu button:active,
+.slop-page > button:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px #a72c25;
+}
+.supplier button:not(:disabled):hover,
+.ledger button:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+.supplier button:not(:disabled):active,
+.ledger button:active,
+.slop-touch button:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+.slop-menu button:focus-visible,
+.slop-page > button:focus-visible,
+.supplier button:focus-visible,
+.ledger button:focus-visible,
+.slop-card summary:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--ui-red);
+  outline-offset: 3px;
+}
+.supplier section div,
+.ledger section div {
+  transition: background-color 120ms;
+}
+.supplier section div:hover {
+  background: #f6e4bb;
+}
+.slop-card summary {
+  transition: color 120ms;
+}
+.slop-card summary:hover {
+  color: var(--ui-red);
+}
+
+/* Motion. */
+@keyframes receipt-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-22px) rotate(-3deg) scale(0.94);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(4px) rotate(0.5deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes receipt-out {
+  to {
+    opacity: 0;
+    transform: translateY(18px) rotate(3deg) scale(0.92);
+  }
+}
+@keyframes receipt-urgent {
+  0%,
+  100% {
+    translate: 0;
+  }
+  25% {
+    translate: -2px 0;
+  }
+  75% {
+    translate: 2px 0;
+  }
+}
+#receipt .receipt.enter {
+  animation: receipt-in 420ms var(--ui-ease) both;
+}
+#receipt .receipt.urgent {
+  animation: receipt-urgent 700ms ease-in-out infinite;
+}
+#receipt .receipt.leave {
+  animation: receipt-out 260ms ease-in forwards;
+  pointer-events: none;
+}
+#receipt .receipt.match {
+  transition-duration: 260ms;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    translate: 0 -8px;
+    scale: 0.96;
+  }
+}
+#hud output,
+#hud #target,
+#hud #compass:not([hidden]),
+#hud .tutorial {
+  animation: pop 220ms var(--ui-ease) both;
+}
+
+@keyframes bump-gain {
+  40% {
+    scale: 1.12;
+    color: #8ff0c9;
+  }
+}
+@keyframes bump-loss {
+  40% {
+    scale: 0.95;
+    color: #ff8f82;
+  }
+}
+#hud #money.gain {
+  animation: bump-gain 420ms var(--ui-ease);
+}
+#hud #money.loss {
+  animation: bump-loss 420ms var(--ui-ease);
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+    scale: 0.97;
+  }
+}
+@keyframes side-in {
+  from {
+    translate: -32px 0;
+    opacity: 0;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+.slop-screen:not(.hidden) .slop-card {
+  animation: card-in 320ms var(--ui-ease) both;
+}
+.slop-screen.paused:not(.hidden) .slop-card {
+  animation-name: side-in;
+}
+.slop-screen:not(.hidden) .slop-menu > * {
+  animation: rise 360ms var(--ui-ease) both;
+}
+.slop-menu > :nth-child(2) {
+  animation-delay: 50ms;
+}
+.slop-menu > :nth-child(3) {
+  animation-delay: 100ms;
+}
+.slop-menu > :nth-child(4) {
+  animation-delay: 150ms;
+}
+.slop-menu > :nth-child(n + 5) {
+  animation-delay: 200ms;
+}
+.supplier[open],
+.ledger[open],
+.slopperia-notes[open] {
+  animation: card-in 260ms var(--ui-ease) both;
+}
+.supplier[open]::backdrop,
+.ledger[open]::backdrop,
+.slopperia-notes[open]::backdrop {
+  animation: backdrop-in 260ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Luckiest Guy has one weight; stop headings from faking a bold one. */
+.slop-card h1,
+.slop-card h2,
+.slop-page h2,
+.ledger h2,
+#hud .tutorial b {
+  font-weight: 400;
+}
+
+/* Career mode: objectives panel under the money counter and a chapter title card. */
+#hud #story {
+  position: absolute;
+  top: 64px;
+  right: 10px;
+  width: min(250px, 42vw);
+  box-sizing: border-box;
+  padding: 8px 12px 10px;
+  text-align: left;
+  background: #122134ee;
+  color: #fff2cf;
+  border-radius: 6px;
+  border-left: 4px solid var(--ui-red);
+  box-shadow: 0 3px 0 #0a122066;
+  animation: pop 260ms var(--ui-ease) both;
+}
+#hud #story[hidden] {
+  display: none;
+}
+#hud #story b {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--ui-gold);
+  font:
+    400 15px 'Luckiest Guy',
+    Impact,
+    sans-serif;
+  letter-spacing: 0.03em;
+}
+#hud #story ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#hud #story li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font:
+    700 13px/1.45 Commissioner,
+    Arial,
+    sans-serif;
+}
+#hud #story li i {
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+}
+#hud #story li.done {
+  color: var(--ui-green);
+}
+#hud #story li.done span {
+  text-decoration: line-through;
+}
+#hud #story li.done i::before {
+  content: '✓ ';
+}
+@media (max-width: 850px) {
+  #hud #story {
+    top: 52px;
+    width: min(190px, 40vw);
+    padding: 6px 9px 8px;
+  }
+  #hud #story li {
+    font-size: 11px;
+  }
+  #hud #story b {
+    font-size: 13px;
+  }
+}
+@media (max-width: 560px) {
+  #hud #story {
+    top: 90px;
+    right: 6px;
+  }
+}
+
+/* Career conversations. */
+.talk {
+  width: min(460px, calc(100vw - 24px));
+  box-sizing: border-box;
+  padding: 16px 18px 18px;
+  background: #fff3d4;
+  color: #17263b;
+  border: 4px solid #182339;
+  box-shadow: 6px 6px #b33422;
+  font:
+    700 15px Commissioner,
+    Arial,
+    sans-serif;
+}
+.talk::backdrop {
+  background: #10182bb3;
+}
+.talk header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.talk header b {
+  flex: 1;
+  color: #b33422;
+  font:
+    400 26px 'Luckiest Guy',
+    Impact,
+    sans-serif;
+}
+.talk header img,
+.talk header .phone {
+  flex: none;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 3px solid #182339;
+  background: #f9c447;
+  object-fit: cover;
+  object-position: top;
+}
+.talk header .phone {
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+}
+.talk header button {
+  border: 0;
+  background: transparent;
+  color: #17263b;
+  font-size: 28px;
+  min-width: 44px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.talk .bubble {
+  min-height: 4.2em;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  background: #fff;
+  border: 2px solid #182339;
+  border-radius: 10px;
+  font-size: 16px;
+  line-height: 1.4;
+}
+.talk .bubble.pop {
+  animation: pop 220ms var(--ui-ease) both;
+}
+.talk nav {
+  display: grid;
+  gap: 8px;
+}
+.talk nav button {
+  min-height: 44px;
+  padding: 8px 12px;
+  text-align: left;
+  border: 2px solid #182339;
+  background: #f9c447;
+  color: #17263b;
+  font:
+    800 15px Commissioner,
+    Arial,
+    sans-serif;
+  cursor: pointer;
+  transition:
+    transform 120ms var(--ui-ease),
+    background-color 120ms;
+}
+.talk nav button:hover {
+  transform: translateX(3px);
+  background: #f2bb52;
+}
+.talk nav button:active {
+  transform: translate(2px, 2px);
+}
+.talk nav button:focus-visible {
+  outline: 3px solid var(--ui-red);
+  outline-offset: 2px;
+}
+.talk nav button.seen {
+  background: #e7d4a4;
+  color: #6b5a3c;
+}
+.talk nav button.seen::after {
+  content: ' ✓';
+}
+.talk nav .extra {
+  background: #18665c;
+  color: #fff;
+}
+.talk nav .bye {
+  background: #fff3d4;
+  text-align: center;
+}
+.talk[open] {
+  animation: card-in 260ms var(--ui-ease) both;
+}
+.talk[open]::backdrop {
+  animation: backdrop-in 260ms ease-out both;
+}
+
+/* Career story time: the restaurant interface steps aside so only the story is on screen. */
+body.story-time #receipt,
+body.story-time #money {
+  display: none;
+}
+
+.talk small {
+  display: block;
+  margin: -4px 0 8px;
+  color: #6b5a3c;
+  font:
+    800 12px Commissioner,
+    Arial,
+    sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.talk nav .next {
+  background: #18665c;
+  color: #fff;
+  text-align: center;
+}
+
+.talk header [hidden],
+.talk [hidden] {
+  display: none;
+}

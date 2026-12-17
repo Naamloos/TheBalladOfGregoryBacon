@@ -1,0 +1,80 @@
+# The Ballad of Gregory Bacon
+
+## Premise
+
+You are yourself, the silent, sole manager of one branch of Gregory Bacon's Slopperia. Gregory Bacon is rich enough to own the chain and cheap enough to call the sleeping bag behind your restaurant staff accommodation. His face and the restaurant logo dominate the roadside sign. He visits in person.
+
+Build a casual first-person open-world restaurant comedy. The player can take the job seriously or spend lunch throwing buns through the drive-through. Both should produce interesting reactions. No permanent failure, mandatory debt payoff, hard campaign deadline or forced restart. Keep the restaurant roughly the size of a McDonald's. Progress comes from new options, knowledge and absurd situations. No hired staff.
+
+## One day
+
+1. Wake up in the parking lot sleeping bag. Check supplies, prices and cash. Walk through the back door or wander into town.
+2. During daylight serve dine-in and drive-through customers. Customers enter, queue, order, react, eat or leave. Drivers use the service window. Communicate orders clearly even when the player walks away.
+3. At night switch to deliveries. Show the transition and let the player finish active work without a penalty spiral. Pack several finished foods into a delivery bag. Walk or acquire a scooter and ride to customers around town.
+4. Return to the sleeping bag to advance to morning. Let players skip work and recover from bad decisions. Keep free exploration available. Exact clock speed and transition rules need play feedback.
+
+## Physical play
+
+- Desktop uses WASD and mouse look. Include jumping onto furniture, crouching, grabbing, dragging, releasing, throwing, using fixtures and annotating. Touch gets movement and look zones plus reachable equivalent actions, including riding and karate.
+- Use real collisions, gravity, stacking and momentum. Carry things in the world. The delivery bag is specialized storage for finished food. Avoid a general inventory hotbar.
+- Make every distinct prop or fixture respond to interaction. A simple sound, movement or ridiculous line is enough for minor objects. NPCs notice table jumping, thrown objects, terrible service and other antics. Provide recovery for lost critical objects and stuck players.
+- Separate annotation action targets the object under the reticle. Open a note editor, suspend gameplay input, save locally and export JSON for the developer to return to an agent. Include enough context to identify a specific instance even after it moves. Support touch and keyboard. See ARCHITECTURE.md.
+
+## Cooking and service
+
+Customers request ingredients, not named dishes. A ticket might read "Something with pickles and a car battery, please." Show requested and included ingredients. Let players physically combine outrageous 3D ingredients and use kitchen equipment. Any ingredient combination can become food. Allow experiments with dropped food, inappropriate appliance contents and improvised meals.
+
+Resolve the combination to a deterministic random meme-food PNG. Retain the actual ingredients separately from the picture. Judge service by requested ingredients. Extras are acceptable. Wrong orders can affect tips, provoke reactions or trigger a gag. Never require guessing which picture matches a request. Generate achievable early orders and provide a way to decline or recover when stock runs out.
+
+## Management and town
+
+Make purchasing stock, setting prices, paying expenses and deciding how much cash to spend on yourself meaningful. Allow debt, misuse of company funds and fictional tax fraud. Keep a viable path back to service even with no money. A tax visit can be settled with ridiculous karate. Use exaggerated knockback, ragdoll comedy and meme audio. Keep setbacks temporary.
+
+Build a compact, dense neighborhood with walkable streets, delivery destinations, wandering meme residents and funny outdoor interactions. No full NPC life simulation. The branch needs indoor seating, counter, kitchen, storage, drive-through lane and window, parking lot and sleeping bag. Include everyday fixtures such as toilets, switches, phone, bins and vending machines. Favor useful spaces over empty distance.
+
+## Presentation and story
+
+High-resolution retro FPS with readable 3D spaces and camera-facing 2D meme cutouts. Avoid deliberate pixelation. Use 3D ingredients and physical props, flat finished-food images and expressive character reactions. Brainrot is central. Give memes mechanical effects, not just punchlines.
+
+Use robotic TTS exclusively for NPC dialogue. Keep the player, menus, tickets, status messages, prompts and notes silent. Include positional audio, ambient restaurant noise, dynamic music and genuine internet meme clips. Keep captions and independent audio controls.
+
+The developer will provide the handcrafted story outline after core gameplay works. Support random events throughout, then endless play with the same branch and progress after the campaign. Invent original v1 customers, recipes, jokes and incidents in the meantime. Later integrate the developer's meme pack and cutouts.
+
+### Optional ideas, not canon
+
+- Gregory arrives to measure how much ketchup is missing, confiscates one packet and expenses the scooter ride home.
+- A customer applauds every time you jump on a table. Nearby diners start rating the landing instead of the food.
+- A vending machine sells single ice cubes on credit. The machine across the street buys them back as luxury water.
+
+
+### Throw-first service
+
+Players can throw ingredients toward the grill. Catch them physically within the station area. Keep each ingredient removable with Grab until the player explicitly uses the grill empty-handed. Cooking locks the batch until ready. Let players throw finished meals to customers or through the service window. Preserve deliberate use and drop actions as alternatives. Avoid charging or consuming a correct meal delivered to the wrong station.
+
+### Branch layout and service
+
+Use the supplied floor plan with the front entrance centered between the seating areas, the jukebox just to its left and an open staff passage beside the counter. Drivers stop first at the order window and then at pickup on the same side of the building. In the kitchen, keep the center open. Put ingredient bins on the rear and right walls, two grills beside the rear door, and the restock fridge in the corner. Keep individual ingredient labels. Teach stations through the tutorial and contextual prompts.
+
+Orders arrive automatically when customers reach the red order counter or window, then move to the teal pickup area. Up to six tickets run at once across both lanes, each with a patience timer. Fast service earns tips and combos. Customers leave angrily when time runs out. Lunch and dinner rushes speed up arrivals. No game over. Each grill is independent and can serve either lane. Dine-in guests take their meals to booths. Keep the ticket strip compact along the top edge. Keep NPC speech separate from silent UI and start the rotating jukebox by default.
+
+Randomize customers and orders independently across service lanes. Give every guest a first name and a literal joke surname, such as William Meow or Randall Roo. Keep recipes deterministic. Show one active order, cash, time and contextual prompts. Shift sprints and C crouches. Touch uses full stick deflection for sprint and the overflow button for secondary actions.
+
+## Developer notes pass (2026-12-17)
+
+Days run on the clock: doors close at 20:00, open tickets finish or leave by 21:00, then night deliveries begin automatically. After delivering, the player may explore and sleeps in the sleeping bag to start the next day; staying up past 04:00 passes out to morning. There is no manual end-of-shift. Single-ingredient orders are served raw without cooking. NPCs draw every line from per-character phrase pools and may talk over each other. No guidance arrows; the world and tickets carry the information. Ticket cards list ingredient names, not icons, and highlight the orders a held meal satisfies. Gameplay panels (fridge, shift report) keep the world running. The game has a full title screen and a sidebar pause menu. The town has roads, sidewalks, a parking lot and a road-level sign. A hip-height swinging door separates the kitchen from the dining room.
+
+A guided tutorial, started from the title screen, walks through entering, reading tickets, grabbing, loading and cooking, serving, raw orders and the day cycle. It freezes the clock, scripts its own orders and never touches the saved game. Ticket cards are slightly larger for readability.
+
+Kitchen follows the developer's drawing: trash, grill, staff door, grill and fridge along the rear wall; two pantry islands in the middle. A lit roof sign reads GREGORY BACON'S SLOPPERIA. Gregory Bacon drops by most days to inspect and pays a bonus or fine based on service during his visit; a World's Best Boss trophy thrown at him earns a reward. Ten percent of sales is owed as tax, filed from the shift report; after two unpaid days the IRS visits, settling with a penalty if paid in person or seizing more plus a bought item if ignored. The payphone sells random non-kitchen physics toys. The tutorial includes a delivery, and sleeping afterwards starts the real game.
+
+Deliveries are on foot; the scooter is removed. Finished delivery meals go on the red packing bench between the pantry islands, which produces a labelled physical bag to carry. While carrying a bag, a compass at the top of the screen points to its house with the distance. The tutorial brings Gregory Bacon and an IRS agent in for real and teaches bagging and the compass.
+
+All five delivery homes face the front street opposite the branch. Timber fences bound the town across the streets. Going too far along either road tips the camera forward, fades to black and wakes the player behind the restaurant with a trip notice.
+
+## Career mode (2026-12-17)
+
+The title offers Career and Endless as separate saves. Settings has a Delete all save data button that asks twice before removing both saves. Career runs five chapters of soft objectives with no deadline, no failing and no forced restart; players may ignore objectives and play freely. Story beats arrive as NPC-only spoken lines (Gregory Bacon, Petrik Hop, the payphone, the IRS agent) with silent captions, a silent objectives panel and a chapter card. Finishing the last chapter keeps the same branch and continues as Endless inside the Career save. The first payphone call is Gregory Bacon alone. The tone is deliberately dumb, brainrot, absurd and bonkers. The v1 chapters in src/story.ts are original placeholders; the developer's handcrafted outline replaces them when it arrives.
+
+Career conversations: all story text is shown in a call or chat panel, never in the top caption pop-ups. Each working day begins by answering the payphone, where Gregory Bacon speaks over several messages (the chapter introduction on its first morning, a daily briefing after, then the day's goals). During story time the player may also chat to sidewalk residents (Gail Mail, Jack Track, Brenda Loaf, Sidney Suds, Marge Hedge and Carl Curb): they greet over several messages, then the player picks silent topics. Messages advance with Next (click, tap, Enter or 1) and each is spoken. The IRS agent keeps collecting taxes on Use. Endless keeps the old one-line replies.
+
+Career days alternate two phases that never overlap. Story time comes first: the restaurant interface is hidden, the clock and customers are stopped, management actions are blocked, the objectives panel shows one line and the compass points at the payphone. Ending Gregory's call starts service time, the normal shift with the chapter goals shown and no story. A finished chapter is announced in the next morning's call, which also starts the next. After the Career ends, days start normally.

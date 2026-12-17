@@ -1,0 +1,10 @@
+{
+  "name": "The Ballad of Gregory Bacon",
+  "short_name": "Gregory Bacon",
+  "start_url": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#a72c25",
+  "theme_color": "#a72c25",
+  "icons": [{ "src": "/gregory.png", "sizes": "any", "type": "image/png", "purpose": "any" }]
+}

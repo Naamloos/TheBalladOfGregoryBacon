@@ -1,0 +1,13 @@
+services:
+  slopperia:
+    build: .
+    image: john-porks-slopperia
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    networks:
+      - uwu-weeb-network
+
+networks:
+  uwu-weeb-network:
+    external: true

@@ -1,0 +1,60 @@
+# Priorities
+
+Priorities 1 and 2 are written and awaiting developer review. Priority 3 has concurrent tickets, drive-through cars, a stock cart and credit purchases. Automatic timed ordering with up to six tickets, rushes and combos, two separated grills, booth dining, pricing, supply expenses, shift clock and daily accounting are implemented. Local shift autosave is implemented. Payphone purchases and on-foot deliveries are implemented. Reorder based on developer feedback and dependencies. Combine work when practical. These are observable outcomes for developer review, not mandatory release gates. Track implementation separately from validation.
+
+1. **Explore and cause trouble.** Wake behind the signed branch, walk inside, jump on a table, crouch, drag, stack and throw props. Use desktop and touch controls. Annotate two identical chairs separately, reload and export both notes. Keep TTS limited to NPC lines.
+2. **Serve one ridiculous meal.** A cutout customer enters, orders ingredients, reacts to antics and accepts a physically prepared meal. Reversing ingredient order produces the same image. Wrong orders get a reaction. Payment happens once. Introduce sourced meme effects and stock consumption.
+3. **Run a shift.** Serve concurrent dine-in and drive-through tickets. Restock, change prices, cover expenses and make questionable personal purchases. Recover from debt or an empty kitchen. Save and resume without losing items or duplicating cash.
+4. **Complete a day.** Transition to night deliveries, pack several meals, reach different addresses on foot and sleep until morning. Populate a small town with wanderers and interactive surprises. Allow skipping work.
+5. **Make the town ridiculous.** Add John visits, random events, tax trouble, karate, exaggerated reactions, dynamic music and positional ambience. Expand fixture interactions. Make every incident recoverable.
+6. **Prepare v1 for the developer's content.** Review touch usability, performance, spoken text coverage, save recovery, annotation exports, interaction coverage and media provenance. Document any missing assets. Keep free play working while awaiting story input.
+7. **Integrate supplied content as it arrives.** Cut out memes, connect them to behavior and build the campaign from the developer's outline. Finishing the story must preserve the branch and unlock continued endless play.
+
+
+
+
+
+Current handoff covers randomized guests and orders, explicit cooking, reversible staging, expanded pantry, quieter HUD, sprint and dynamic sky. Developer playtesting pending. Automatic timed tickets, compact ticket strip, separated grills and local shift autosave are written, awaiting playtest. Night deliveries with packing, five addresses and sleep are written, awaiting playtest. Two sidewalk residents now react to conversation and thrown props. The IRS visit now supports an empty-handed karate combo on desktop and touch. One starred night delivery offers an optional jump or crouch challenge for a $10 tip. Daily lunch specials pay $5 per matching ticket served from noon until 14:00.
+
+
+Developer notes pass written, awaiting playtest: automatic day and night cycle, title screen and pause menu with title music, non-pausing panels, raw single orders, phrase pools and overlapping speech, readable ticket cards with held-meal highlight, reworked town with roads and parking, front-door NPC routing, swinging kitchen door and procedural models. Arrows removed.
+
+Tutorial mode and larger ticket cards written, awaiting playtest.
+
+Kitchen relayout, roof sign, John Pork visits, taxes and IRS visits, payphone junk shop and tutorial deliveries written, awaiting playtest.
+
+Town pass written. All five homes face Main Street. Added gardens, back-road shops, wooded hills, perimeter fences and trip recovery at either road end. Desktop screenshots captured. Touch review pending.
+
+Title screen now shows a fixed live view of the restaurant from Main Street.
+
+Procedural color and normal maps cover the loaded lit 3D meshes. Desktop rendering reviewed. Mobile performance remains unverified.
+
+Control instructions stay in How to Play and the tutorial. Start and resume no longer display control reminders.
+
+Kitchen visual pass includes detailed grills, fridge, pantry drawers, packing bench and delivery bags. Next proposed model pass covers the customer counter and dining booths.
+
+Removed oversized station signs and their supports. Ingredient labels remain. Tutorial directions use fixture colors and locations.
+
+Counter and dining booth model pass written. Added inset panels, a customer-facing register display, service bell, cups, padded seats, placemats, condiment caddies and stool footrests. Dinner rush awards $10 every three consecutive correct handoffs from 18:00 to 20:00.
+
+Lighting pass adds contact shading, material reflections, warm work lights and moving shadow coverage. Desktop uses MSAA; FXAA was removed after a Firefox black screen. Rush recap remains next, with save incompatibility accepted for that future change.
+
+UI pass written: order tickets are paper receipts with a torn edge, countdown strip and dotted item list. src/ui.css adds shared HUD panel styling, button states and motion (receipt entrance and exit, urgent shake, money flash, toast pop, dialog and menu entrances) with reduced-motion support. Developer playtest pending, touch unverified.
+
+Loading screen written: a branded card with a progress bar and stage text covers the page from first paint until the world draws its first frame. The roof sign no longer clips "JOHN PORK'S". Desktop checked in Chromium, touch unverified.
+
+Customer roster expanded from 18 to 26 with portraits and dialogue for all nine moods. Awaiting playtest.
+
+Career mode v1 written, awaiting playtest: separate Career and Endless saves and title entries, five placeholder chapters with soft objectives and cash rewards, spoken NPC story beats, objectives panel and chapter cards. Objective counting, chapter transitions and the finale are untested in play. Touch layout unverified.
+
+Career calls and chats written, awaiting playtest: src/talks.ts plays the daily payphone call and optional Gail Mail and Jack Track chats as multi-message panels, with ticked topics saved in the Career save. Checked in Chromium by opening the call from the console; walking to the payphone and pressing Use, touch and later chapters are unverified.
+
+Career story time versus service time written, awaiting playtest: each Career morning is story time (restaurant hidden and stopped, compass to the payphone, John's call) and service time shows only the chapter goals. Verified in Chromium: compass and one-line panel on a new career, and the call panel plays through and closes. A real full day and touch are unverified. The Career save shape changed, so older Career saves restart.
+
+Gail Mail and Jack Track now have dedicated art across town, conversations and cast profiles.
+
+Added four more talkable town residents (Brenda Loaf, Sidney Suds, Marge Hedge, Carl Curb) with dedicated cutouts, rotating lines, impact reactions and Career chat trees, and expanded the customer pool from 26 to 34 with public/locals.png portraits, 9-mood dialogue and cast entries. Awaiting playtest.
+
+Renamed the game to The Ballad of Gregory Bacon, the restaurant to Gregory Bacon's Slopperia, and the boss to Gregory Bacon with original wealthy-mogul artwork (public/gregory-full.png, public/gregory.png). Internal IDs and save keys preserved. Awaiting playtest.
+
+Title menu decluttered (Continue plus a small NEW per mode, minor pages in one compact row), Gregory shown uncropped on the title, the roof cutout removed with the roof sign centred, and Settings gained Delete all save data. Title layout and save deletion checked in the browser; roof seen only from the title view.

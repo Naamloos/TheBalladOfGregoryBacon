@@ -1,0 +1,386 @@
+# Development log
+
+## 2026-12-16 — Design handoff
+
+The workspace began empty apart from Git metadata. Added AGENTS.md, SPEC.md, ARCHITECTURE.md, ROADMAP.md, ASSETS.md and this log. Preserved the original boss image in assets/source/john-pork.png and verified matching SHA-256 hashes. No runtime, dependencies or setup commands yet. No builds, tests, lint or type checks run.
+
+Latest decisions supersede early pitches. The silent player manages one branch alone. John is the wealthy boss. Days are for restaurant service, nights for delivery. No seven-day debt deadline. The story outline and additional memes will come later. Neither blocks starting the game.
+
+### Proposed next plan awaiting approval
+
+On "continue", scaffold TypeScript with Vite, Three.js and Rapier using npm. Add the entry page, source modules and setup instructions. Build the first explorable restaurant and parking lot with sleeping bag spawn, John Pork sign, dining area, kitchen and drive-through. Implement desktop and touch movement, jumping, crouching, physical prop handling, basic spoken interactions and a separate annotation editor with local IndexedDB storage and JSON export. Prioritize a playable space over detailed town scenery. Leave full world saves and the service economy for later. Record dependencies, controls, developer review steps and the next proposed plan here.
+
+## 2026-12-16 — First playable implementation
+
+Added Vite and TypeScript setup, Three.js with @types/three, Rapier (@dimforge/rapier3d-compat), src game modules, CSS and public/john.png. GPT-6 Luna agents worked on world, controls and notes. Claude Haiku contributed dialogue via claude. Gemini 4 Neon reviewed layout via agy. Integrated the work, corrected blocked paths and overlapping furniture, added kitchen prop shapes and signed the rear entrance.
+
+Run npm.cmd ci on a fresh checkout, then npm.cmd run dev. Dependencies already installed here. For a phone on a trusted LAN use npm.cmd run dev -- --host and open the network address. Notes are local to the browser and origin.
+
+Developer review pending. No builds, tests, type checks, lint or playthrough performed. Check clock-in, WASD/mouse, Shift crouch, Space jump, E use, G grab/drop, F throw, N annotate, Tab review/export, Escape pause and touch equivalents. Try annotating two different chairs then reloading. Check collision and touch feel. Props have simplified box colliders. Decorative details share parent targets or use scenery points. TTS currently covers instructions, interactions and note feedback, with full UI narration still pending. No cooking or customers yet.
+
+### Proposed next plan awaiting approval
+
+On "continue", implement the first ingredient order loop across desktop and touch. Add one original cutout customer, queue and counter behavior, a spoken ingredient ticket, physical prep and deterministic PNG meal selection. Check ingredient contents at handoff, react to mistakes and table jumping, pay once, track stock and allow another order. Source real meme effects where redistribution is clear. Leave full shift scheduling, world saves and the larger economy for subsequent work.
+
+## 2026-12-16 — Counter service
+
+Worked solo as requested. Added src/service.ts and src/shift.css, integrated with main, world, controls and index. No new dependencies. Added four original cutouts and two licensed audio files documented in ASSETS.md. Simplified queue uses the same pigeon for both customers. One active order, no shift clock. Prices are provisional. Restocking can incur debt.
+
+Review with npm.cmd run dev. Walk in through the staff door. Follow the arrow and gold marker. G or left click grabs, E or right click uses. Touch has Grab and Use. Add bun and cheese individually to the striped grill, use empty-handed to cook, grab the result and use the counter. Repeat in reverse order to compare pictures. Try a missing ingredient, an extra, throwing props, jumping on tables, fridge recall, clearing via the bin and jukebox playback. Notes persist but the shift resets on reload. Code and asset headers inspected and edited files formatted. No build, test, type check, linter or playthrough run.
+
+### Proposed next plan awaiting approval
+
+Continue solo. Expand service to simultaneous dine-in and drive-through tickets, distinct arriving customers and cars, clear routing, order-specific payments and a stock purchasing screen with prices. Retain the easy recovery path. Defer world saves until the shift state is stable.
+
+## 2026-12-16 — Two queues and throwable orders
+
+Solo implementation. Added customers.ts, menu.ts, supplies.ts, surfaces.ts and effects.ts. Updated controls, main, world, service and shift styles. No new packages. Expanded the floor from 10.6 × 14 to 14.6 × 18, lowered counters and shrank props. Added Petrik and four other cutouts, four new dishes, the drive-through, stock purchases, count-aware requests, aim assistance, automatic cooking on final ingredient tosses, customer catches and all 11 supplied MP3s. NPC speech only. Existing notes persist but booth and seat identifiers changed with the new four-booth layout. Old snapshots retain their earlier coordinates.
+
+Use npm.cmd run dev and open http://localhost:5173/?testing=1 for authorized checks. Drag to look in this mode. Click to grab then click again to throw. G drops, F throws, E uses a station, Q switches tickets and the wheel adjusts reach. On touch use Grab, Throw and Ticket. Buy or recall supplies at the fridge. The pause screen has look speed and effects sliders.
+
+Developer authorized focused browser diagnosis of a temporary freeze. Chrome moved from the sleeping bag into the kitchen, looked around and paused/resumed with no console error observed. The original freeze did not recur. After the developer requested no mouse capture, repeated the focused check in testing mode with pointer lock blocked and counted zero requests. No builds, type checks, lint, full service playthrough or device checks. Developer should review throwing feel, both payment paths, sound levels and mobile layout. Dine-in customers still exit after payment. The car follows a fixed lane. No world save yet.
+
+### Proposed next plan awaiting approval
+
+Continue solo. Add actual booth dining, customer-specific reactions and a shift clock with a voluntary end-of-day summary. Let the player set a price markup, pay supply expenses and see net income. Keep the two service points and allow unlimited recovery from debt. Leave nighttime delivery and persistent world saves for their own pass.
+
+## 2026-12-16 — Booth dining, floor plan and shifts
+
+Solo implementation. Added layout.ts, grills.ts, shift.ts and jukebox.ts. Reworked world, controls, customers, main, shift styles and service. No new packages. The shared floor plan moves the car lane outside the left wall. Both order stops require manual acceptance. E or click at red stations, serve at green stations. Either grill can cook for either customer. Paid diners walk to a booth and eat before leaving. Existing notes keep their original coordinates, which can differ from the updated branch.
+
+Use M, the Shift touch button, the shift terminal or sleeping bag to manage the day. One real second advances a game minute from 08:00. After 20:00 service continues in overtime. Price adjustment ranges from −25% to +75%. Higher markup slows subsequent arrivals. Purchases book an expense when paid. Negative balances are allowed. Confirming close clears active batches and tickets. Cash, stock and pricing carry forward until reload. Night deliveries and world persistence are pending.
+
+Fixed a Vite reload crash caused by unregistered booth diners. With developer approval, checked local Chrome at ?testing=1 with pointer lock blocked and zero requests. Used browser-only instrumentation to position the player, advance simulation and exercise both lanes. Verified manual order capture, simultaneous throws and cooking, wrong-window recovery, duplicate payment prevention, booth occupancy, $22 from two meals and day rollover. Checked a $1 supply debit and a +75% change affecting a new $12 quote ($21) while keeping a $10 quote. Confirmed four audio sources playing via simulated track endings and inspected landscape touch emulation including the shift report. No real device, full-length shift, build, type check or lint run.
+
+### Proposed next plan awaiting approval
+
+Continue solo. Add local world saves with versioned IndexedDB snapshots for the active shift, player and objects, pricing, stock, tickets, booth visits and both grills. Keep notes independent. Include explicit save, resume and new-game controls with confirmation before replacing progress. Then move on to the nighttime delivery phase.
+
+## 2026-12-16 — Kitchen and customer pass
+
+Expanded menu, customers, layout, world, models and sky. Added 12 guests with dialogue, 24 new requests and dishes, eight shelf ingredients and two sprite sheets. Independent random draws keep queued faces and accepted tickets stable. Updated main, controls, service, grills, shift and HUD for explicit cooking, targeted removal, sprint, stronger gravity and a single receipt. No new dependencies. Developer reserved validation. No builds, tests, type checks, lint or browser checks run. No known blockers. Start with npm run dev and use ?testing=1 to avoid mouse lock. Next proposal is versioned local shift persistence with reload recovery and separate notes.
+
+## 2026-12-16 — Overcooked-style service
+
+Codex implemented most of this pass before running out of usage; Claude finished it. Orders now arrive automatically into six slots (three per lane), each with a shrinking patience timer. Speed tips, a ×5 combo, angry departures on expiry and lunch/dinner rushes. Grills moved to opposite ends of the kitchen. New src/tickets.ts compact strip: small icon cards with timer bars, only the selected ticket expanded, narrower on phones. New src/save.ts autosaves the shift to localStorage (not IndexedDB as first proposed). Claude fixed an undefined variable in diner animation that would have crashed booth dining. No new packages. No build, type check, lint or playthrough run. Developer should check ticket strip size on desktop and phone, expiry, rush pacing, reload resume and the localStorage choice.
+
+### Proposed next plan awaiting approval
+
+Night delivery phase: after closing, pack several meals into a bag, walk or scooter to addresses in a small town, then sleep until morning.
+
+## 2026-12-17 — Night deliveries
+
+Solo implementation. Ending a shift now starts night: walk-ins stop, 2 + day delivery orders (up to five) appear in the ticket strip as compact address cards. Cook each at either grill, pack it by serving or throwing it at a green pickup, then ride the scooter behind the branch to five new houses in the lot and use their front doors. Sleeping (bag or shift desk) starts the next morning and cancels undelivered orders. Delivery income appears in the report. Touched layout, world, shift, service, tickets, save, main and shift.css. No new packages or media. Save key moved to slopperia.shift.v2; earlier test saves are ignored, not deleted. Riding has no visible scooter model under the player yet. No build, type check, lint or playthrough run.
+
+### Proposed next plan awaiting approval
+
+Populate the town with wanderers and small interactive surprises along delivery routes, plus a visible scooter model and a simple delivery timer bonus.
+
+
+## 2026-12-17 — WebAssembly TTS with male and female voices
+
+Replaced the `window.speechSynthesis`-only `speak` helper with a Piper VITS WebAssembly TTS pipeline (`@mintplex-labs/piper-tts-web`, cached in OPFS) running in a background Web Worker, with automatic fallback to `window.speechSynthesis` while the voice models download/initialize or if WASM synthesis fails. Tagged all 18 characters in `src/customers.ts` as `'male'` or `'female'` (`Rita Rummage`, `Nancy Trash`, and `Iris Blink` use female voice `en_US-amy-low`; male characters use `en_US-ryan-low`), with matching gender-hinted voice/pitch selection in the `speechSynthesis` fallback. Also fixed synchronous `speechSynthesis.cancel()` + `speak()` swallowing fallback utterances and added `[TTS]` console diagnostics.
+
+- **Files added:** `src/tts.ts`, `src/tts.worker.ts`, `vite.config.ts`.
+- **Files updated:** `src/customers.ts`, `src/main.ts`, `src/service.ts`, `package.json`, `package-lock.json`, `ARCHITECTURE.md`, `DEVLOG.md`.
+- **New dependencies:** `@mintplex-labs/piper-tts-web` (`^1.0.5`), `onnxruntime-web` (`1.18.0`).
+- **Setup:** Run `npm.cmd ci` (or `npm.cmd install`) and `npm.cmd run dev`, then open `http://localhost:5173/?testing=1`. First load downloads and caches the Piper voice models in OPFS; dialogue falls back to `window.speechSynthesis` until the worker signals ready.
+- **Validation status:** Not run (developer owns builds, type checks, lint, and browser verification).
+- **Blockers:** None.
+
+### Proposed next plan awaiting approval
+
+Verify the Piper WASM worker, male/female voices, and fallback behavior in a live browser (`npm.cmd run dev` with `?testing=1`), then continue with the night delivery phase or any adjustments to voice quality/selection.
+
+## 2026-12-17 — Developer notes pass
+
+Worked through all in-game notes plus follow-ups. Sonnet subagents wrote src/phrases.ts, the town and routing rework (world.ts, layout.ts, customers.ts, new door.ts) and the model overhaul (new props3d.ts, world.ts, makeCar). Claude wrote the rest and reviewed their reports.
+
+- Clear notes button (two clicks). Fridge and shift report no longer pause the world.
+- Six single-ingredient requests served raw; raw ingredients thrown at customers get a reaction.
+- Phrase pools for all 18 characters; NPC speech overlaps up to four voices.
+- Automatic day cycle: close at 20:00, forced leave at 21:00, night begins when the floor is empty, sleep in the bag, pass out at 04:00. Manual end-shift removed.
+- Full title screen with animated art, settings, how-to-play and credits pages; sidebar pause menu with notes and quit to title; New game erases the save after confirmation. Title music Pixel Peeker Polka (faster), see ASSETS.md.
+- Guidance marker removed. Ticket cards list ingredient names with counts and crossed-off parts; tickets satisfied by the held meal are outlined.
+- Town: roads, sidewalks, parking lot, monument sign; houses moved to roads. NPCs walk through the front door. Hip-height swinging kitchen door. Procedural models for counters, kitchen, booths, jukebox, cars, trees, houses, lamps, payphone and scooter.
+
+Files: src/controls.ts, controls.css, game.css, shift.css, shift.ts, service.ts, menu.ts, notes.ts, tts.ts, jukebox.ts, tickets.ts, save.ts, main.ts, customers.ts, world.ts, layout.ts, new phrases.ts, door.ts, props3d.ts, public/title.mp3. No new packages. Nothing built, type-checked or playtested; expect a first-run TypeScript or visual fix pass. Uncertain: payphone and scooter facing, door tuning, door leaves blocking aim through the passage. Earlier test saves still load only if their shape matches; New game resets them.
+
+### Proposed next plan awaiting approval
+
+Fix whatever the first dev run reports, then tune pacing (walk speed, day length, delivery count) from playtest, and add town wanderers and small surprises along delivery routes.
+
+## 2026-12-17 — Tutorial and larger tickets
+
+Ticket cards grew from 104 to 132 px wide with 13 px text (104 px on phones). Added src/tutorial.ts and tutorial.css: a TUTORIAL title button reloads with ?tutorial, runs ten guided steps (enter, first order, grab, load grill, finish ticket, cook, grab meal, serve, raw soda order, running the place) in a panel above the prompt, with desktop and touch wording. Clock frozen and saves disabled during the lesson; afterwards play continues as practice until Quit to title. Touched service.ts, main.ts, controls.ts, shift.css. No packages. Nothing built or playtested; the previous pass is also still unvalidated.
+
+### Proposed next plan awaiting approval
+
+Fix first-run issues from the developer's playtest, tune pacing, then town wanderers and surprises along delivery routes.
+
+## 2026-12-17 — Docker deployment
+
+Added Dockerfile (Node 22 build stage, nginx 1.27 serving dist/), docker/nginx.conf (SPA fallback, wasm/mjs/onnx types, gzip, immutable caching for /assets/), compose.yaml (host port 8080 → 80, joins external uwu-weeb-network) and .dockerignore. No new packages. Not built or run.
+
+Setup: `docker compose up -d --build`, then point the reverse proxy at `http://<host>:8080`.
+
+### Proposed next plan awaiting approval
+
+Fix first-run issues from the developer's playtest, tune pacing, then town wanderers and surprises along delivery routes.
+
+## 2026-12-17 — Kitchen layout, visitors, taxes and junk
+
+A Sonnet subagent rearranged the kitchen to the developer's drawing (grills at x ±5 on the rear wall, trash and fridge in the rear corners, pantry islands at x ±4.5, z 4.5 holding all bins) and added a lit JOHN PORK'S SLOPPERIA roof board beside the John cutout (layout.ts, world.ts). Claude added: tutorial delivery steps and sleep-to-start; src/junk.ts payphone shop with eight physics toys; src/visitors.ts John Pork inspections and IRS visits; taxes in shift.ts with a File taxes button; save validation for owned items. Touched main.ts, service.ts, shift.ts, save.ts, tutorial.ts, customers.ts (exported along). No packages or new media. Existing saves will not load (new shift fields); the title now shows New game in that case. Nothing built or playtested. Uncertain: roof sign sits beside John rather than under him, lower bin settling on islands, visitor timing.
+
+### Proposed next plan awaiting approval
+
+Fix first-run issues from playtest, tune visitor and tax pacing, then town wanderers and route surprises.
+
+## 2026-12-17 — Signage pass
+
+Removed the roadside monument sign by the lot (monument-base, monument-sign). Rebuilt the Main Street boss billboard in world.ts: 12 m black panel with gold frame, two posts (new id sign-post-east), John portrait, "JOHN PORK / OWNS THIS TOWN / NET WORTH: YES / YOUR TIPS BOUGHT HIS FOURTH YACHT", red strip "HE IS WATCHING. HE CAN AFFORD TO." and three floodlights. Kept sign-post and roadside-billboard ids. No packages or media. Not built or playtested.
+
+### Proposed next plan awaiting approval
+
+Fix first-run issues from playtest, tune visitor and tax pacing, then town wanderers and route surprises.
+
+## 2026-12-17 — Panel audio fix
+
+Closing the fridge, payphone or shift report briefly left neither the panel flag nor active set before pointer lock returned, so the main loop ran service.pause, cancelling speech and stopping the jukebox with nothing to restart it. Controls now keeps panel set until lock, drag-look or touch play resumes. Not yet verified in a browser.
+
+## 2026-12-17 — Tutorial refresh and sign depth fixes
+
+Tutorial text now matches the current kitchen (pantry islands, back-wall grills) and covers concurrent tickets, patience bars, ticket switching, the trash can, taxes, IRS, John Pork and the payphone. Roof sign and billboard text planes were given separate depths to stop z-fighting. Not yet verified in a browser.
+
+### Proposed next plan awaiting approval
+
+Fix first-run issues from playtest, tune visitor and tax pacing, then town wanderers and route surprises.
+
+## 2026-12-17 — Ticket faces and unique customers
+
+Ticket cards show a round portrait of the ordering customer, cropped from the same sprite sheets as the 3D cutouts. Orders.draw now excludes anyone in a slot or eating in a booth (guests.seated), refilling the shuffle bag only from people not on screen, so no customer appears twice. Not yet verified in a browser.
+
+## 2026-12-17 — Tutorial in place, saved progress
+
+The TUTORIAL title button no longer reloads with a query flag. The save is now read and validated at load but only restored when the player picks Continue; New game and Tutorial start from the untouched world and, after a REPLACE SAVE? confirmation if a save exists, overwrite it. The tutorial step is saved (game.tutorial, -1 when off) and Continue resumes the lesson. Sleeping after the final step removes the panel, resets the shift to a fresh day 1 with stock refilled, and play continues as the real game. Touched controls.ts, save.ts, main.ts, service.ts, tutorial.ts. Quit to title still saves and reloads. Not yet verified in a browser.
+
+## 2026-12-17 — Bags, compass, tutorial visitors
+
+Removed the scooter (world, layout, props3d model, service, main speed, save fields). Added a BAGGING table at (0, 6.4) between the pantries and five pooled delivery bag bodies; meals thrown or used on the table at night become a labelled bag to carry, and front doors only accept the matching bag. A compass pill at the top of the HUD points to the carried bag's house with distance. Tutorial now summons John Pork (with an order to serve while he watches) and an IRS agent (pay with E), mentions the payphone, and teaches bagging, grabbing the bag and following the compass. Touched layout, world, props3d, junk, main, service, save, tutorial, visitors, shift.css. Saves with old riding/scooter fields no longer validate. Not yet verified in a browser.
+
+## 2026-12-17 — Mobile graphics, fullscreen, fps
+
+Touch devices: no antialiasing or shadows, pixel ratio capped at 1, fog 18–46 m and camera far 52 m. All devices: adaptive render scale (down to 0.5 on mobile, 0.7 on desktop) from a smoothed frame time checked once a second; shadow map redrawn every other frame. Starting play by touch requests fullscreen and a landscape lock where supported. public/manifest.webmanifest (fullscreen, landscape) and mobile web-app meta tags let Add to Home Screen launch full screen, including on iPhone. Earlier fixes this session: duplicate `bag` declaration in world.ts renamed, crosshair CSS scoped to #hud > i so it no longer hijacks the compass arrow and ticket faces. Not yet verified on a device.
+
+## 2026-12-17 — Sidewalk residents and README
+
+Added Gail Mail and Jack Track in src/main.ts and src/visitors.ts with stable targets, sidewalk patrols, conversation and impact reactions. They reuse pigeon and rabbit art and restart their routes on reload. README.md covers setup, controls, saves and a first shift. Updated ROADMAP.md. No new dependencies or media. No builds or tests run. Interaction playtesting pending. No implementation blockers. Next proposal is desktop and touch karate with temporary IRS knockback.
+
+## 2026-12-17 — IRS karate and first-person hands
+
+Replaced the visiting boss portrait and procedural auditor with full-body cutouts. Face the waiting agent empty-handed and press F or tap KARATE to clear the bill, throw two punches and send the agent tumbling toward the exit. Added idle, guard, extended strike, glowing carry and release poses. Updated src/main.ts, game.css, visitors.ts, controls.ts, service.ts, tutorial.ts, README, ROADMAP and ASSETS. Five PNGs added, no new dependencies or save fields. Staged desktop screenshots with isolated visitor timing and placement. No builds or tests. Touch playtesting remains pending. No known blockers. Next proposal is a random delivery event.
+
+## 2026-12-17 — README story and play link
+
+README.md now introduces the manager's story and links to https://slop.naamloos.dev/. Documentation only. Reviewed the Markdown locally. No new dependencies, blockers or gameplay changes. The next gameplay proposal remains a random delivery event.
+
+## 2026-12-17 — Doorstep encounters
+
+src/service.ts stars the first shuffled delivery outside the tutorial. The saved customer determines air mail or quiet delivery. Jump or crouch within five metres carrying the correct bag to qualify for $10 on handoff. Qualification resets on reload before payment. src/main.ts supplies movement state and src/customers.ts shares existing art. Updated ROADMAP.md. No new media, dependencies or save fields. Staged desktop screenshots at 404 Gravy Court confirmed both prompts, actions and $30 payouts on $20 orders. Touch unverified. No builds or tests. No blockers. Next proposal is a featured ingredient lunch special.
+
+## 2026-12-17 — Main Street and town limits
+
+Moved all five houses opposite the restaurant without reordering saved doors. Added gables, gardens, shops, pine hills, tunnel scenery, fences and hazard signs. Crossing the street ends triggers a forward fall, blackout and return to the rear entrance with a hint. Updated src/layout.ts, world.ts, props3d.ts, main.ts, controls.ts, SPEC and ROADMAP. No new dependencies or media. Staged desktop views and walked over one boundary for screenshots. No builds or tests. Touch, carried-item recovery and old saves unverified. No blockers. Next proposal remains lunch specials.
+
+## 2026-12-17 — Restaurant title view
+
+src/main.ts uses a fixed front camera until clock-in. Removed the striped portrait backdrop in src/controls.ts and src/controls.css. Updated ROADMAP.md. Desktop screenshot captured at 1280×720. No builds, tests, new dependencies, assets or blockers. Mobile framing unverified. Next proposal remains lunch specials.
+
+## 2026-12-17 — Surface textures and normals
+
+Updated src/surfaces.ts, src/props3d.ts and src/main.ts with shared procedural finishes, normal maps and textured emissive fixtures. Preserved flat artwork and UI. Updated ASSETS and ROADMAP. Desktop screenshot session found 1,166 standard/physical meshes with both maps and UVs, none missing. No builds, tests or new dependencies. Mobile performance unverified. No blockers. Next proposal remains lunch specials.
+
+## 2026-12-17 — Quieter HUD
+
+Removed automatic control reminders from src/controls.ts and the unused callback in src/main.ts. Updated ROADMAP.md. Captured desktop resume screenshot. No builds, tests, new dependencies or blockers. Next proposal remains lunch specials.
+
+## 2026-12-17 — Kitchen model pass
+
+Updated src/props3d.ts, src/world.ts and src/junk.ts with detailed grill rigs, restock fridge, pantry fittings, two-sided packing station and folded delivery bags. Preserved collider shapes and IDs. Updated ASSETS and ROADMAP. Desktop screenshots used a staged full bench and revealed a signpost clearance issue. Moved the posts outward. No builds, tests, new dependencies or blockers. Touch performance unverified. Next proposal is the customer counter and dining booths.
+
+## 2026-12-17 — Clearer kitchen sightlines
+
+Removed station boards and hanging hardware in src/world.ts. Kept ingredient labels, exterior wayfinding and restaurant branding. Updated instructions in src/tutorial.ts, src/service.ts, src/controls.ts, README, SPEC and ROADMAP. Desktop screenshot pass only. No builds, tests, new dependencies or blockers. Next proposal is the customer counter and dining booths.
+
+## 2026-12-17 — Customer counter and dining booths
+
+Updated src/props3d.ts and src/world.ts with detailed furniture and fixed props. Cups, bell and caddies have individual interaction and annotation targets. Preserved the open sightlines and teal pickup area. Updated ASSETS and ROADMAP. Desktop screenshot pass only. No builds, tests, new dependencies or blockers. Touch performance and live service unverified. Next proposal is a bonus for serving orders featuring the daily lunch ingredient.
+
+## 2026-12-17 — Daily lunch specials
+
+src/shift.ts rotates six featured ingredients by day. src/customers.ts favors a matching request when available and absent from the queue. src/tickets.ts and src/shift.css mark qualifying tickets. src/service.ts adds $5 once on successful raw or cooked handoff during the lunch rush and corrects the raw serving prompt. Updated ROADMAP.md. No save changes or new dependencies. Staged desktop screenshots showed a $15 cheese sale including $5 bonus and expiry at 14:00. No builds or tests. Touch and drive-through payouts unverified. No blockers. Next proposal is a dinner rush streak challenge.
+
+## 2026-12-17 — Dinner rush streaks
+
+src/shift.ts and src/service.ts reuse the saved combo for repeatable $10 rewards every three correct dinner handoffs. Tips retain their cap. Updated README and ROADMAP. Desktop screenshots showed three staged raw counter orders, a $22 third sale including $10 and rollover to 0/3. Two texture warnings appeared during loading. No builds, tests, new dependencies or save fields. Other lanes and touch unverified. Next proposal is a rush recap in the shift report.
+
+## 2026-12-17 — Shading and desktop anti-aliasing
+
+Added src/shading.ts, integrated it in src/main.ts and adjusted src/sky.ts. Shared depth pass, environment reflections, warm work lights, camera-following sun shadows and desktop MSAA plus FXAA. Updated ARCHITECTURE and ROADMAP. Desktop screenshots captured at day and staged night. Chrome reported gradient and potential uninitialized variable warnings in Three.js FXAA. No builds, tests or new dependencies. Mobile performance unverified. Next proposal is the rush recap, with permission to break older saves.
+
+## 2026-12-17 — Receipts and UI motion
+
+Reworked order tickets as larger receipts (178px, monospace 16px, torn bottom edge, dotted leaders, countdown strip, tick marks for held items). TicketStrip now reuses nodes so only new tickets animate in and retired ones fade out. Added src/ui.css with shared HUD panel styling, button hover, press and focus states, receipt urgency shake, money counter flash on balance change (small hook in Shift.render), toast and prompt pop, dialog and menu entrances, and reduced-motion handling. Files: src/tickets.ts, src/shift.css, src/shift.ts, src/ui.css, src/main.ts. No new dependencies or media. Formatted changed files with Prettier. No builds, tests, type checks or browser playthrough run, so layout on narrow touch screens is unverified.
+
+### Proposed next plan awaiting approval
+
+Playtest the receipts at desktop and phone sizes at http://localhost:5173/?testing=1 and adjust widths or spacing from what you see. Then continue with the featured ingredient lunch special follow-up already proposed.
+
+### Firefox black screen
+
+The deployed build showed a black screen in Firefox only. A user-agent fallback that skipped all shading was rejected because it cost visuals. Per the developer, the contact-shading pass stays and only FXAA is removed: src/shading.ts no longer creates the FXAA target and material, and the contact pass draws straight to the screen as mobile already did. The FXAA shader produced the X3595 gradient-in-loop warning, which makes it the likeliest culprit, but this is unconfirmed. Desktop edges rely on 4x MSAA alone. Temporary diagnostic switches were tried and removed. The developer's Firefox Developer Edition showed black on a large viewport, then rendered normally in every variant, so it is treated as a local browser fault. Regular Firefox is untested.
+
+## 2026-12-17 — Loading screen and sign fix
+
+Added a loading screen (index.html, src/loading.ts, four stage calls and the done call in src/main.ts) so the hands and HUD no longer show raw while physics, fonts and the world load. Fixed the roof sign: the SLOPPERIA glyphs overlapped the lower fifth of JOHN PORK'S, so SLOPPERIA moved down and shrank from 190 to 175, and sign text planes now use depthWrite false with a render order (src/world.ts). No new dependencies or media. Checked in Chromium only: the sign reads whole and the loading card shows with its stage text. Touch and Firefox unverified. No tests run.
+
+### Proposed next plan awaiting approval
+
+Playtest the receipts, loading screen and sign, then continue with the featured ingredient lunch special.
+
+## 2026-12-17 — Luckiest Guy display font
+
+Replaced Anton and Impact with Luckiest Guy (public/LuckiestGuy-Regular.ttf, Apache 2.0, license beside it) for titles, buttons, headings, the loading screen and canvas signs. Arial body text and Courier receipts are unchanged. Weight 900 on display text became 400 because the font has one weight. Files: index.html, src/controls.css, shift.css, tutorial.css, ui.css, main.ts, world.ts, jukebox.ts, ASSETS.md. The jukebox credit now links the new license. Anton files are unused but kept. Checked in Chromium: menu, roof sign, wall signs and receipts render. Ledger, supplier dialog and tutorial text not viewed. No tests run.
+
+## 2026-12-17 — Commissioner and Courier Prime
+
+Standard text now uses Commissioner and receipts and the ledger use Courier Prime, both loaded through @font-face in index.html. The Commissioner download was 729 KB, so it was trimmed with fontTools to the weight axis and Latin glyphs (74 KB). No packages added. Files: index.html, src/controls.css, shift.css, tutorial.css, game.css, notes.css, ASSETS.md and the new files in public/. Checked in Chromium: menu and receipts. The ledger, supplier dialog, notes dialog and tutorial text were not viewed. Touch and Firefox unverified.
+
+## 2026-12-17 — Eight new customers
+
+Appended eight customers in src/customers.ts with 144 lines in src/phrases.ts and matching public/neighbors.png portraits in src/tickets.ts and the world. Existing indices preserved. No new dependencies or blockers. Diff inspected only. Next, playtest portraits and dialogue at the counter, drive-through and doorsteps.
+
+## 2026-12-17 — Career mode v1
+
+Added Career next to Endless. New src/story.ts (five original absurd chapters, Story engine); src/save.ts now has per-kind slots (Endless key unchanged, Career slopperia.career.v1 with a story block); src/controls.ts title has CAREER, NEW CAREER, ENDLESS and NEW ENDLESS; src/service.ts reports events and plays beats; src/visitors.ts reports John and trophy visits; index.html and src/ui.css add the objectives panel and chapter card (reduced motion shows the card still). Rewards are cash through shift.boss. No new dependencies or media. Chromium checks: title shows both modes, Career starts with chapter card, objectives panel and John's first line, the Career save persists and the title offers Continue Career. Not played through: objective completion, later chapters, the finale, John or IRS events, touch layout and the pause menu in Career. No tests run.
+
+### Proposed next plan awaiting approval
+
+Playtest Career through chapter two, then add story-flavoured random events and a few new townsperson lines per chapter, or replace the placeholder chapters once your outline arrives.
+
+## 2026-12-17 — Cast page
+
+Added a CAST button to the main menu (title and pause) opening a scrollable page of 30 characters: name, age, description, likes and dislikes, with portraits cropped from the existing sprite sheets by CSS. New src/cast.ts (data and list builder) and src/cast.css; src/controls.ts adds the button and page. All 26 customers plus John Pork, the IRS Agent, Gail Mail and Jack Track are included; the Payphone has no portrait and is left out. Descriptions, ages and tastes are original placeholder content. No new dependencies or media. Not run or viewed in a browser; touch layout and portrait crops unverified. No tests run.
+
+### Proposed next plan awaiting approval
+
+Check the Cast page on desktop and touch, then add new characters to `cast` in src/cast.ts as they are created.
+
+## 2026-12-17 — Career conversations
+
+Added src/talks.ts (speakers, four characters of chapter-aware topic trees, conversation panel), a talk event and seen topics in src/story.ts, talkTo in src/service.ts, and panel styles in src/ui.css. Each chapter has a new "talk to" goal. The Career save gained a seen list, so a Career save from before this change shows the older-version notice and restarts. Also restored .claude/launch.json to its committed content after changing its port earlier. No new dependencies or media. Checked in Chromium by opening the panel from the console: greeting, reply, ticked topic and layout work, and the title notice for the old Career save appears. Not checked: reaching and using the characters in play, the number keys, John and Jack and the payphone catalogue button, touch, and later chapters. No tests run.
+
+### Proposed next plan awaiting approval
+
+Playtest Career talking through chapter one, then add a few more topics and branching follow-ups, or add story-flavoured random events and neighbour dialogue.
+
+## 2026-12-17 — Career daily briefing
+
+Career no longer drops the player into service. A new career and each morning start on hold until the player talks to that day's contact; the shift clock, customers and visitors wait. Files: src/story.ts (contacts, waiting, dayStart, pickContact, briefed in StoryState), src/service.ts (frozen state, dayStart on sleep, morning message), src/ui.css (briefing line in the panel). Career saves from before this change restart. Checked in Chromium: clock stays at 08:00 after ten seconds and the panel names Gail Mail on the back street. Logic checked in isolation: only the first reply from the right contact lifts the hold, and the new state validates. Not checked: walking to the contact, the next morning, a mid-day reload before talking, touch. No tests run.
+
+### Proposed next plan awaiting approval
+
+Playtest the first Career day end to end, then add more contacts per chapter and short morning scenes, or tune the contact rotation.
+
+## 2026-12-17 — IRS Agent named
+
+The IRS Agent is now Beverly Talon in the Cast page, in-game prompts and captions, and Career dialogue (src/cast.ts, visitors.ts, story.ts, main.ts). The prop id `irs-agent` is unchanged so annotation targets stay stable. Not run or viewed. No tests run.
+
+## 2026-12-17 — Resident art
+
+Added public/gail-mail.png and public/jack-track.png and updated src/visitors.ts, src/talks.ts and src/cast.ts. No new dependencies or blockers. References checked only. Next, check sprite proportions and portrait framing in play.
+
+## 2026-12-17 — Career story time and service time
+
+Separated the two. Each Career day starts in story time: restaurant HUD hidden, clock, customers and management actions stopped, the panel shows only "Find <contact>", the compass points at the contact (payphone, Gail Mail or Jack Track, rotating by day and chapter), and the story beats play. Closing the contact's conversation starts service time, which shows only the chapter goals and plays no story. A finished chapter now ends the next morning in story time, so reward and ending lines never interrupt a shift. Removed the per-chapter talk goals, the payphone catalogue button in the panel, and John Pork's conversation tree, since the daily talk replaces them and John only appears during service. Files: src/story.ts, src/talks.ts, src/service.ts, src/visitors.ts (where), src/world.ts (payphoneSpot), src/ui.css. Career saves from before this restart. Checked in Chromium: new career shows the compass and the one-line state; story logic checked in isolation (contact, phase end, goals, deferred chapter advance with reward, save validity). Not checked: walking up and talking in play, the next morning in a real shift, touch. No tests run.
+
+### Proposed next plan awaiting approval
+
+Playtest one full Career day, then tune pacing (beat lengths, contact rotation) and add a short story scene per chapter ending.
+
+## 2026-12-17 — Customers linger at the order station
+
+After ordering, walk-in customers stand still at the order station and drive-through cars hold there for three seconds (`Ticket.linger` in src/customers.ts), the order is placed halfway through (1.5 s after they arrive), then they head to pickup. Patience starts when the order is placed. Type-checked only; not watched in play. No dependencies or media.
+
+## 2026-12-17 — Bigger Cast art
+
+Cast portraits are now 150px (104px on narrow screens), uncropped, and alternate left and right down the list with the text beside them (src/cast.css only). Not run or viewed in a browser. No tests run.
+
+## 2026-12-17 — Cast list overflow fix
+
+The Cast list overflowed its card in the narrow pause sidebar because its grid column sized to content. Columns now use minmax(0, 1fr) and the smaller art size follows the menu card's width (container query) instead of the viewport (src/cast.css). Not viewed in a browser. No tests run.
+
+## 2026-12-17 — Payphone calls with John Pork
+
+Story no longer uses the top caption pop-ups or the chapter card (removed from index.html and ui.css). Each working day starts in story time: the compass leads to the payphone and answering it plays a multi-message call with John Pork (chapter introduction on a chapter's first morning, otherwise an opener and a daily briefing, always ending with the day's goals; a finished chapter's ending plays first). Each message is spoken and advances with Next. Gail Mail and Jack Track keep optional chats, now several messages each, since greetings and replies are split into sentence-sized messages. The payphone's own chat tree and the story beat queue were removed. Files: src/story.ts, src/talks.ts, src/service.ts, src/visitors.ts, src/ui.css, index.html. Career saves keep the same shape as the previous change. Checked in Chromium: story-time state with compass and one-line panel, the call panel playing through four messages and closing, and every chat greeting splitting into two or more messages. Not checked: pressing Use at the payphone in play, touch, Gail and Jack chats in play, Endless regressions. No tests run.
+
+### Proposed next plan awaiting approval
+
+Playtest a full Career day, then add second callers (Petrik, the IRS) to later calls and write day-specific briefings.
+
+## 2026-12-17 — Brainrot dialogue pass
+
+Petrik Hop no longer speaks in the first payphone call; chapter one's introduction is John Pork alone (four messages). Rewrote dialogue to be more absurd and brainrot: all Career chapter lines, daily openers (now six) and the goals line (src/story.ts); Gail Mail and Jack Track chats (src/talks.ts, same topic labels and order so heard-topic save keys still match); every customer bark pool for all 26 characters plus the generic fallback (src/phrases.ts); John Pork inspection, Beverly Talon and resident lines (src/visitors.ts); delivery tip and wrong-bag lines (src/service.ts). Petrik's rabbit-lawyer barks now mention he managed the branch as a pigeon, matching the Cast page. The unused `line`/`thanks` fields in the src/customers.ts roster were left unchanged. SPEC.md notes the John-only first call. Not run, not type-checked, not listened to with TTS. No tests run.
+
+### Proposed next plan awaiting approval
+
+Playtest the first Career day and listen to the new lines through Piper, then trim any lines that run too long for TTS or the call panel.
+
+## 2026-12-17 — Beverly Talon's call voice
+
+Beverly Talon's Career call line now uses the female voice (src/story.ts), matching her in-world visitor voice in src/visitors.ts. Not run or listened to. No tests run.
+
+## 2026-12-17 — More town residents and customers
+
+Added four new talkable sidewalk residents (Brenda Loaf and Sidney Suds along the back-road shops; Marge Hedge and Carl Curb along Main Street south) with individual transparent ImageGen cutouts (`public/brenda-loaf.png`, `public/sidney-suds.png`, `public/marge-hedge.png`, `public/carl-curb.png`), per-resident patrol bounds, rotating Endless/service spoken lines, impact reactions, Career multi-topic chat trees and Cast profiles. Expanded the customer pool from 26 to 34 (appended indices 26–33, preserving existing saves) with a transparent 4×2 sheet (`public/locals.png`: Gary Grease, Donna Mop, Burt Bulb, Wanda Wick, Trevor Trolley, Tanya Tuba, Milo Microwave, Cora Coral), 9-mood dialogue pools, ticket portraits and Cast entries.
+
+- **Files added:** `public/brenda-loaf.png`, `public/sidney-suds.png`, `public/marge-hedge.png`, `public/carl-curb.png`, `public/locals.png`.
+- **Files updated:** `src/visitors.ts`, `src/talks.ts`, `src/main.ts`, `src/customers.ts`, `src/phrases.ts`, `src/tickets.ts`, `src/cast.ts`, `ASSETS.md`, `ROADMAP.md`, `ARCHITECTURE.md`, `SPEC.md`, `DEVLOG.md`.
+- **New dependencies:** None.
+- **Validation status:** Not run (no builds, type checks, lint or browser playthrough performed; visual cutout checks verified against a teal backdrop).
+- **Blockers:** None.
+
+### Proposed next plan awaiting approval
+
+Playtest the new sidewalk residents (in Endless and Career story time) and the 8 new customers across counter, drive-through, night deliveries and the Cast page using `npm.cmd run dev` at `http://localhost:5173/?testing=1`, then tune any sprite scales, patrol paths or TTS line pacing.
+
+## 2026-12-17 — The Ballad of Gregory Bacon rename and boss art
+
+Replaced John Pork (not public domain) with original filthy-rich boss character **Gregory Bacon** across all player-facing UI, signage, dialogue, Career calls, tutorial, ledger, Cast, manifest and docs. Renamed the game to **The Ballad of Gregory Bacon** and the restaurant to **Gregory Bacon's Slopperia** (roof sign, billboard, Bacon Wholesale, 1 Bacon Plaza). Added original transparent ImageGen cutouts `public/gregory-full.png` (visits, Career calls, Cast) and `public/gregory.png` (facade, billboard, title backdrop, favicon, manifest). Preserved internal collider/event IDs (`john-visit`, `john`) and `slopperia.*` localStorage/IndexedDB keys so existing saves and notes remain compatible. Earlier `assets/source/john-pork.png`, `public/john.png` and `public/john-full.png` are unreferenced and kept until deletion is agreed.
+
+- **Files added:** `public/gregory-full.png`, `public/gregory.png`.
+- **Files updated:** `index.html`, `public/manifest.webmanifest`, `src/controls.ts`, `src/controls.css`, `src/world.ts`, `src/visitors.ts`, `src/story.ts`, `src/talks.ts`, `src/cast.ts`, `src/phrases.ts`, `src/tutorial.ts`, `src/shift.ts`, `src/service.ts`, `src/supplies.ts`, `src/junk.ts`, `src/layout.ts`, `src/notes.ts`, `src/main.ts`, `README.md`, `SPEC.md`, `ASSETS.md`, `ROADMAP.md`, `ARCHITECTURE.md`, `DEVLOG.md`.
+- **New dependencies:** None.
+- **Validation status:** Not run (no build, type check, lint or playthrough run; cutouts checked visually on teal).
+- **Blockers:** None.
+
+### Proposed next plan awaiting approval
+
+Playtest the new title screen, loading card, roof sign, billboard, Gregory Bacon visits/calls, 4 new sidewalk residents, and 8 new customers via `npm.cmd run dev` at `http://localhost:5173/?testing=1`, and confirm whether to delete the unreferenced John Pork image files.
+
+## 2026-12-17 — Title menu declutter, Gregory art fix, roof and save wipe
+
+The title menu dropped from up to 9 stacked buttons to 3 main rows plus one compact row. Continue Career and Continue Endless each get a small NEW button beside them (the save-replace confirmation is unchanged). Settings, How to play, Cast and Credits share one smaller row, which becomes a 2×2 grid on narrow cards. Long Continue labels shrink to fit on one line instead of wrapping. Gregory Bacon's bust now fades out under the title instead of being hard-cropped behind the buttons. On wide screens (≥1000px wide, ≥520px tall) he stands whole beside the card using `public/gregory-full.png`. The pause menu keeps the same items.
+
+Removed the Gregory cutout from the restaurant roof (he stays on the billboard and title) and centred the roof sign and its supports.
+
+Settings now has **Delete all save data**. The first press changes it to a can't-undo confirmation, leaving Settings disarms it, and the second press removes the Career and Endless saves (`clear()` in `src/save.ts` disables autosave first so the reload can't write them back), then reloads to the title.
+
+- **Files updated:** `src/controls.ts`, `src/controls.css`, `src/ui.css`, `src/world.ts`, `src/save.ts`, `src/main.ts`, `SPEC.md`, `ROADMAP.md`, `ASSETS.md`, `DEVLOG.md`, `.claude/launch.json` (added an alternate port 5174 config because a stale Vite process held the 5173 lock).
+- **New dependencies:** None.
+- **Validation status:** Browser-checked on `http://localhost:5174/?testing=1` at 1024×768 and 430×650: title layout, NEW buttons (simulated save labels), extras grid, wide-screen Gregory, centred roof sign, and Delete all save data clearing both keys. No build, type check or lint run. Pause menu and short landscape not checked.
+- **Blockers:** A Vite process (PID 11340) holds the 5173 lock without answering.
+
+### Proposed next plan awaiting approval
+
+Check the pause menu and short landscape title, then continue the previously proposed Gregory Bacon / residents playtest.
