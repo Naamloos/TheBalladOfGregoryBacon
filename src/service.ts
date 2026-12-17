@@ -59,6 +59,7 @@ export function startService(
     },
     enumerable: false,
   });
+  const criticPool = ['bun', 'cheese', 'pickle-jar', 'beans', 'soda-cup', 'eyeball', 'soap', 'sponge', 'battery', 'mustard', 'ketchup'];
   const callers = visitors(scene, byId, {
     shift,
     story: (event) => story.note(event),
@@ -70,6 +71,35 @@ export function startService(
       owned.delete(id);
       hide(byId.get(id)!);
       return junkById.get(id)!.name;
+    },
+    mealParts(item) {
+      const meal = batchOf(item);
+      return meal?.ready ? meal.parts.slice() : undefined;
+    },
+    consumeMeal(item) {
+      const meal = batchOf(item);
+      if (!meal) return;
+      meal.clear();
+      ticket();
+    },
+    returnProp(item) {
+      place(item);
+    },
+    pickCriticIngredient() {
+      const available = criticPool.filter((id) => (stock.get(id) ?? 0) > 0);
+      const pool = available.length ? available : criticPool;
+      return pool[Math.floor(Math.random() * pool.length)];
+    },
+    boostPatience() {
+      for (const t of orders.live) t.patience = t.budget;
+      strip.update();
+    },
+    hurtPatience() {
+      for (const t of orders.live) t.patience = Math.max(10, t.patience - 15);
+      strip.update();
+    },
+    renderShift() {
+      shift.render();
     },
   });
   function buyJunk(item: Junk) {
@@ -441,7 +471,7 @@ export function startService(
       if (meal?.ready && shift.night) return pack(meal);
       say(shift.night ? 'Bring a finished delivery meal here.' : 'Bagging is for night deliveries.');
     } else if (callers.ids.includes(id)) {
-      callers.use(id);
+      return callers.use(id, held);
     } else if (id === 'payphone') {
       if (held) say('Drop what you are holding first.');
       else {
@@ -519,7 +549,7 @@ export function startService(
     return false;
   }
   function hint(id: string, held?: Prop) {
-    if (callers.ids.includes(id)) return callers.hint(id);
+    if (callers.ids.includes(id)) return callers.hint(id, held);
     if (id === 'payphone') return 'Dial-a-deal hotline';
     const g = grillAt(id),
       lane = orderPoint(id),
@@ -653,7 +683,7 @@ export function startService(
     // Career days also hold until the player has talked to that day's contact.
     const frozen = guided || story.waiting;
     if (guided) scriptTutorial();
-    callers.tick(dt, camera.position, !shift.night && !frozen);
+    callers.tick(dt, camera.position, !shift.night && !frozen, onTable);
     if (!guided) story.update(dt);
     if (!frozen && shift.tick(dt)) {
       shift.render();
@@ -953,6 +983,7 @@ export function startService(
     acceptsDrop(id: string, item: Prop) {
       if (doorOf(id) >= 0) return bagOf(item) >= 0;
       if (id === 'bagging-table') return !!batchOf(item);
+      if (callers.accepts(id, item)) return true;
       return !!(grillAt(id) && ingredients[item.id]) || !!(pickup(id) && (batchOf(item) || rawOrder(item)));
     },
     beginTutorial,

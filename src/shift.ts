@@ -133,7 +133,7 @@ export class Shift {
       row('Delivery × ' + this.counts.delivery, this.sales.delivery) +
       row('Supplies', -this.expenses) +
       (this.personal ? row('Personal purchases', -this.personal) : '') +
-      (this.boss ? row('Gregory Bacon', this.boss) : '') +
+      (this.boss ? row('Verdicts & awards', this.boss) : '') +
       (this.taxes ? row('Taxes and penalties', -this.taxes) : '') +
       row('Net income', this.net) +
       row('Cash on hand', this.balance);

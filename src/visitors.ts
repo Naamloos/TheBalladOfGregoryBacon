@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 import { along, type Point } from './customers';
-import { texture } from './menu';
+import { ingredients, texture } from './menu';
 import type { Prop } from './main';
 import type { Shift } from './shift';
 import type { VoiceGender } from './tts';
 
-// Special visitors: Gregory Bacon inspects the branch, the IRS chases unpaid tax. Both walk in through the
-// front door, stand in the dining room, and leave. Neither is saved; a reload reschedules the day.
+// Special visitors: Gregory Bacon inspects the branch, the IRS chases unpaid tax, Sal Monella runs health
+// inspections and Francine Fork reviews cooked dishes. Only one special visitor may appear at a time.
 type Context = {
   shift: Shift;
   dialogue: (name: string, line: string, voice: VoiceGender) => void;
@@ -15,6 +15,14 @@ type Context = {
   seize: () => string;
   // Reports visits to Career mode.
   story: (event: 'john' | 'trophy' | 'irs') => void;
+  // Interaction helpers for the health inspector and food critic.
+  mealParts: (item?: Prop) => string[] | undefined;
+  consumeMeal: (item: Prop) => void;
+  returnProp: (item: Prop) => void;
+  pickCriticIngredient: () => string;
+  boostPatience: () => void;
+  hurtPatience: () => void;
+  renderShift: () => void;
 };
 type Phase = 'away' | 'in' | 'stay' | 'out';
 
@@ -86,6 +94,56 @@ const irs = {
     'You have struck an officer of the revenue. I will be mentioning it in a long and boring letter.',
     'That was a bold choice. It has been noted, in the very small notebook.',
   ],
+};
+const health = {
+  arrive: [
+    'Department of Municipal Sanitation. I am Sal Monella. Yes, I am a salmon. No, I will not laugh about it. Show me dish soap or a sponge, or pay the inspection fee.',
+    'Surprise health inspection. Inspector Sal Monella. I swam upstream through four forms to be here. Bring me soap or a sponge to pass immediately.',
+  ],
+  idle: [
+    'I am checking the grout with my magnifying glass. The grout is looking back.',
+    'My scales are sensing a violation in the general vicinity of the fryer.',
+    'A clean kitchen requires dish soap, a sponge, or a fifteen dollar administrative courtesy.',
+    'Please do not stand on any food-contact surfaces while I am holding this clipboard.',
+    'I have failed restaurants for less than that smell. I am still deciding what the smell is.',
+  ],
+  table: [
+    'You are standing on a dining table during an active health inspection. That is a written violation.',
+    'Footwear on a booth surface. I am circling it twice in red ink.',
+  ],
+  hit: [
+    'You have thrown an unsanitary object at a municipal salmon. That is a major citation.',
+    'My lab coat is now contaminated. I am adding three boxes to this form.',
+    'That was not dish soap and it was not a sponge. It was a mistake.',
+  ],
+  clean: 'Spotless sanitation supplies. I am deeply moved, and my gills are relaxed. Municipal cleanliness grant approved.',
+  bribe: 'Fifteen dollars received for expedited paperwork. Your kitchen is legally immaculate. Good afternoon.',
+  pass: 'Inspection concluded with zero incidents. Here is a twenty dollar compliance stipend. Keep the tiles dry.',
+  fail: 'Unsatisfactory inspection. Thirty dollar sanitation fine assessed. Do not let me swim back here next week.',
+};
+const criticLines = {
+  arrive: (item: string) =>
+    'I am Francine Fork of the Municipal Gazette. I am dining incognito, which is why I am announcing myself. Bring me a cooked dish containing ' +
+    item.toLowerCase() +
+    '.',
+  idle: (item: string) => [
+    'My fountain pen is uncapped, and I am still waiting for something cooked with ' + item.toLowerCase() + '.',
+    'The ambience is aggressively fluorescent. The dish containing ' + item.toLowerCase() + ' had better compensate.',
+    'A swan does not wait gracefully for long. Bring a cooked meal with ' + item.toLowerCase() + '.',
+    'I have reviewed bistros in three boroughs. None of them smelled quite like this grill.',
+  ],
+  remind: (item: string) =>
+    'I require a freshly cooked meal containing ' + item.toLowerCase() + '. Hand it to me or toss it neatly across the counter.',
+  hit: [
+    'You have thrown an unprepared object at a food critic. My beret is crooked, and my headline is written.',
+    'That is neither cooked nor plated. I am deducting two stars from memory.',
+    'Unacceptable. A swan remembers every thrown item in print.',
+  ],
+  rave: (item: string) =>
+    'Transcendent use of ' + item.toLowerCase() + '. Five stars. Take forty-five dollars for the feature, and expect a very patient dining room.',
+  mild: (item: string) =>
+    'Acceptable technique, though I specifically requested ' + item.toLowerCase() + '. Three stars and fifteen dollars.',
+  pan: 'I was never served. Tomorrow\u2019s column will be titled A Quiet Tragedy in Grease. Twenty dollars in reputational damage.',
 };
 
 export const residents = [
@@ -228,8 +286,11 @@ export function visitors(scene: THREE.Scene, byId: Map<string, Prop>, ctx: Conte
   );
   const portrait = cutout('gregory-full', 2.3, 0.8);
   const agent = cutout('irs', 2);
+  const salmon = cutout('inspector', 2.05);
+  const swan = cutout('critic', 2.05);
   let combo = -1;
-  scene.add(portrait, agent);
+  let nextAllowed = 0;
+  scene.add(portrait, agent, salmon, swan);
   const base = [
     {
       id: 'john-visit',
@@ -249,6 +310,24 @@ export function visitors(scene: THREE.Scene, byId: Map<string, Prop>, ctx: Conte
       stay: 60,
       y: 1,
     },
+    {
+      id: 'health-inspector',
+      name: 'Sal Monella',
+      voice: 'male' as VoiceGender,
+      model: salmon as THREE.Object3D,
+      stand: [-2.2, 12.1] as Point,
+      stay: 55,
+      y: 1.03,
+    },
+    {
+      id: 'food-critic',
+      name: 'Francine Fork',
+      voice: 'female' as VoiceGender,
+      model: swan as THREE.Object3D,
+      stand: [2.2, 12.1] as Point,
+      stay: 65,
+      y: 1.03,
+    },
   ];
   const cast = base.map((v) => ({
     ...v,
@@ -260,25 +339,31 @@ export function visitors(scene: THREE.Scene, byId: Map<string, Prop>, ctx: Conte
     served: 0,
     expired: 0,
     hits: 0,
+    violations: 0,
+    warned: 0,
+    want: 'cheese',
     trophy: false,
     paid: false,
     due: 0,
   }));
-  const [boss, taxman] = cast;
+  const [boss, taxman, inspector, critic] = cast;
   let launched = false;
 
-  // Pick today's arrival minutes. Gregory drops by most days; the IRS only after two unpaid days.
+  // Pick today's arrival minutes. Mutual exclusion in tick() guarantees special visitors never overlap.
   function plan() {
     combo = -1;
     launched = false;
+    nextAllowed = 0;
     agent.rotation.z = 0;
     for (const v of cast) {
       v.phase = 'away';
       v.t = 0;
       hide(v);
     }
-    boss.at = Math.random() < 0.7 ? 660 + Math.random() * 360 : -1;
-    taxman.at = ctx.shift.unpaidDays >= 2 ? 540 + Math.random() * 480 : -1;
+    boss.at = Math.random() < 0.6 ? 560 + Math.random() * 440 : -1;
+    taxman.at = ctx.shift.unpaidDays >= 2 ? 520 + Math.random() * 440 : -1;
+    inspector.at = Math.random() < 0.55 ? 540 + Math.random() * 480 : -1;
+    critic.at = Math.random() < 0.55 ? 580 + Math.random() * 460 : -1;
   }
   function hide(v: (typeof cast)[number]) {
     v.model.visible = false;
@@ -289,7 +374,7 @@ export function visitors(scene: THREE.Scene, byId: Map<string, Prop>, ctx: Conte
   }
   function arrive(v: (typeof cast)[number]) {
     v.phase = 'in';
-    v.t = v.chatter = v.hits = 0;
+    v.t = v.chatter = v.hits = v.violations = v.warned = 0;
     v.trophy = v.paid = false;
     v.served = ctx.shift.served;
     v.expired = ctx.shift.expired;
@@ -300,6 +385,8 @@ export function visitors(scene: THREE.Scene, byId: Map<string, Prop>, ctx: Conte
         return;
       }
       ctx.story('irs');
+    } else if (v === critic) {
+      v.want = ctx.pickCriticIngredient();
     }
     v.model.visible = true;
     v.prop.collider.setEnabled(true);
@@ -308,11 +395,45 @@ export function visitors(scene: THREE.Scene, byId: Map<string, Prop>, ctx: Conte
     v.phase = 'out';
     v.t = 0;
   }
+  function finishVisit(v: (typeof cast)[number]) {
+    v.phase = 'away';
+    hide(v);
+    nextAllowed = ctx.shift.minutes + 25;
+  }
+  function passInspection(item: Prop) {
+    ctx.returnProp(item);
+    ctx.shift.boss += 35;
+    ctx.renderShift();
+    ctx.effect('wow');
+    say(inspector, health.clean + ' Plus thirty-five dollars.');
+    leave(inspector);
+  }
+  function serveCritic(item: Prop) {
+    const parts = ctx.mealParts(item);
+    if (!parts) return false;
+    ctx.consumeMeal(item);
+    const label = ingredients[critic.want] ?? critic.want;
+    if (parts.includes(critic.want)) {
+      ctx.shift.boss += 45;
+      ctx.renderShift();
+      ctx.boostPatience();
+      ctx.effect('wow');
+      say(critic, criticLines.rave(label));
+    } else {
+      ctx.shift.boss += 15;
+      ctx.renderShift();
+      ctx.effect('wow');
+      say(critic, criticLines.mild(label));
+    }
+    leave(critic);
+    return true;
+  }
   function verdict() {
     ctx.story('john');
     if (boss.trophy) {
       ctx.story('trophy');
       ctx.shift.boss += 50;
+      ctx.renderShift();
       ctx.effect('wow');
       return say(boss, john.trophy + ' Plus fifty dollars.');
     }
@@ -320,6 +441,7 @@ export function visitors(scene: THREE.Scene, byId: Map<string, Prop>, ctx: Conte
     const expired = ctx.shift.expired - boss.expired;
     const amount = 6 * served - 10 * expired - 15 * boss.hits;
     ctx.shift.boss += amount;
+    ctx.renderShift();
     ctx.effect(amount >= 0 ? 'wow' : 'sad');
     say(boss, (amount >= 0 ? john.good + ' Plus ' : john.bad + ' Minus ') + Math.abs(amount) + ' dollars.');
   }
@@ -333,7 +455,7 @@ export function visitors(scene: THREE.Scene, byId: Map<string, Prop>, ctx: Conte
   plan();
   return {
     plan,
-    tick(dt: number, player: THREE.Vector3, open: boolean) {
+    tick(dt: number, player: THREE.Vector3, open: boolean, onTable = false) {
       if (combo >= 0) {
         combo += dt;
         if (!launched && combo >= 0.48) {
@@ -360,11 +482,14 @@ export function visitors(scene: THREE.Scene, byId: Map<string, Prop>, ctx: Conte
         r.prop.mesh.position.copy(r.model.position);
         r.prop.collider.setTranslation(r.model.position);
       }
+      // Special visitors never overlap: only one may leave 'away' at a time.
+      let activeVisitor = cast.some((c) => c.phase !== 'away');
       for (const v of cast) {
         if (v.phase === 'away') {
-          if (open && v.at >= 0 && ctx.shift.minutes >= v.at) {
+          if (!activeVisitor && open && ctx.shift.minutes >= nextAllowed && v.at >= 0 && ctx.shift.minutes >= v.at) {
             v.at = -1;
             arrive(v);
+            if (v.phase !== 'away') activeVisitor = true;
           }
           continue;
         }
@@ -375,22 +500,57 @@ export function visitors(scene: THREE.Scene, byId: Map<string, Prop>, ctx: Conte
           if (v.t >= walkIn) {
             v.phase = 'stay';
             v.t = 0;
-            ctx.effect(v === boss ? 'boom' : 'shock');
-            say(v, v === boss ? pick(john.arrive) : irs.arrive(v.due));
+            ctx.effect(v === boss || v === critic ? 'boom' : 'shock');
+            if (v === boss) say(v, pick(john.arrive));
+            else if (v === taxman) say(v, irs.arrive(v.due));
+            else if (v === inspector) say(v, pick(health.arrive));
+            else say(v, criticLines.arrive(ingredients[v.want] ?? v.want));
           }
         } else if (v.phase === 'stay') {
           place(v, v.stand, player);
+          if (v === inspector) {
+            v.warned = Math.max(0, v.warned - dt);
+            if (onTable && v.warned <= 0) {
+              v.violations++;
+              v.warned = 6;
+              ctx.effect('shock');
+              say(v, pick(health.table));
+            }
+          }
           v.chatter += dt;
           if (v.chatter > 13) {
             v.chatter = 0;
-            say(v, pick(v === boss ? john.idle : irs.idle));
+            if (v === boss) say(v, pick(john.idle));
+            else if (v === taxman) say(v, pick(irs.idle));
+            else if (v === inspector) say(v, pick(health.idle));
+            else say(v, pick(criticLines.idle(ingredients[v.want] ?? v.want)));
           }
           if (v.t >= v.stay && (v !== taxman || combo < 0)) {
             if (v === boss) verdict();
-            else {
+            else if (v === taxman) {
               ctx.shift.fileTaxes(2.5);
+              ctx.renderShift();
               ctx.effect('angry');
               say(v, irs.seized(ctx.seize()));
+            } else if (v === inspector) {
+              const expired = ctx.shift.expired - v.expired;
+              if (v.hits === 0 && v.violations === 0 && expired === 0) {
+                ctx.shift.boss += 20;
+                ctx.renderShift();
+                ctx.effect('wow');
+                say(v, health.pass);
+              } else {
+                ctx.shift.taxes += 30;
+                ctx.renderShift();
+                ctx.effect('sad');
+                say(v, health.fail);
+              }
+            } else {
+              ctx.shift.taxes += 20;
+              ctx.renderShift();
+              ctx.hurtPatience();
+              ctx.effect('sad');
+              say(v, criticLines.pan);
             }
             leave(v);
           }
@@ -406,22 +566,24 @@ export function visitors(scene: THREE.Scene, byId: Map<string, Prop>, ctx: Conte
           place(v, along([...entry].reverse(), Math.min(1, (v.t - 1.4) / 4)), player);
           if (v.t >= 5.4) {
             launched = false;
-            v.phase = 'away';
-            hide(v);
+            finishVisit(v);
           }
         } else {
           place(v, along([...route].reverse(), v.t / walkOut), player);
-          if (v.t >= walkOut) {
-            v.phase = 'away';
-            hide(v);
-          }
+          if (v.t >= walkOut) finishVisit(v);
         }
       }
     },
-    // Bring a visitor in right now (the tutorial uses this).
+    // Bring a visitor in right now (the tutorial uses this). Clears any other active visitor first.
     summon(id: string) {
       const v = cast.find((c) => c.id === id)!;
       if (v.phase !== 'away') return;
+      for (const other of cast) {
+        if (other !== v && other.phase !== 'away') {
+          other.phase = 'away';
+          hide(other);
+        }
+      }
       v.at = -1;
       arrive(v);
     },
@@ -433,31 +595,67 @@ export function visitors(scene: THREE.Scene, byId: Map<string, Prop>, ctx: Conte
       combo = 0;
       ctx.effect('shock');
     },
-    // E on a visitor. Paying the IRS agent settles the bill with a 50% penalty.
-    use(id: string) {
-      if (id === taxman.id && (launched || combo >= 0)) return true;
+    accepts(id: string, item: Prop) {
+      if (id === inspector.id && inspector.phase === 'stay') return item.id === 'soap' || item.id === 'sponge';
+      if (id === critic.id && critic.phase === 'stay') return !!ctx.mealParts(item);
+      return false;
+    },
+    // E on a visitor. Returns true only when the held prop was taken/consumed.
+    use(id: string, held?: Prop) {
+      if (id === taxman.id && (launched || combo >= 0)) return false;
       const walker = walkers.find(r => r.id === id);
       if (walker) {
         startle(walker, false);
-        return true;
+        return false;
       }
       const v = cast.find((c) => c.id === id);
       if (!v || v.phase === 'away') return false;
       if (v === taxman && v.phase === 'stay') {
         const paid = ctx.shift.fileTaxes(1.5);
+        ctx.renderShift();
         ctx.effect('wow');
         say(v, irs.paid + ' ' + paid + ' dollars received.');
         leave(v);
-      } else say(v, v === boss ? pick(john.talk) : pick(irs.idle));
-      return true;
+        return false;
+      }
+      if (v === inspector && v.phase === 'stay') {
+        if (held && (held.id === 'soap' || held.id === 'sponge')) {
+          passInspection(held);
+          return true;
+        }
+        ctx.shift.taxes += 15;
+        ctx.renderShift();
+        ctx.effect('wow');
+        say(v, health.bribe);
+        leave(v);
+        return false;
+      }
+      if (v === critic && v.phase === 'stay') {
+        if (held && serveCritic(held)) return true;
+        say(v, criticLines.remind(ingredients[v.want] ?? v.want));
+        return false;
+      }
+      say(v, v === boss ? pick(john.talk) : v === inspector ? pick(health.idle) : v === critic ? criticLines.remind(ingredients[v.want] ?? v.want) : pick(irs.idle));
+      return false;
     },
-    hint(id: string) {
+    hint(id: string, held?: Prop) {
       if (id === taxman.id && (launched || combo >= 0)) return '';
       const walker = walkers.find(r => r.id === id);
       if (walker) return 'Talk to ' + walker.name;
       const v = cast.find((c) => c.id === id);
       if (!v) return '';
-      return v === taxman && v.phase === 'stay' ? 'Pay $' + v.due + ' in back taxes' : 'Talk to ' + v.name;
+      if (v === taxman && v.phase === 'stay') return 'Pay $' + v.due + ' in back taxes';
+      if (v === inspector && v.phase === 'stay') {
+        return held && (held.id === 'soap' || held.id === 'sponge')
+          ? 'Show ' + held.name + ' to pass (+$35)'
+          : 'Pay $15 inspection fee (or bring soap/sponge)';
+      }
+      if (v === critic && v.phase === 'stay') {
+        return held && ctx.mealParts(held)
+          ? 'Serve ' + held.name + ' to Francine Fork'
+          : 'Critic wants cooked ' + (ingredients[v.want] ?? v.want);
+      }
+      return 'Talk to ' + v.name;
     },
     // A thrown prop hit a visitor.
     hit(id: string, item: Prop) {
@@ -473,8 +671,22 @@ export function visitors(scene: THREE.Scene, byId: Map<string, Prop>, ctx: Conte
           ctx.effect('angry');
           say(v, pick(john.hit));
         }
+      } else if (v === inspector) {
+        if (v.phase === 'stay' && (item.id === 'soap' || item.id === 'sponge')) {
+          passInspection(item);
+        } else {
+          v.hits++;
+          ctx.effect('angry');
+          say(v, pick(health.hit));
+        }
+      } else if (v === critic) {
+        if (v.phase === 'stay' && serveCritic(item)) return;
+        v.hits++;
+        ctx.effect('angry');
+        say(v, pick(criticLines.hit));
       } else {
         ctx.shift.taxes += 25;
+        ctx.renderShift();
         ctx.effect('angry');
         say(v, pick(irs.hit));
       }

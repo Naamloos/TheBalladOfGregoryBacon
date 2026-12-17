@@ -463,3 +463,23 @@ Expanded every dialogue pool in the same deadpan voice. Each customer mood now r
 ### Proposed next plan awaiting approval
 
 Playtest the new variety and the four-topic chat panel on touch. Flag weak lines and I will rewrite them, or I can add more payphone openers and chapter dailies next.
+
+## 2026-12-17 — Mousebert, five new customers, and two random event visitors
+
+Appended six new customers (indices 34–39, preserving existing saves) with 9-mood × 4-line deadpan dialogue pools, ticket portraits and Cast bios: **Mousebert** (vaguely Muisbertus-inspired older round-eared mouse-man who mostly deals to himself and always arrives with the munchies, favoring 3-ingredient orders in `Orders.draw`), **Barnaby Bucket**, **Patty Puddle**, **Vernon Vacuum**, **Mabel Mailbox**, and **Otis Ottoman**.
+
+Added two new daytime random event visitors alongside Gregory Bacon and Beverly Talon in `src/visitors.ts`, with strict mutual exclusion (`activeVisitor` gate + 25-minute cooldown after departure + preemption in `summon`) so no two special visitors ever appear at the same time:
+- **Sal Monella** (`health-inspector`, Atlantic salmon health inspector): bring or throw Dish Soap or Sponge for a +$35 grant, `Use` for a $15 administrative fee, penalizes standing on tables or thrown non-cleaning items, and grades on departure (+$20 clean / -$30 citation).
+- **Francine Fork** (`food-critic`, swan food critic): announces a featured pantry ingredient; serve (`Use`, `Drop`, or `Throw`) a cooked meal containing it for +$45 and an active-ticket patience refill (or +$15 for another cooked meal), or take -$20 and a patience hit if ignored.
+
+Generated and cut out transparent PNGs for **Sal Monella** (`public/inspector.png`), **Vernon Vacuum**, and **Mabel Mailbox**, then cut out the five developer-supplied artworks for **Mousebert**, **Barnaby Bucket**, **Patty Puddle**, **Otis Ottoman** (packed into `public/crowd.png`, 3×2 444×444 cells), and **Francine Fork** (`public/critic.png`, 1024×1536). All cutouts were visually verified against a teal backdrop with clean alpha edges.
+
+- **Files added:** `public/inspector.png`, `public/crowd.png`, `public/critic.png`.
+- **Files updated:** `src/customers.ts`, `src/tickets.ts`, `src/phrases.ts`, `src/phrases-more.ts`, `src/visitors.ts`, `src/service.ts`, `src/main.ts`, `src/shift.ts`, `src/cast.ts`, `SPEC.md`, `ARCHITECTURE.md`, `ROADMAP.md`, `ASSETS.md`, `DEVLOG.md`.
+- **New dependencies:** None.
+- **Validation status:** Not run (no build, type check, lint or playthrough executed per developer validation rule; all eight new character cutouts visually verified against a teal backdrop).
+- **Blockers:** None.
+
+### Proposed next plan awaiting approval
+
+Playtest the 6 new customers (including Mousebert's 3-ingredient munchies preference), Sal Monella's inspection (soap/sponge grant, $15 fee, table-jump violation), Francine Fork's cooked-meal review, special visitor non-overlap, and the Cast page via `npm.cmd run dev` at `http://localhost:5173/?testing=1`.

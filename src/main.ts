@@ -203,6 +203,8 @@ box('customer', 'Customer', 0, 1.03, 21, 0.8, 2.04, 0.38, 0xffffff).visible = fa
 // Special visitors: colliders only, their models live in visitors.ts.
 box('john-visit', 'Gregory Bacon', 0, -12, 0, 0.9, 2.2, 0.4, 0xffffff).visible = false;
 box('irs-agent', 'Beverly Talon', 0, -12, 0, 0.6, 1.9, 0.4, 0xffffff).visible = false;
+box('health-inspector', 'Sal Monella', 0, -12, 0, 0.7, 2.0, 0.4, 0xffffff).visible = false;
+box('food-critic', 'Francine Fork', 0, -12, 0, 0.7, 2.0, 0.4, 0xffffff).visible = false;
 for (const { id, name, x, z } of residents)
   box(id, name, x, 1, z, 0.8, 1.8, 0.5, 0xffffff).visible = false;
 // Delivery bags: one dormant body per house, homes spread along the bagging table.
@@ -259,7 +261,7 @@ const theme = titleTheme();
 controls.onResume = service.resume;
 const customerCollider = [...props.values()].find((prop) => prop.id === 'customer')!.collider;
 const flights = new Map<Prop, number>();
-const visitorColliders = ['john-visit', 'irs-agent', ...residents.map(r => r.id)].map(
+const visitorColliders = ['john-visit', 'irs-agent', 'health-inspector', 'food-critic', ...residents.map(r => r.id)].map(
   (id) => [id, [...props.values()].find((prop) => prop.id === id)!.collider] as const,
 );
 const outline = new THREE.BoxHelper(camera, 0xffd351);

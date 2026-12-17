@@ -55,14 +55,15 @@ function lines(items: string[], parts: string[]) {
 }
 
 // Portrait crop for a person, matching the sprite sheets in customers.ts:
-// pigeon, petrik, guests, regulars, neighbors and locals in roster order.
+// pigeon, petrik, guests, regulars, neighbors, locals and crowd in roster order.
 function face(person: number) {
   if (person < 2) return 'background-image:url(/' + ['pigeon', 'petrik'][person] + '.png)';
   const sheet: [string, number, number, number] =
     person < 6 ? ['guests', 2, 2, person - 2]
     : person < 18 ? ['regulars', 4, 3, person - 6]
     : person < 26 ? ['neighbors', 4, 2, person - 18]
-    : ['locals', 4, 2, person - 26];
+    : person < 34 ? ['locals', 4, 2, person - 26]
+    : ['crowd', 3, 2, person - 34];
   const [file, cols, rows, i] = sheet;
   const x = ((i % cols) / (cols - 1)) * 100;
   const y = (Math.floor(i / cols) / (rows - 1)) * 100;

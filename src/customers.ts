@@ -211,6 +211,42 @@ export const people = [
     line: 'I foresaw this lunch. I did not foresee the smell.',
     thanks: 'The spirits say five stars. One spirit says four.',
   },
+  {
+    name: 'Mousebert',
+    voice: 'male' as const,
+    line: 'I am my own best customer, and I have tremendous munchies.',
+    thanks: 'That took the edge off. Mostly.',
+  },
+  {
+    name: 'Barnaby Bucket',
+    voice: 'male' as const,
+    line: 'Do not tip me. I am holding two gallons of Tuesday.',
+    thanks: 'Straight into the rim. Thank you.',
+  },
+  {
+    name: 'Patty Puddle',
+    voice: 'female' as const,
+    line: 'This dining room is dangerously dry. Please hurry.',
+    thanks: 'Adequate moisture. I will live.',
+  },
+  {
+    name: 'Vernon Vacuum',
+    voice: 'male' as const,
+    line: 'Keep the napkins back. I am not responsible for my suction.',
+    thanks: 'Cleanly consumed. My bag is at capacity.',
+  },
+  {
+    name: 'Mabel Mailbox',
+    voice: 'female' as const,
+    line: 'First class service only. Raise my flag when it is ready.',
+    thanks: 'Stamped and received. Good day.',
+  },
+  {
+    name: 'Otis Ottoman',
+    voice: 'male' as const,
+    line: 'I am here to dine, not to support your ankles.',
+    thanks: 'Dignified fare for a dignified piece of furniture.',
+  },
 ];
 export type Lane = 'counter' | 'drive';
 // Each slot keeps its own actor and stable interaction ID.
@@ -306,7 +342,7 @@ export class Orders {
     return this.slots.filter((t) => t.accepted).sort((a, b) => a.number - b.number);
   }
   // Shuffle-bag draw that never returns someone (or a request) already on screen.
-  private draw(pool: number[], size: number, field: 'personIndex' | 'orderIndex', featured = '') {
+  private draw(pool: number[], size: number, field: 'personIndex' | 'orderIndex', featured = '', munchies = false) {
     const busy = new Set(this.slots.filter((t) => t.phase !== 'idle').map((t) => t[field]));
     if (field === 'personIndex') for (const i of this.seated()) busy.add(i);
     let choices = pool.filter((i) => !busy.has(i));
@@ -315,12 +351,20 @@ export class Orders {
       for (let i = 0; i < size; i++) if (!busy.has(i)) pool.push(i);
       choices = pool.slice();
     }
+    if (munchies) {
+      let big = choices.filter((i) => requests[i].length === 3);
+      if (!big.length) {
+        big = Array.from({ length: size }, (_, i) => i).filter((i) => !busy.has(i) && requests[i].length === 3);
+      }
+      if (big.length) choices = big;
+    }
     if (featured && !this.slots.some(t => t.phase !== 'idle' && t.items.includes(featured))) {
       const specials = choices.filter(i => requests[i].includes(featured));
       if (specials.length) choices = specials;
     }
     const pick = choices[Math.floor(Math.random() * choices.length)];
-    pool.splice(pool.indexOf(pick), 1);
+    const idx = pool.indexOf(pick);
+    if (idx >= 0) pool.splice(idx, 1);
     return pick;
   }
   schedule(dt: number, markup: number, rush: boolean, featured: string) {
@@ -329,10 +373,11 @@ export class Orders {
     const free = this.slots.filter((t) => t.phase === 'idle');
     const slot = free.find((t) => t.lane === (this.serial % 2 ? 'drive' : 'counter')) ?? free[0];
     if (!slot) return;
+    const person = this.draw(this.persons, people.length, 'personIndex');
     slot.start(
       ++this.serial,
-      this.draw(this.persons, people.length, 'personIndex'),
-      this.draw(this.recipes, requests.length, 'orderIndex', featured),
+      person,
+      this.draw(this.recipes, requests.length, 'orderIndex', featured, people[person].name === 'Mousebert'),
     );
     this.next = (rush ? 6 : 11) * Math.pow(2, markup / 50);
   }
@@ -391,7 +436,7 @@ export function customers(scene: THREE.Scene, byId: Map<string, Prop>, slots: Ti
   const maps = [
     texture('pigeon'), texture('petrik'), ...quadrants('guests'),
     ...quadrants('regulars', 4, 3), ...quadrants('neighbors', 4, 2),
-    ...quadrants('locals', 4, 2),
+    ...quadrants('locals', 4, 2), ...quadrants('crowd', 3, 2),
   ];
   function actor(id: string) {
     const prop = byId.get(id)!;
