@@ -41,7 +41,7 @@
 - Added three unmodified tracks by Kevin MacLeod (incompetech.com) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Fluffing a Duck](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100768) is public/duck.mp3, [Sneaky Snitch](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100772) is public/sneaky.mp3 and [Local Forecast - Elevator](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1300012) is public/elevator.mp3. These follow Monkeys Spinning Monkeys. The jukebox now starts at clock-in and interaction skips tracks. Preserve the menu credits.
 
 
-- Original ImageGen PNGs regulars.png and meals.png use four columns and three rows in reading order. Twelve customers follow the original six in customers.ts. Twelve dish cutouts each serve two named variations in menu.ts. The sky and new 3D ingredient models are procedural.
+- Original ImageGen PNGs regulars.png and meals.png use four columns and three rows in reading order. Twelve customers follow the original six in customers.ts. Twelve dish cutouts each serve two named variations in menu.ts. The sky and new 3D ingredient models are procedural. (2026-12-17: cleaned residual semi-transparent white background haze from `public/regulars.png` so all 12 cells render cleanly on the Cast page.)
 
 - public/title.mp3 is the unmodified [Pixel Peeker Polka - faster](https://incompetech.com/music/royalty-free/music.html) by Kevin MacLeod (incompetech.com), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Downloaded 2026-12-17 from incompetech.com, 8,082,429 bytes. Loops on the title screen and fades at clock-in. Credited on the Credits page.
 

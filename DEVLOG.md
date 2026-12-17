@@ -510,3 +510,16 @@ Both the title menu (`460px`) and pause sidebar (`400px`) had been narrower than
 ### Proposed next plan awaiting approval
 
 Playtest the wider Cast page (desktop and touch), the 6 new customers, Sal Monella, Francine Fork and visitor non-overlap via `npm.cmd run dev` at `http://localhost:5173/?testing=1`.
+
+## 2026-12-17 — Cleaned regulars.png background haze
+
+All 12 cells in `public/regulars.png` (Douglas Tusk through Patrick Fine) still carried semi-transparent white background pixels (`alpha` 16–223), which Three.js hid via `alphaTest: 0.91` but CSS rendered as pale boxes on the Cast page. Flood-filled and cleared the residual alpha haze across `public/regulars.png` and verified all 12 cutouts on both Cast-card cream (`#fff2cf`) and teal backdrops; checked all other Cast PNGs and sheets for background haze (none found).
+
+- **Files updated:** `public/regulars.png`, `ASSETS.md`, `DEVLOG.md`.
+- **New dependencies:** None.
+- **Validation status:** Visually verified cleaned `public/regulars.png` on cream and teal; no build, type check or live browser check run.
+- **Blockers:** None.
+
+### Proposed next plan awaiting approval
+
+Reload the Cast page via `npm.cmd run dev` at `http://localhost:5173/?testing=1` to confirm Douglas Tusk through Patrick Fine blend cleanly into the cards, then playtest the 6 new customers and 2 new visitors.
