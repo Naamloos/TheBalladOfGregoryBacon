@@ -66,7 +66,10 @@ export class Campaign {
     this.town = district(scene, box, service.portrait, props);
     this.doors = [...props.values()].filter((item) => /^door-\d$/.test(item.id));
     scene.traverse((node) => {
-      if (node.userData.houseDoor !== undefined) this.leaves.set(node.userData.houseDoor, node);
+      if (node.userData.houseDoor !== undefined) {
+        node.visible = false; // open by day
+        this.leaves.set(node.userData.houseDoor, node);
+      }
     });
     this.movie = new Cinema(this.town, () => {
       this.suspend();
@@ -136,14 +139,19 @@ export class Campaign {
     this.town.contact.visible = !!dest && !this.stop;
     document.body.classList.toggle('story-time', this.scripted);
     this.service.syncPhase();
-    if (dest)
+    if (dest) {
+      // The contact waits inside an open building and replaces its resident there, so nobody is shown twice.
+      const room = places.indexOf(dest);
+      const spot = this.town.spot(room);
+      if (spot) this.town.tenants.get(room)!.visible = false;
       this.town.set(
         this.town.contact,
         p.stage === 0 ? this.chapter.who : hosts[this.chapter.to],
-        dest.x,
+        spot?.x ?? dest.x,
         0,
-        dest.z,
+        spot?.z ?? dest.z,
       );
+    }
     this.hud.hidden = !this.scripted && this.shift.balance >= 0 && performance.now() >= this.noticeUntil;
     this.shift.render();
   }
@@ -573,6 +581,8 @@ export class Campaign {
   contactHint(touch: boolean) {
     const p = this.state;
     const key = touch ? 'USE' : 'E';
+    const meeting = p.room >= 0 && !this.stop && this.destination === places[p.room];
+    if (meeting) return key + ' • Meet ' + names[p.stage === 0 ? this.chapter.who : hosts[this.chapter.to]];
     return p.room >= 0 ? key + ' • Talk to ' + names[hosts[p.room]] : key + ' • Meet';
   }
   private tenantAligned(camera: THREE.Camera) {

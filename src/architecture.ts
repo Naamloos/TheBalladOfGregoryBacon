@@ -134,8 +134,16 @@ export function grounds(i: number) {
 }
 
 // room: a real walk-in building. Skips the long side rails and the lamp that would sit past the front wall.
-export function furnishings(i: number, room = false) {
-  const b = new Batch();
+// X is the centre of each side exhibit; the design is 4 m off-centre, so narrower rooms pull both halves inward.
+export function furnishings(i: number, room = false, X = 4) {
+  const real = new Batch();
+  const dx = 4 - X;
+  const b = {
+    add(g: THREE.BufferGeometry, m: THREE.Material, x = 0, ...rest: number[]) {
+      const mapped = x < -1 ? x + dx : x > 1 ? x - dx : x;
+      (real.add as (...a: unknown[]) => Batch).call(real, g, m, mapped, ...rest);
+    },
+  };
   const institutional = i >= 5 && i !== 9;
   const trim = i === 8 ? brass : institutional ? teal : ivory;
   const light = i === 6 || i === 7 ? cool : warm;
@@ -206,5 +214,5 @@ export function furnishings(i: number, room = false) {
       b.add(cube, i === 1 ? red : brass, i === 1 ? -5 + n * 0.31 : -4, y, -6.41, 0, 0, 0, 0.34, 0.11, 0.15);
     }
   }
-  return b.build(false);
+  return real.build(false);
 }

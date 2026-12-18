@@ -814,7 +814,24 @@ export function buildWorld(
   });
   const cone = pineTier();
   const clump = leafClump();
+  // Shrubs and flower clumps merge into one mesh and have no colliders, so the player walks through them.
+  const shrubs = new Batch();
+  const shrubGreens = [0x3f7d3c, 0x4f8f3f, 0x356b38].map((c) => std(c, 0.85));
+  const shrubBlooms = [0xff745c, 0xffcf56, 0xf4f0e6, 0xd77ad0].map((c) => std(c, 0.7));
+  const bush = (x: number, z: number, radius: number, seed: number) => {
+    shrubs.add(clump, shrubGreens[seed % 3], x, radius * 0.6, z, 0, seed, 0, radius, radius * 0.8, radius);
+    if (seed % 2)
+      for (let k = 0; k < 4; k++) {
+        const a = seed + k * 1.6;
+        shrubs.add(clump, shrubBlooms[(seed + k) % 4], x + Math.cos(a) * radius * 0.7, radius * 1.1,
+          z + Math.sin(a) * radius * 0.7, 0, a, 0, 0.12, 0.1, 0.12);
+      }
+  };
   const tree = (x: number, z: number, i: number) => {
+    for (let k = 0; k < 3; k++) {
+      const a = i * 1.7 + k * 2.1;
+      bush(x + Math.cos(a) * 1.5, z + Math.sin(a) * 1.5, 0.45 + 0.12 * k, i + k);
+    }
     const height = 2.4 + (i % 3) * 0.3;
     const trunk = box(`tree-trunk-${x}-${z}`, 'Tree trunk', x, height / 2, z, 0.64, height, 0.64, 0x62432e);
     trunk.geometry.dispose();
@@ -963,6 +980,13 @@ export function buildWorld(
     }
   }
   scene.add(gardens.build());
+  // Shrubs in the gaps between houses.
+  if (plan.houses.length) {
+    const rowZ = plan.houses[0].z;
+    for (const [n, gx] of [-32, -16, 0, 16, 32].entries())
+      for (let k = 0; k < 3; k++) bush(gx + (k - 1) * 1.5, rowZ + (k % 2 ? 1.6 : -1.4), 0.55 + 0.1 * ((n + k) % 3), n * 3 + k);
+  }
+  scene.add(shrubs.build());
   // A continuous collider behind each timber fence keeps the rails from snagging the player.
   const landscape = new Batch();
   const timber = std(0x865337);

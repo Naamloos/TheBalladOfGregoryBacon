@@ -90,16 +90,17 @@ export function district(scene: THREE.Scene, box: Box, portrait: (i: number) => 
     const decor = new THREE.Group();
     decor.position.set(x, 0, z);
     decor.rotation.y = s > 0 ? 0 : Math.PI;
-    const shelf = furnishings(i, true);
+    const X = w / 2 - thick - 1.6;
+    const shelf = furnishings(i, true, X);
     shelf.position.z = -d / 2 + thick + 6.9;
     decor.add(shelf);
     scene.add(decor);
     const px = (lx: number) => x + s * lx;
     const back = -d / 2 + thick + 0.12;
-    box('panel-1', 'Inspect exhibit', px(-4), 2.4, at(back), 3, 2.6, 0.14, 0xbcdade);
-    box('panel1', 'Shelves', px(4), 2.4, at(back), 3, 2.6, 0.14, 0xbcdade);
+    box('panel-1', 'Inspect exhibit', px(-X), 2.4, at(back), 3, 2.6, 0.14, 0xbcdade);
+    box('panel1', 'Shelves', px(X), 2.4, at(back), 3, 2.6, 0.14, 0xbcdade);
     box('suite-desk', i === 9 ? 'Bed' : 'Desk', x, 0.55, at(-d / 2 + 2.4), 4, 1.1, 1.4, i === 6 ? 0xeeeeee : 0x5e3428);
-    const exhibit = board(px(-4), 3.45, at(back + 0.3), 2.7, s < 0);
+    const exhibit = board(px(-X), 3.45, at(back + 0.3), 2.7, s < 0);
     board(x, 3, at(back + 0.05), 4, s < 0)(name);
     const tenant = actor();
     tenant.position.set(x, 1.1, at(-d / 2 + 1.1));
@@ -261,6 +262,11 @@ export function district(scene: THREE.Scene, box: Box, portrait: (i: number) => 
     const r = rooms.find((r) => r.i === i)!;
     return { x: r.x, z: r.z + r.s * 1.4, yaw: r.s > 0 ? Math.PI : 0 };
   }
-  return { refresh, marker, cast, contact, tenants, opponent, desk, set, roomAt, inside };
+  // Where a building's resident stands, so the story contact can take their place instead of duplicating them.
+  function spot(i: number) {
+    const r = rooms.find((r) => r.i === i);
+    return r && { x: r.x, z: r.z + r.s * (-r.d / 2 + 1.1) };
+  }
+  return { refresh, marker, cast, contact, tenants, opponent, desk, set, roomAt, inside, spot };
 }
 export type District = ReturnType<typeof district>;

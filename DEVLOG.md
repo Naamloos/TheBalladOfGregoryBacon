@@ -706,3 +706,15 @@ Replaced the teleport into a shared room with real walk-in buildings. district.t
 ## 2026-12-18 — Menu redesign and polish
 
 Added src/menu.css (loaded after ui.css) to restyle the title, pause, settings, how-to-play, credits and cast screens in the HUD's navy-and-gold language: straight navy slab with a gold rail instead of the tilted cream card, full-height title panel, row buttons with a primary gold action, custom range sliders, keycap-style guide and navy cast cards. Markup is unchanged. Also raised house name plates 0.25 m, made the Gregory Bacon billboard double-sided so it reads from the main street, and made a character's new TTS line cancel their previous one (tts.ts). No dependencies. Validation: title, settings, how-to-play and cast pages viewed in the browser; the pause sidebar, touch layouts, credits and the billboard/name plates were not checked, and nothing was built or type-checked. Next: check pause and small-screen layouts, then walk all nine open buildings.
+
+## 2026-12-18 — Cast roles match the story
+
+Added an optional `role` to each cast entry (src/cast.ts), shown in red under the name, defaulting to Townsfolk and Shopkeeper for shop owners. Rewrote the entries for Gregory, the Manager, Beverly, Randall, Petrik, Rita, William, Glen, Douglas, Paul, Iris and Patrick to reflect their Career chapter parts (chapters.ts, narrative.ts) and tagged Sal and Francine as shift events. Styled `.cast-role` in src/cast.css. No dependencies. Not built or viewed in a browser; validation is yours.
+
+### Proposed next plan awaiting approval
+
+Give the remaining townsfolk and residents story roles or cameos where chapters already mention them, so every cast card says something true.
+
+## 2026-12-18 — Open-building fixes and foliage
+
+The story contact now stands inside the building where the player meets them and hides that room's resident (campaign.ts refresh, district.spot), so nobody appears twice. Interior furnishings take a centre offset so both side exhibits fit inside narrower rooms (architecture.furnishings X, district shell). House door leaves are hidden by default (open by day) and the closed leaf now fills the whole 1.6 x 2.6 m doorway. Night delivery customers are the house's resident (service.ts uses chapters.hosts). Added merged, collider-free shrubs and flower clumps around trees and between houses (world.ts). No dependencies. Validation: campaign loads with no console errors; the interiors, doors at night, foliage placement and the contact swap were not viewed in play, and nothing was built or type-checked. Next: walk every building, check a night delivery, and tune foliage density.

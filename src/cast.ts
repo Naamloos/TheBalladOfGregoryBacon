@@ -7,6 +7,8 @@ type Portrait = [file: string] | [file: string, cols: number, rows: number, inde
 type Member = {
   name: string;
   age: string;
+  // Part played in the Career story. Characters with no part default to Townsfolk.
+  role?: string;
   about: string;
   likes: string;
   dislikes: string;
@@ -17,7 +19,8 @@ export const cast: Member[] = [
   {
     name: 'Gregory Bacon',
     age: 'Older than the sign',
-    about: 'Founder and chairman of the chain. Arrives when he arrives, and is always in either a good mood or a bad one. Both are expensive.',
+    role: 'Antagonist: owns the town',
+    about: 'Founder and chairman of the chain, and owner of the bank, the tower, the print shop, the hospital and nearly every lease. Squeezes a resident every day to sign their inch away before the last train brings the sale. Arrives when he arrives, in a good mood or a bad one. Both are expensive.',
     likes: 'Clean floors, cash, being addressed as chairman',
     dislikes: 'Unpaid invoices, dirty tables, pigeons asking for raises',
     portrait: ['gregory-full'],
@@ -25,7 +28,8 @@ export const cast: Member[] = [
   {
     name: 'You (The Manager)',
     age: 'On the clock',
-    about: 'The silent, bald sole manager of Gregory Bacon’s Slopperia. Sleeps in a parking-lot sleeping bag, carries car batteries with psychic telekinesis and settles federal tax disputes with kitchen karate.',
+    role: 'Protagonist: holds one inch and one vote',
+    about: 'The silent, bald sole manager of Gregory Bacon’s Slopperia, hired because you lifted his bolted desk. Sleeps in a parking-lot sleeping bag, runs the restaurant by day and helps residents by night. Your one inch under Gravy Bank may decide the sale.',
     likes: 'Exact throws, sleeping behind the branch, complete silence',
     dislikes: 'Taxes, expired tickets, Gregory detecting naps',
     portrait: ['player'],
@@ -33,7 +37,8 @@ export const cast: Member[] = [
   {
     name: 'Beverly Talon',
     age: '48',
-    about: 'The IRS Agent. A bald eagle in pearls who writes your name in a very small notebook. Collects back taxes and, when late, your furniture.',
+    role: 'Bacon’s paid IRS agent',
+    about: 'The IRS Agent. A bald eagle in pearls who writes your name in a very small notebook. Bacon pays her every month, and the ledger Paul prints proves it. Collects back taxes and, when late, your furniture.',
     likes: 'Filed forms, the letter M, tidy ledgers',
     dislikes: 'Excuses, unpaid taxes, being hit with objects',
     portrait: ['irs'],
@@ -41,6 +46,7 @@ export const cast: Member[] = [
   {
     name: 'Sal Monella',
     age: '43',
+    role: 'Shift event: health inspector',
     about: 'Municipal Health Inspector. A deeply serious Atlantic salmon in a lab coat and nitrile gloves who swam upstream through four forms to grade your kitchen.',
     likes: 'Dish soap, sponges, fifteen-dollar administrative courtesies',
     dislikes: 'Standing on tables, thrown groceries, ironical jokes about his name',
@@ -49,6 +55,7 @@ export const cast: Member[] = [
   {
     name: 'Francine Fork',
     age: '52',
+    role: 'Shift event: food critic',
     about: 'Food Critic for the Municipal Gazette. An imperious white swan in a black beret who announces herself while dining incognito and expects a cooked dish with her chosen ingredient.',
     likes: 'Freshly cooked featured dishes, fountain pens, five-star drama',
     dislikes: 'Being ignored, raw projectiles, fluorescent lighting',
@@ -57,7 +64,8 @@ export const cast: Member[] = [
   {
     name: 'Randall Roo',
     age: '52',
-    about: 'A pigeon in a stained shirt. His lunch break ended yesterday and he has not noticed.',
+    role: 'Ally: your recruiter and station contact',
+    about: 'A pigeon in a stained shirt who sent you to Bacon from the station. Briefs you on the plan, hides the ledger under printer ink and plans to stop the last train. His lunch break ended yesterday and he has not noticed.',
     likes: 'Expense reports, stale fries, long lunches',
     dislikes: 'Mondays, meetings, his own tie',
     portrait: ['pigeon'],
@@ -65,7 +73,8 @@ export const cast: Member[] = [
   {
     name: 'Petrik Hop',
     age: '29',
-    about: 'A wide-eyed rabbit in a green tracksuit. Brings his own lawyer. Claims he used to manage this branch, as a pigeon.',
+    role: 'Ally: swallowed his lease',
+    about: 'A wide-eyed rabbit in a green tracksuit who swallowed his old lease so Bacon could not collect it. The parcel number is on his X-ray, and later he surveys the land under the bank. Brings his own lawyer. Claims he used to manage this branch, as a pigeon.',
     likes: 'Candy carrots, cash, litigation',
     dislikes: 'Emails about his ears, being called Pete',
     portrait: ['petrik'],
@@ -73,7 +82,8 @@ export const cast: Member[] = [
   {
     name: 'Rita Rummage',
     age: '41',
-    about: 'A raccoon in a purple bathrobe who has been awake since last Thursday. Knows every bin on the street.',
+    role: 'Ally: stuck with the stair toll',
+    about: 'A raccoon in a purple bathrobe who has been awake since last Thursday. Her husband is trapped upstairs by Bacon’s stair toll, she signed for the repossessed mattresses and she keeps the ballot box. Knows every bin on the street.',
     likes: 'Coupons, dumpster diving, fuzzy slippers',
     dislikes: 'Bin lids, padlocks, daylight',
     portrait: ['guests', 2, 2, 0],
@@ -81,7 +91,8 @@ export const cast: Member[] = [
   {
     name: 'William Meow',
     age: '47',
-    about: 'A furious tabby executive in a pinstripe suit two sizes too big. Answers to shareholders only he can see.',
+    role: 'Ally: tenant facing eviction',
+    about: 'A furious tabby executive in a pinstripe suit two sizes too big, whose flat on Sludge Street Bacon’s meter calls vacant. Lives in his car if he loses it, hosts the tenants’ meeting and hopes his daughter finds him at home on Sunday.',
     likes: 'Quarterly reports, red dots, sunbeams',
     dislikes: 'Bad earnings, being petted at work',
     portrait: ['guests', 2, 2, 1],
@@ -89,7 +100,8 @@ export const cast: Member[] = [
   {
     name: 'Glen Ribbit',
     age: '33',
-    about: 'A frog who never takes off his raincoat. Treats being a frog as a medical condition.',
+    role: 'Ally: tenants’ union chairman',
+    about: 'A frog who never takes off his raincoat. Treats being a frog as a medical condition and calls the tenants to order, mostly to menus. Finds the 97.3 radio gap for the vote.',
     likes: 'Puddles, wet food, crossing his arms',
     dislikes: 'Dry toast, hand dryers, sunny days',
     portrait: ['guests', 2, 2, 2],
@@ -105,7 +117,8 @@ export const cast: Member[] = [
   {
     name: 'Douglas Tusk',
     age: '58',
-    about: 'A walrus who left his old office with one box, one dying plant and one framed photo. Gets the tusks on weekends.',
+    role: 'Mercy General patient',
+    about: 'A walrus who left his old office with one box, one dying plant and one framed photo. Spends the bed shortage under a blue blanket. Gets the tusks on weekends.',
     likes: 'Splitting a meal, his plant, weekends',
     dislikes: 'Lawyers, custody schedules, ties',
     portrait: ['regulars', 4, 3, 0],
@@ -169,7 +182,8 @@ export const cast: Member[] = [
   {
     name: 'Paul Paperjam',
     age: '7 (140 in printer years)',
-    about: 'An angry office printer on legs. Needs cyan to print a black square.',
+    role: 'Ally: Union Print’s printer',
+    about: 'An angry office printer on legs who runs Union Print. Printed Bacon’s stair-toll notices, then the ledger of his IRS payments, and later wires the emergency transmitter. Needs cyan to print a black square.',
     likes: 'Cyan, tray two, black squares',
     dislikes: 'Toner, being turned off and on, staples',
     portrait: ['regulars', 4, 3, 8],
@@ -185,7 +199,8 @@ export const cast: Member[] = [
   {
     name: 'Iris Blink',
     age: '31',
-    about: 'A giant eyeball in tube socks. Saw what you did to that bun and will not blink about it.',
+    role: 'Ally: runs Mercy General',
+    about: 'A giant eyeball in tube socks who runs the hospital. Hides the lease number on an X-ray, finds out where the beds went and builds a field hospital. Saw what you did to that bun and will not blink about it.',
     likes: 'Eye contact, gossip, tube socks',
     dislikes: 'Blinking, eye drops, being stared at',
     portrait: ['regulars', 4, 3, 10],
@@ -193,7 +208,8 @@ export const cast: Member[] = [
   {
     name: 'Patrick Fine',
     age: '2 hours (doubles hourly)',
-    about: 'A parking ticket that learned to run. Has noticed your building has been stationary for over two hours.',
+    role: 'Gravy Bank registrar',
+    about: 'A parking ticket that learned to run and now registers residents at Gravy Bank. Explains the forms, certifies the inches and keeps the bank’s old parcel records. Has noticed your building has been stationary for over two hours.',
     likes: 'Expired meters, compounding penalties',
     dislikes: 'Being paid, windshield wipers, being read',
     portrait: ['regulars', 4, 3, 11],
@@ -425,6 +441,7 @@ export const cast: Member[] = [
   ...shopkeepers.map((s) => ({
     name: s.name,
     age: s.age,
+    role: 'Shopkeeper',
     about: s.about,
     likes: s.likes,
     dislikes: s.dislikes,
@@ -456,6 +473,9 @@ export function castList(): HTMLElement {
     heading.textContent = member.name;
     const age = document.createElement('small');
     age.textContent = 'Age ' + member.age;
+    const role = document.createElement('small');
+    role.className = 'cast-role';
+    role.textContent = member.role ?? 'Townsfolk';
     const about = document.createElement('p');
     about.textContent = member.about;
     const facts = document.createElement('dl');
@@ -469,7 +489,7 @@ export function castList(): HTMLElement {
       detail.textContent = value;
       facts.append(term, detail);
     }
-    text.append(heading, age, about, facts);
+    text.append(heading, role, age, about, facts);
     card.append(portrait(member.portrait), text);
     list.append(card);
   }

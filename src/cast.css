@@ -50,6 +50,11 @@
   display: block;
   opacity: 0.75;
 }
+.cast-member small.cast-role {
+  color: #a72c25;
+  font-weight: 700;
+  opacity: 1;
+}
 .cast-member p {
   margin: 4px 0;
 }

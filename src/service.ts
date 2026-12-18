@@ -7,6 +7,7 @@ import { effect, stopEffects } from './effects';
 import { cancelSpeech, type VoiceGender } from './tts';
 import { purchase } from './supplies';
 import { plan } from './layout';
+import { hosts } from './chapters';
 import { Shift, dinnerBonus, dinnerGoal, lunchBonus } from './shift';
 import { Grill, place, hide, names } from './grills';
 import { jukebox } from './jukebox';
@@ -350,7 +351,8 @@ export function startService(
       const base = requests[order].reduce((cost, id) => cost + pantry[id][1] + 2, 10);
       return {
         house,
-        person: Math.floor(Math.random() * people.length),
+        // The customer is whoever lives at that house.
+        person: hosts[house] ?? Math.floor(Math.random() * people.length),
         order,
         price: Math.round(base * (1 + shift.markup / 100)),
         state: 0,
