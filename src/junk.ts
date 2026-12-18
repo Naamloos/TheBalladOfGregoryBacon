@@ -12,12 +12,14 @@ export type Junk = {
   mass: number;
   bounce: number;
   pitch: string;
+  // Set on goods sold by a shopkeeper (wares.ts). Payphone offers skip these.
+  shop?: string;
   build: () => THREE.Object3D;
 };
 
-const mat = (color: number, roughness = 0.5, metalness = 0) =>
+export const mat = (color: number, roughness = 0.5, metalness = 0) =>
   new THREE.MeshStandardMaterial({ color, roughness, metalness });
-function group(...parts: [THREE.BufferGeometry, THREE.Material, number?, number?, number?][]) {
+export function group(...parts: [THREE.BufferGeometry, THREE.Material, number?, number?, number?][]) {
   const g = new THREE.Group();
   for (const [geometry, material, x = 0, y = 0, z = 0] of parts) {
     const mesh = new THREE.Mesh(geometry, material);
@@ -193,7 +195,7 @@ export function openShop(
   buy: (item: Junk) => void,
   speak: (line: string) => void,
 ) {
-  const offer = [...junk].sort(() => Math.random() - 0.5).slice(0, 4);
+  const offer = junk.filter((j) => !j.shop).sort(() => Math.random() - 0.5).slice(0, 4);
   const dialog = document.createElement('dialog');
   dialog.className = 'supplier junk-shop';
   dialog.innerHTML = `<form method="dialog"><header><b>DIAL-A-DEAL HOTLINE</b><button aria-label="Close">×</button></header>

@@ -116,13 +116,58 @@ export class Controls {
     this.overlay = document.createElement("div");
     this.overlay.className = "slop-screen title";
     this.overlay.innerHTML = `
-      <section class="slop-card"><p class="slop-kicker">THE BALLAD OF</p><h1>GREGORY BACON</h1><p class="slop-tag">Gregory Bacon’s Slopperia · One branch. Zero breaks. Infinite slop.</p>
+      <section class="slop-card"><p class="slop-kicker">THE BALLAD OF</p><h1>GREGORY <br>BACON</h1>
       <nav class="slop-menu" data-page="main"><div class="slop-mode"><button class="slop-career">CAMPAIGN</button><button type="button" class="slop-career-new" hidden aria-label="New campaign">NEW</button></div><div class="slop-mode"><button class="slop-start">ENDLESS</button><button type="button" class="slop-new" hidden aria-label="New endless">NEW</button></div><button type="button" class="slop-tutorial">TUTORIAL</button><button type="button" class="slop-notes" hidden>NOTES</button><button type="button" class="slop-unstuck" hidden>UNSTUCK (BACK LOT)</button><div class="slop-extras"><button type="button" data-open="settings">SETTINGS</button><button type="button" data-open="controls">HOW TO PLAY</button><button type="button" data-open="cast">CAST</button><button type="button" data-open="credits">CREDITS</button></div><button type="button" class="slop-title" hidden>QUIT TO TITLE</button></nav>
       <div class="slop-page" data-page="settings" hidden><h2>Settings</h2><label class="sensitivity">Look speed <input id="look" type="range" min="35" max="350" value="175"></label><label class="sensitivity">Speech <input id="speech" type="range" min="0" max="100" value="100"></label><label class="sensitivity">Effects <input id="effects" type="range" min="0" max="100" value="55"></label><label class="sensitivity">Ambience <input id="ambience" type="range" min="0" max="100" value="45"></label><label class="sensitivity">Music <input id="music" type="range" min="0" max="100" value="18"></label><button type="button" class="slop-wipe">DELETE ALL SAVE DATA</button><button type="button" data-open="main">BACK</button></div>
-      <div class="slop-page" data-page="controls" hidden><h2>How to play</h2><p class="slop-howto">Campaign • P opens the phone, Z punches left, X or right-click punches right when empty-handed. On touch use P, L and R. Meet contacts empty-handed. Orders arrive automatically. Beat each timer. Toss ingredients onto either grill, grab to undo, use to cook, serve at the teal counter or teal drive-through window. Single items are served raw. Doors close at 20:00, then deliver at night and sleep in your bag.</p><div class="slop-guide"><b>WASD</b> move <b>MOUSE</b> look <b>SPACE</b> jump <b>SHIFT</b> sprint <b>C</b> crouch<br><b>E</b> use (also RMB outside Campaign) <b>LMB</b> grab / throw <b>G</b> drop <b>F</b> throw <b>Q</b> ticket <b>M</b> shift <b>Wheel</b> reach <b>N</b> note <b>TAB</b> notes <b>ESC</b> pause</div><button type="button" data-open="main">BACK</button></div>
+      <div class="slop-page" data-page="controls" hidden><h2>How to play</h2><p class="slop-howto">Campaign • P or Tab opens the phone, Z punches left, X or right-click punches right when empty-handed. On touch use P, L and R. Meet contacts empty-handed. Orders arrive automatically. Beat each timer. Toss ingredients onto either grill, grab to undo, use to cook, serve at the teal counter or teal drive-through window. Single items are served raw. Doors close at 20:00, then deliver at night and sleep in your bag.</p><div class="slop-guide"><b>WASD</b> move <b>MOUSE</b> look <b>SPACE</b> jump <b>SHIFT</b> sprint <b>C</b> crouch<br><b>E</b> use (also RMB outside Campaign) <b>LMB</b> grab / throw <b>G</b> drop <b>F</b> throw <b>Q</b> ticket <b>M</b> shift <b>Wheel</b> reach <b>N</b> note <b>TAB</b> phone <b>ESC</b> pause</div><button type="button" data-open="main">BACK</button></div>
       <div class="slop-page" data-page="cast" hidden><h2>Cast</h2><button type="button" data-open="main">BACK</button></div>
-      <div class="slop-page" data-page="credits" hidden><h2>Credits</h2><p class="credits">Made by <a target="_blank" rel="noopener" href="https://github.com/naamloos">github.com/naamloos</a> · Source <a target="_blank" rel="noopener" href="https://github.com/naamloos/john-porks-slopperia">github.com/naamloos/john-porks-slopperia</a><br><span class="songs"></span><br>FX ·<a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Sad_Trombone-Joe_Lamb-665429450.ogg">Sad Trombone</a> by Joe Lamb · <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a></p><button type="button" data-open="main">BACK</button></div></section>`;
-    this.overlay.querySelector('[data-page="cast"] h2')!.after(castList());
+      <div class="slop-page" data-page="credits" hidden><h2>Credits</h2><p class="credits">Made by <a target="_blank" rel="noopener" href="https://github.com/naamloos">github.com/naamloos</a> · Source <a target="_blank" rel="noopener" href="https://github.com/naamloos/john-porks-slopperia">github.com/naamloos/john-porks-slopperia</a><br><span class="songs"></span><br>FX ·<a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Sad_Trombone-Joe_Lamb-665429450.ogg">Sad Trombone</a> by Joe Lamb · <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a></p><button type="button" data-open="main">BACK</button></div></section>
+      <p class="slop-hint"><b>↑</b><b>↓</b> Move <b>ENTER</b> Select</p>`;
+    // The cast is a card rail: the wheel scrolls it sideways and the arrow keys work once it is focused.
+    const rail = castList();
+    rail.tabIndex = 0;
+    rail.addEventListener(
+      "wheel",
+      (e) => {
+        if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+        rail.scrollLeft += e.deltaY;
+        e.preventDefault();
+      },
+      { passive: false },
+    );
+    // Mouse drag scrolls the rail too; touch already swipes natively.
+    let grab: { x: number; left: number } | undefined;
+    rail.addEventListener("pointerdown", (e) => {
+      if (e.pointerType !== "mouse" || e.button !== 0) return;
+      grab = { x: e.clientX, left: rail.scrollLeft };
+      rail.setPointerCapture(e.pointerId);
+      rail.classList.add("dragging");
+    });
+    rail.addEventListener("pointermove", (e) => {
+      if (grab) rail.scrollLeft = grab.left - (e.clientX - grab.x);
+    });
+    const drop = () => {
+      grab = undefined;
+      rail.classList.remove("dragging");
+    };
+    rail.addEventListener("pointerup", drop);
+    rail.addEventListener("pointercancel", drop);
+    this.overlay.querySelector('[data-page="cast"] h2')!.after(rail);
+    // Arrow keys walk the menu rows like a console menu; Enter presses the focused row.
+    this.overlay.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+      if (e.target instanceof HTMLInputElement) return; // sliders keep their arrow keys
+      const rows = [
+        ...this.overlay.querySelectorAll<HTMLButtonElement>(
+          "[data-page]:not([hidden]) button",
+        ),
+      ].filter((b) => !b.hidden && b.offsetParent);
+      if (!rows.length) return;
+      e.preventDefault();
+      const at = rows.indexOf(document.activeElement as HTMLButtonElement);
+      const next = e.key === "ArrowDown" ? at + 1 : at - 1;
+      rows[(next + rows.length) % rows.length].focus();
+    });
     // Menu pages swap in place: main list, settings, how to play, cast and credits.
     for (const button of this.overlay.querySelectorAll<HTMLButtonElement>(
       "[data-open]",
@@ -313,7 +358,7 @@ export class Controls {
     bar.className = "slop-touch-bar";
     bar.setAttribute("aria-label", "Utilities");
     for (const [label, aria, handler] of [
-      ["P", "Phone", () => this.pressed.add("phone")],
+      ["PHONE", "Phone", () => this.pressed.add("phone")],
       ["L", "Left punch", () => this.pressed.add("left")],
       ["R", "Right punch", () => this.pressed.add("right")],
       ["SHIFT", "Shift report and prices", () => this.pressed.add("manage")],
@@ -406,7 +451,6 @@ export class Controls {
     this.overlay.querySelector(".slop-start")!.textContent = "RESUME";
     this.overlay.querySelector(".slop-kicker")!.textContent =
       "PAUSED · THE BALLAD OF";
-    this.overlay.querySelector<HTMLElement>(".slop-tag")!.hidden = true;
     this.overlay.querySelector<HTMLElement>(".slop-new")!.hidden = true;
     this.overlay.querySelector<HTMLElement>(".slop-career")!.hidden = true;
     this.overlay.querySelector<HTMLElement>(".slop-career-new")!.hidden = true;
@@ -423,6 +467,8 @@ export class Controls {
   // Losing focus during a cutscene waits until the scene ends, then pauses only if focus is still gone.
   private pendingPause = false;
   private onBlur = (): void => {
+    // The title screen is already a menu; losing focus there must not turn it into the pause menu.
+    if (this.overlay.classList.contains("title")) return;
     if (document.querySelector("dialog.movie[open]")) this.pendingPause = true;
     else this.pause();
   };
@@ -502,7 +548,7 @@ export class Controls {
       KeyG: "grab",
       KeyF: "throw",
       KeyN: "note",
-      Tab: "notes",
+      Tab: "phone",
     };
     if (map[e.code]) this.pressed.add(map[e.code]);
     this.keys.add(e.code);

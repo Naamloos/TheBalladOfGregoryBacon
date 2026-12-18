@@ -102,7 +102,8 @@ export function openNotes(speak: (line: string) => void, snapshot?: Snapshot): v
     const meta = snapshot.day ? ` · Day ${snapshot.day}${snapshot.phase ? ` (${snapshot.phase})` : ''}` : '';
     context.textContent = `${snapshot.name} · ${snapshot.area} · ${snapshot.targetId}${meta}`;
   } else {
-    context.textContent = 'Review saved notes and export them as JSON.';
+    context.textContent =
+      'Notes collect object-specific feedback for further slopping. Leave one on any object, then review and export them here as JSON.';
     dialog.querySelector('.sn-label')!.remove();
     textarea.remove();
   }

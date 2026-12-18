@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import type { Prop } from './main';
 import type { startService } from './service';
 import {
   boss,
@@ -19,7 +18,7 @@ import { exhibits, exhibitText, favors, favorStep, invitation, type Favor } from
 import { briefing, hearing, epilogue, endingTitles } from './narrative';
 import { fieldStop, Fieldwork } from './fieldwork';
 import { Cinema, button } from './cinema';
-import { district, floor, type Box, type District } from './district';
+import { floor, type District } from './district';
 import { speak } from './tts';
 import { openChoice } from './talks';
 import { effect } from './effects';
@@ -47,15 +46,11 @@ export class Campaign {
   // After the decision the shift stays closed until the player walks into the restaurant.
   private awaitingShift = false;
   private doorNoticeAt = 0;
-  // House doors are open by day and shut at night, when deliveries use them.
-  private doors: Prop[] = [];
-  private leaves = new Map<number, THREE.Object3D>();
 
   constructor(
     readonly state: Progress,
     scene: THREE.Scene,
-    box: Box,
-    props: Map<number, Prop>,
+    town: District,
     private service: Service,
     private suspend: () => void,
     private warp: (x: number, y: number, z: number, yaw: number) => void,
@@ -63,14 +58,7 @@ export class Campaign {
     private say: (line: string) => void,
   ) {
     this.field = new Fieldwork(scene);
-    this.town = district(scene, box, service.portrait, props);
-    this.doors = [...props.values()].filter((item) => /^door-\d$/.test(item.id));
-    scene.traverse((node) => {
-      if (node.userData.houseDoor !== undefined) {
-        node.visible = false; // open by day
-        this.leaves.set(node.userData.houseDoor, node);
-      }
-    });
+    this.town = town;
     this.movie = new Cinema(this.town, () => {
       this.suspend();
       this.service.pause();
@@ -132,7 +120,9 @@ export class Campaign {
     const p = this.state;
     this.town.refresh(p);
     this.field.refresh(p, this.stop);
-    const dest = this.destination;
+    // Inside the destination building the contact stands at the resident's spot, so the resident is the one hidden.
+    const place = places[p.stage === 0 ? this.chapter.from : this.chapter.to];
+    const dest = this.destination ?? (p.room >= 0 && !p.ending && p.stage !== 2 && places[p.room] === place ? place : undefined);
     this.town.marker.visible = !!this.stop;
     if (this.stop)
       this.town.marker.position.set(this.stop.x, this.stop.action === 'jump' ? 2.7 : 1.35, this.stop.z);
@@ -237,6 +227,9 @@ export class Campaign {
   }
   private scene(title: string, lines: Line[], done: () => void, inside = false) {
     const d = this.destination ?? places[this.chapter.to];
+    // In a walk-in house the scene plays where the resident stands, so the backdrop is the room you are in.
+    const room = lines === opening ? undefined : this.town.spot(this.state.room);
+    inside &&= !room;
     this.panel.close();
     this.field.hide();
     this.service.setNpcsVisible(false);
@@ -245,8 +238,8 @@ export class Campaign {
     this.movie.play(
       title,
       lines,
-      inside ? 0 : d.x,
-      inside ? -5.95 : d.z,
+      room?.x ?? (inside ? 0 : d.x),
+      room?.z ?? (inside ? -5.95 : d.z),
       () => {
         this.refresh();
         this.service.setNpcsVisible(true);
@@ -254,7 +247,7 @@ export class Campaign {
         done();
       },
       inside,
-      !inside && facesBack(d),
+      room ? facesBack(places[this.state.room]) : !inside && facesBack(d),
     );
   }
   private decide() {
@@ -581,7 +574,7 @@ export class Campaign {
   contactHint(touch: boolean) {
     const p = this.state;
     const key = touch ? 'USE' : 'E';
-    const meeting = p.room >= 0 && !this.stop && this.destination === places[p.room];
+    const meeting = p.room >= 0 && p.stage !== 2 && !p.ending && places[p.room] === places[p.stage === 0 ? this.chapter.from : this.chapter.to];
     if (meeting) return key + ' • Meet ' + names[p.stage === 0 ? this.chapter.who : hosts[this.chapter.to]];
     return p.room >= 0 ? key + ' • Talk to ' + names[hosts[p.room]] : key + ' • Meet';
   }
@@ -603,12 +596,7 @@ export class Campaign {
       this.refresh();
       this.commit();
     }
-    this.doors.forEach((door, i) => {
-      const shut = this.shift.night && p.room !== i;
-      if (door.collider.isEnabled() !== shut) door.collider.setEnabled(shut);
-      const leaf = this.leaves.get(i);
-      if (leaf && leaf.visible !== shut) leaf.visible = shut;
-    });
+    this.town.tickDoors(this.shift.night, p.room);
     const flat = places[home];
     if (
       !p.purchases[0] &&

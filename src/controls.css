@@ -43,23 +43,9 @@
   opacity: 0.4;
   pointer-events: none;
 }
-/* Wide title screens show him whole, standing beside the card instead. */
-@media (min-width: 1000px) and (min-height: 520px) {
-  .slop-screen.title::after {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    right: 4vw;
-    bottom: 0;
-    height: min(90vh, (100vw - 640px) * 1.25);
-    aspect-ratio: 1122 / 1402;
-    background: url('/gregory-full.png') center bottom / contain no-repeat;
-    filter: drop-shadow(8px 8px 0 #17263b88);
-    pointer-events: none;
-  }
-  .slop-screen.title .slop-card::before {
-    display: none;
-  }
+/* On the title screen Gregory stands in the 3D scene (main.ts), so the card carries no bust. */
+.slop-screen.title .slop-card::before {
+  display: none;
 }
 .slop-kicker {
   margin: 0;

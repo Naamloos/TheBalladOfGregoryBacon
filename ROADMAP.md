@@ -83,3 +83,7 @@ Priority 6 v1 readiness pass written, awaiting playtest: landscape-phone/touch o
 
 Written for developer review: full morning story isolation, contextual soundtrack, six phone apps, expanded character arcs, branching objectives, interactive fieldwork and personalised closing scenes. Next, check saves made before and after the first meeting, automatic sleep, the transition to service, phone navigation on landscape touch screens and alternate story outcomes.
 Quest interaction fix written. Verify desktop and touch prop handling, contacts and shop access while service stays paused.
+
+## 2026-12-18 shop wares
+
+Shopkeeper counters with daily goods and permanent upgrades are written, awaiting playtest on desktop and touch. Check buying, redelivery, each upgrade's effect, and saves from before this change.

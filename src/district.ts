@@ -77,7 +77,7 @@ export function district(scene: THREE.Scene, box: Box, portrait: (i: number) => 
     const piece = (w - door) / 2;
     for (const side of [-1, 1])
       wall('front' + side, x + side * (door / 2 + piece / 2), h / 2, d / 2 - thick / 2, piece, h, thick);
-    wall('header', x, (2.6 + h) / 2, d / 2 - thick / 2, door, h - 2.6, thick);
+    wall('header', x, (2.8 + h) / 2, d / 2 - thick / 2, door, h - 2.8, thick);
     box(`district-${i}-ceiling`, name, x, 4.9, z, w - 2 * thick, 0.2, d - 2 * thick, 0xffebce);
     const floor = new THREE.Mesh(
       new THREE.BoxGeometry(w - 2 * thick, 0.1, d - 2 * thick),
@@ -120,7 +120,7 @@ export function district(scene: THREE.Scene, box: Box, portrait: (i: number) => 
           prop.mesh.visible = false;
           prop.collider.setEnabled(false);
         }
-      shell(i, x, z + 6, s, 9, 8, 5.2, 1.6);
+      shell(i, x, z + 6, s, 9, 8, 5.2, 1.8);
       return board(x, 3.2, z + 1.78, 3, true);
     }
     if (i === 5) return board(x, 3.8, z - 0.7, 5);
@@ -262,11 +262,31 @@ export function district(scene: THREE.Scene, box: Box, portrait: (i: number) => 
     const r = rooms.find((r) => r.i === i)!;
     return { x: r.x, z: r.z + r.s * 1.4, yaw: r.s > 0 ? Math.PI : 0 };
   }
+  // House doors are open by day and shut at night, when deliveries use them.
+  const doors = [...props.values()].filter((item) => /^door-\d$/.test(item.id));
+  const leaves = new Map<number, THREE.Object3D>();
+  scene.traverse((node) => {
+    if (node.userData.houseDoor !== undefined) {
+      node.visible = false;
+      leaves.set(node.userData.houseDoor, node);
+    }
+  });
+  function tickDoors(night: boolean, room: number) {
+    doors.forEach((door, i) => {
+      const shut = night && room !== i;
+      if (door.collider.isEnabled() !== shut) door.collider.setEnabled(shut);
+      const leaf = leaves.get(i);
+      if (leaf && leaf.visible !== shut) leaf.visible = shut;
+    });
+  }
+  // Story actors stay hidden until a scene or objective places them.
+  marker.visible = contact.visible = false;
+  cast.forEach((sprite) => (sprite.visible = false));
   // Where a building's resident stands, so the story contact can take their place instead of duplicating them.
   function spot(i: number) {
     const r = rooms.find((r) => r.i === i);
     return r && { x: r.x, z: r.z + r.s * (-r.d / 2 + 1.1) };
   }
-  return { refresh, marker, cast, contact, tenants, opponent, desk, set, roomAt, inside, spot };
+  return { refresh, marker, cast, contact, tenants, opponent, desk, set, roomAt, inside, spot, tickDoors };
 }
 export type District = ReturnType<typeof district>;

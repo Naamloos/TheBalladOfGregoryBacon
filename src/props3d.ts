@@ -665,7 +665,13 @@ export function houseDressing(wallColor: number, shutter: number, style: number)
   // Siding lines and trim run around the walls only, so the house is a hollow shell inside.
   const ring = (material: THREE.Material, y: number, width: number, height: number, depth: number) => {
     for (const side of [-1, 1]) {
-      b.add(cube, material, 0, y, side * (depth / 2 - 0.04), 0, 0, 0, width, height, 0.08);
+      const zEdge = side * (depth / 2 - 0.04);
+      // The front run is split around the 1.8 m doorway so no board crosses the opening.
+      if (side === 1 && y - height / 2 < 2.85) {
+        const run = width / 2 - 0.9;
+        for (const end of [-1, 1])
+          b.add(cube, material, end * (0.9 + run / 2), y, zEdge, 0, 0, 0, run, height, 0.08);
+      } else b.add(cube, material, 0, y, zEdge, 0, 0, 0, width, height, 0.08);
       b.add(cube, material, side * (width / 2 - 0.04), y, 0, 0, 0, 0, 0.08, height, depth);
     }
   };
@@ -720,23 +726,23 @@ export function houseDressing(wallColor: number, shutter: number, style: number)
   // The doorway is a frame. The door leaf is a separate group so Campaign can open it.
   const z = 4;
   const frame = std(0xf3ead5, 0.6);
-  for (const side of [-1, 1]) b.add(rbox(0.1, 2.45, 0.12, 0.03), frame, side * 0.75, 1.22, z + 0.05);
-  b.add(rbox(1.6, 0.1, 0.12, 0.03), frame, 0, 2.45, z + 0.05);
+  for (const side of [-1, 1]) b.add(rbox(0.14, 2.8, 0.14, 0.03), frame, side * 0.9, 1.4, z + 0.05);
+  b.add(rbox(1.94, 0.14, 0.14, 0.03), frame, 0, 2.8, z + 0.05);
   const leaf = new Batch();
-  // A closed leaf fills the whole 1.6 x 2.6 m doorway so no gap shows around it.
-  leaf.add(rbox(1.64, 2.64, 0.12, 0.03), std(0x5b3424, 0.7), 0, 1.31, z + 0.09);
+  // A closed leaf fills the whole 1.8 x 2.8 m doorway so no gap shows around it.
+  leaf.add(rbox(1.86, 2.84, 0.12, 0.03), std(0x5b3424, 0.7), 0, 1.4, z + 0.09);
   for (const [y, h, lit] of [[1.95, 0.8, true], [0.85, 0.95, false]] as const)
     for (const side of [-1, 1])
       leaf.add(
-        rbox(0.58, h, 0.04, 0.02),
+        rbox(0.68, h, 0.04, 0.02),
         lit ? std(0xffd697, 0.2, 0, 0xc98a2e, 0.8) : std(0x472617, 0.75),
-        side * 0.36,
+        side * 0.41,
         y,
         z + 0.17,
       );
-  leaf.add(ball(0.06, 10), std(0xd6a736, 0.25, 0.8), 0.62, 1.2, z + 0.21);
+  leaf.add(ball(0.06, 10), std(0xd6a736, 0.25, 0.8), 0.72, 1.2, z + 0.21);
   leaf.add(rbox(0.3, 0.04, 0.03, 0.01), std(0xd6a736, 0.25, 0.8), 0, 1.5, z + 0.17);
-  leaf.add(rbox(1.5, 0.18, 0.03, 0.01), std(0xd6a736, 0.25, 0.8), 0, 0.12, z + 0.17);
+  leaf.add(rbox(1.7, 0.18, 0.03, 0.01), std(0xd6a736, 0.25, 0.8), 0, 0.12, z + 0.17);
   const leafGroup = leaf.build();
   leafGroup.userData.houseDoor = style;
   // Numbered mail slots and lit porch lanterns.

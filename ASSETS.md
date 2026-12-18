@@ -103,3 +103,5 @@ Unmodified MP3s by [Kevin MacLeod](https://incompetech.com/music/royalty-free/li
 | Story | public/long-note-one.mp3 | [Long Note One](https://incompetech.com/music/royalty-free/mp3-royaltyfree/Long%20Note%20One.mp3) | USUAN1100418 |
 | Cinematics | public/darkest-child.mp3 | [Darkest Child](https://incompetech.com/music/royalty-free/mp3-royaltyfree/Darkest%20Child.mp3) | USUAN1100783 |
 | Combat | public/the-complex.mp3 | [The Complex](https://incompetech.com/music/royalty-free/mp3-royaltyfree/The%20Complex.mp3) | USUAN1300025 |
+
+Shop wares (src/wares.ts): 24 original procedural Three.js props (breads, safes, monitors, laundry gear, furniture) sold by the four back-road keepers. No external media.

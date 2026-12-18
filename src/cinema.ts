@@ -5,8 +5,9 @@ import { floor, type District } from './district';
 import { filmProp } from './filmProps';
 import { names, voices, opening, type FilmProp, type Line } from './chapters';
 
-export function button(label: string, run: () => void) {
+export function button(label: string, run: () => void, className = '') {
   const b = document.createElement('button');
+  b.className = className;
   b.textContent = label;
   b.onclick = run;
   return b;
@@ -80,8 +81,8 @@ export class Cinema {
     this.panel.replaceChildren(
       this.ticker,
       this.caption,
-      button('Next', () => this.next()),
-      button('Skip scene', this.finish),
+      button('Skip scene', this.finish, 'skip'),
+      button('Next', () => this.next(), 'next'),
     );
     this.panel.showModal();
     this.shot();

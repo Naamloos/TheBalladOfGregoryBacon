@@ -65,8 +65,8 @@
           z-index: 100;
           display: grid;
           place-items: center;
-          background: radial-gradient(ellipse at center, #252f40, #101722);
-          color: #17263b;
+          background: radial-gradient(ellipse at center, #1a2c44, #070d18);
+          color: #fff2cf;
           font-family: 'Luckiest Guy', Impact, sans-serif;
           transition: opacity 0.45s ease;
         }
@@ -78,30 +78,30 @@
           box-sizing: border-box;
           width: min(420px, calc(100vw - 32px));
           padding: 30px 34px 26px;
-          text-align: center;
-          background: #f4dfb6;
-          border: 5px solid #a72c25;
-          box-shadow: 10px 10px 0 #17263b;
-          transform: rotate(-1deg);
+          text-align: left;
+          background: linear-gradient(160deg, #182c44, #0e1a2c 65%);
+          border-left: 6px solid #f6ba41;
+          border-radius: 4px 16px 16px 4px;
+          box-shadow: 0 24px 60px #000b, inset 0 0 0 1px #ffffff1f;
         }
         #loading .kicker {
           margin: 0;
-          color: #a72c25;
-          font-size: 17px;
-          letter-spacing: 0.3em;
+          color: #f6ba41;
+          font-size: 15px;
+          letter-spacing: 0.4em;
         }
         #loading h1 {
           margin: 6px 0 22px;
-          color: #a72c25;
+          color: #fff2cf;
           font-size: clamp(34px, 9vw, 52px);
           line-height: 0.95;
           font-weight: 400;
-          text-shadow: 3px 3px #e6ad3d;
+          text-shadow: 0 3px 0 #a72c25;
         }
         #loading .track {
-          height: 18px;
-          border: 3px solid #17263b;
-          background: #fff4d8;
+          height: 10px;
+          border-radius: 5px;
+          background: #ffffff1f;
           overflow: hidden;
         }
         #loading [data-bar] {
@@ -109,7 +109,7 @@
           height: 100%;
           width: calc(var(--progress) * 100%);
           background:
-            repeating-linear-gradient(-45deg, #0000 0 10px, #ffffff40 10px 20px), #e6ad3d;
+            repeating-linear-gradient(-45deg, #0000 0 10px, #ffffff40 10px 20px), #f6ba41;
           background-size: 28px 28px, auto;
           transition: width 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
           animation: loading-stripes 0.9s linear infinite;
@@ -117,7 +117,10 @@
         #loading p[data-status] {
           min-height: 1.3em;
           margin: 14px 0 0;
-          font: 700 14px Commissioner, Arial, sans-serif;
+          color: #fff2cfb3;
+          font: 700 13px Commissioner, Arial, sans-serif;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
         }
         @keyframes loading-stripes {
           to {

@@ -348,7 +348,8 @@ export function openPhone(panel: HTMLDialogElement, data: PhoneData) {
   home();
   if (!panel.open) panel.showModal();
   panel.onkeydown = (e) => {
-    if (!e.repeat && e.code === 'KeyP' && !(e.target instanceof HTMLInputElement)) close();
+    if (e.code === 'Tab') e.preventDefault();
+    if (!e.repeat && (e.code === 'KeyP' || e.code === 'Tab') && !(e.target instanceof HTMLInputElement)) close();
   };
   panel.onclose = () => {
     panel.onkeydown = null;

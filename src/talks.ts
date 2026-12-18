@@ -578,12 +578,16 @@ type Options = {
   // A topic was heard; the key identifies it for the save.
   heard: (key: string) => void;
   closed: () => void;
+  // An optional last topic that closes the panel and then runs, such as a shopkeeper's wares.
+  extra?: [label: string, run: () => void];
 };
 
 // An optional chat with a townsperson.
 export function openTalk(tree: Talk, o: Options) {
   const who = speakers[o.id];
   const p = panel('');
+  // The Goodbye topic closes the conversation; Escape still works on desktop.
+  p.dialog.querySelector<HTMLElement>('header button')!.hidden = true;
   const say = (text: string) =>
     chunks(text).map((line): Message => ({ who: who.name, text: line, voice: who.voice }));
   const keyOf = (i: number) => o.id + '#' + o.chapter + '#' + i;
@@ -599,6 +603,17 @@ export function openTalk(tree: Talk, o: Options) {
       };
       return button;
     });
+    if (o.extra) {
+      const [label, run] = o.extra;
+      const shop = document.createElement('button');
+      shop.type = 'button';
+      shop.textContent = topics.length + 1 + '. ' + label;
+      shop.onclick = () => {
+        p.dialog.addEventListener('close', run, { once: true });
+        p.dialog.close();
+      };
+      topics.push(shop);
+    }
     const bye = document.createElement('button');
     bye.textContent = 'Goodbye';
     bye.className = 'bye';

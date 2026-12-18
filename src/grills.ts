@@ -3,6 +3,8 @@ import { plan } from './layout';
 import { ingredients, recipe, dishes, missingParts } from './menu';
 import type { Prop } from './main';
 
+// Cooking time in seconds. The Overclocked grills upgrade (Bait & Bytes) shortens it.
+export const grillTuning = { cookTime: 2.4 };
 export function place(item: Prop) {
   const body = item.body!;
   body.setEnabled(true);
@@ -104,7 +106,7 @@ export class Grill {
     this.arrange();
   }
   cook() {
-    this.remaining = 2.4;
+    this.remaining = grillTuning.cookTime;
     this.steam.visible = true;
   }
   finish() {

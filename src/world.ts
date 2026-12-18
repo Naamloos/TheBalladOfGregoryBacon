@@ -961,7 +961,7 @@ export function buildWorld(
     const doorZ = h.z - h.side * 4.05;
     box('house-' + i, h.name, h.x, 2.6, h.z, 9, 5.2, 8, h.color, false, 'Somebody lives here. Allegedly.');
     place(houseDressing(h.color, [0x365466, 0x924136, 0x533955, 0x31584c, 0x315378][i], i), h.x, 0, h.z, h.side < 0 ? 0 : Math.PI);
-    hide(box('door-' + i, 'Front door · ' + h.name, h.x, 1.15, doorZ, 1.3, 2.3, 0.2, 0x5b3424));
+    hide(box('door-' + i, 'Front door · ' + h.name, h.x, 1.4, doorZ, 1.8, 2.8, 0.2, 0x5b3424));
     box('doormat-' + i, 'Doormat', h.x, 0.04, doorZ - h.side * 0.9, 1.8, 0.08, 0.9, red);
     const roadEdge = 41.5;
     const pathStart = doorZ - h.side * 1.35;
@@ -983,8 +983,13 @@ export function buildWorld(
   // Shrubs in the gaps between houses.
   if (plan.houses.length) {
     const rowZ = plan.houses[0].z;
-    for (const [n, gx] of [-32, -16, 0, 16, 32].entries())
-      for (let k = 0; k < 3; k++) bush(gx + (k - 1) * 1.5, rowZ + (k % 2 ? 1.6 : -1.4), 0.55 + 0.1 * ((n + k) % 3), n * 3 + k);
+    for (const [n, gx] of [-24, -8, 8, 24].entries())
+      for (let k = 0; k < 3; k++) {
+        const x = gx + (k - 1) * 1.5, z = rowZ + (k % 2 ? 1.6 : -1.4);
+        // Houses are walk-in shells, so a shrub must not sit inside any of them.
+        if (plan.houses.some((h) => Math.abs(x - h.x) < 5.6 && Math.abs(z - h.z) < 5)) continue;
+        bush(x, z, 0.55 + 0.1 * ((n + k) % 3), n * 3 + k);
+      }
   }
   scene.add(shrubs.build());
   // A continuous collider behind each timber fence keeps the rails from snagging the player.

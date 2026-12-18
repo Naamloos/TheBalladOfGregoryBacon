@@ -9,7 +9,8 @@ import { Controls } from './controls';
 import { buildWorld } from './world';
 import { addSwingDoor } from './door';
 import { titleTheme } from './jukebox';
-import { junk, junkById, junkDrop, bagModel } from './junk';
+import { junkDrop, bagModel } from './junk';
+import { goods, goodsById } from './wares';
 import { openNotes } from './notes';
 import { startService } from './service';
 import { finish, textureScene } from './surfaces';
@@ -23,10 +24,13 @@ import { loadingStep, loadingDone } from './loading';
 import { chapters as legacyChapters } from './story';
 import { chapters, newProgress } from './chapters';
 import { Campaign } from './campaign';
+import { district } from './district';
+import { texture } from './menu';
 import './game.css';
 import './shift.css';
 import './ui.css';
 import './menu.css';
+import './hud.css';
 
 let campaign: Campaign | undefined;
 
@@ -71,16 +75,35 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 scene.fog = new THREE.Fog(0xffe2bf, mobile ? 18 : 22, mobile ? 46 : 61);
 const camera = new THREE.PerspectiveCamera(76, 1, 0.035, mobile ? 52 : 90);
 const titleCamera = new THREE.PerspectiveCamera(64, 1, 0.1, 105);
-const titleTarget = new THREE.Vector3(0, 3.8, 8);
-const titleRadius = mobile ? 25 : 28;
+// Title shot: a low camera in the parking lot looks up at Gregory with the lit roof sign behind him.
+// The camera drifts side to side and his figure turns to face it, so the shot keeps its depth.
+const titleStage = new THREE.Group();
+const mogul = new THREE.Mesh(
+  new THREE.PlaneGeometry(1, 1),
+  new THREE.MeshBasicMaterial({ map: texture('gregory-full'), transparent: true, alphaTest: 0.6, side: THREE.DoubleSide, color: 0xf2e6d6 }),
+);
+const mogulShadow = new THREE.Mesh(
+  new THREE.CircleGeometry(1, 24),
+  new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.32, depthWrite: false }),
+);
+mogulShadow.rotation.x = -Math.PI / 2;
+mogulShadow.scale.set(1.5, 0.55, 1);
+titleStage.add(mogulShadow, mogul);
+scene.add(titleStage);
+const titleTarget = new THREE.Vector3();
+let narrowTitle = false;
 function updateTitleCamera(elapsedSeconds: number) {
-  const angle = reducedMotion ? 0 : elapsedSeconds * 0.11;
-  titleCamera.position.set(
-    titleTarget.x + Math.sin(angle) * titleRadius,
-    10.8 - Math.cos(angle) * 2.6,
-    titleTarget.z + Math.cos(angle) * titleRadius,
-  );
+  const height = narrowTitle ? 3.3 : 4.2;
+  const gx = narrowTitle ? 0 : 5.2;
+  mogul.scale.set(height * 0.8, height, 1);
+  mogul.position.set(gx, height / 2, 24.6);
+  mogulShadow.position.set(gx, 0.06, 24.6);
+  const sway = reducedMotion ? 0 : Math.sin(elapsedSeconds * 0.17);
+  const bob = reducedMotion ? 0 : Math.sin(elapsedSeconds * 0.11);
+  titleCamera.position.set(gx - (narrowTitle ? 1.2 : 4.6) + sway * (narrowTitle ? 0.9 : 3), 1.35 + bob * 0.25, 32.5 + bob * 0.6);
+  titleTarget.set(gx - (narrowTitle ? 0.2 : 3) + sway * 0.8, narrowTitle ? 4.4 : 4.1, 20);
   titleCamera.lookAt(titleTarget);
+  mogul.rotation.y = Math.atan2(titleCamera.position.x - gx, titleCamera.position.z - 24.6);
 }
 let title = true;
 let titleTime = 0;
@@ -110,8 +133,10 @@ const maxRatio = Math.min(devicePixelRatio, mobile ? 1 : 1.5);
 const minScale = mobile ? 0.5 : 0.7;
 let renderScale = 1;
 function resize() {
-  const offset = innerWidth <= 700 ? 0 : Math.min(innerWidth * 0.26, 230 + innerWidth * 0.035);
-  titleCamera.setViewOffset(innerWidth, innerHeight, -offset, 0, innerWidth, innerHeight);
+  narrowTitle = innerWidth <= 700;
+  // Wide screens slide the shot right of the menu; phones lift it above the menu stack.
+  const offset = narrowTitle ? 0 : Math.min(innerWidth * 0.26, 230 + innerWidth * 0.035);
+  titleCamera.setViewOffset(innerWidth, innerHeight, -offset, narrowTitle ? innerHeight * 0.2 : 0, innerWidth, innerHeight);
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
   renderer.setPixelRatio(maxRatio * renderScale);
@@ -176,7 +201,7 @@ function box(
   mesh.receiveShadow = true;
   mesh.castShadow = h > 0.08;
   scene.add(mesh);
-  const toy = junkById.get(id);
+  const toy = goodsById.get(id);
   const shape =
     id === 'eyeball' || toy?.shape === 'ball'
       ? R.ColliderDesc.ball(w / 2)
@@ -240,7 +265,7 @@ for (const i of plan.houses.keys()) {
   mesh.visible = false;
 }
 // Payphone junk: one dormant body per catalogue item, home at the courier drop spot.
-for (const [i, toy] of junk.entries()) {
+for (const [i, toy] of goods.entries()) {
   const [w, h, d] = toy.size;
   const { x, y, z } = junkDrop;
   const mesh = box(toy.id, toy.name, x, y + i * 0.01, z, w, h, d, 0xffffff, true, toy.pitch);
@@ -549,7 +574,8 @@ function simulate() {
     motor.computedGrounded() &&
     Math.abs(foot.y - height - 0.82) < 0.065 &&
     plan.booths.some(({ x, z }) => Math.abs(foot.x - x) < 1.07 && Math.abs(foot.z - z - 1) < 0.62);
-  campaign?.tick(step,camera);
+  if (campaign) campaign.tick(step,camera);
+  else town.tickDoors(service.shift.night, town.roomAt(camera.position.x, camera.position.y, camera.position.z));
   if (!campaign?.modal) service.tick(step, camera, held, onTable, height === low, vertical > 0);
 }
 
@@ -826,6 +852,9 @@ controls.onUnstuck = () => {
   say('Moved back behind the restaurant.');
 };
 const saveShift = shiftSave.save;
+// The same open buildings exist in every mode. Endless gets them with the flat unlocked and no story state.
+const town = district(scene, box, service.portrait, props);
+town.refresh({ ...newProgress(), purchases: Array<boolean>(7).fill(true) });
 controls.titleFor(
   shiftSave.endlessDay,
   shiftSave.inTutorial,
@@ -838,6 +867,7 @@ controls.titleFor(
 // Continue restores the save; New game and Tutorial keep the untouched world loaded with the page.
 controls.onStart = (mode, kind) => {
   title = false;
+  titleStage.visible = false;
   service.setNpcsVisible(true);
   theme.stop();
   const story = shiftSave.begin(kind, mode !== 'continue');
@@ -846,7 +876,7 @@ controls.onStart = (mode, kind) => {
     if (story && !('votes' in story)) service.beginCareer(story);
     else {
       controls.rightClick = 'right';
-      campaign = new Campaign(story ?? newProgress(),scene,box,props,service,controls.suspend,
+      campaign = new Campaign(story ?? newProgress(),scene,town,service,controls.suspend,
         (x,y,z,yaw)=>{
           held=undefined;
           vertical=jumpQueue=grace=0;

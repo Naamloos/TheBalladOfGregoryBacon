@@ -2,7 +2,7 @@ import type { Prop } from './main';
 import type { startService } from './service';
 import { people } from './customers';
 import { plan } from './layout';
-import { junkById } from './junk';
+import { goodsById, upgradeIds } from './wares';
 import { tutorialSteps } from './tutorial';
 import { dishes, ingredients, requests } from './menu';
 import { validProgress, type Progress } from './chapters';
@@ -107,7 +107,8 @@ function valid(value: Save, initial: Save) {
     s.shift.lunchPay >= 0 &&
     s.shift.dinnerStreaks >= 0 &&
     s.shift.dinnerPay >= 0 &&
-    s.owned.every((id) => typeof id === 'string' && junkById.has(id)) &&
+    s.owned.every((id) => typeof id === 'string' && goodsById.has(id)) &&
+    s.upgrades.every((id) => typeof id === 'string' && upgradeIds.has(id)) &&
     Object.values(s.stock).every((n) => Number.isSafeInteger(n) && n >= 0) &&
     value.bodies.every((body, i) => body.id === initial.bodies[i].id) &&
     (value.player.height === 0.9 || value.player.height === 0.54) &&
@@ -154,6 +155,14 @@ export function localShift(
       if (slot.last !== null) {
         const { story, ...parsed } = JSON.parse(slot.last);
         // Backfill daily rush recap counters so saves from before the recap stay valid.
+        // Shop goods add dormant bodies and upgrades; reorder older saves onto the current body list.
+        if (parsed?.game && !Array.isArray(parsed.game.upgrades)) parsed.game.upgrades = [];
+        if (Array.isArray(parsed?.bodies)) {
+          const current = snapshot().bodies;
+          const saved = new Map<string, unknown>(parsed.bodies.map((b: { id: string }) => [b.id, b]));
+          if (current.some((b) => !saved.has(b.id)))
+            parsed.bodies = current.map((b) => saved.get(b.id) ?? b);
+        }
         const savedShift = parsed?.game?.shift;
         if (savedShift && typeof savedShift === 'object') {
           for (const field of ['bestCombo', 'lunchServed', 'lunchPay', 'dinnerStreaks', 'dinnerPay'] as const) {

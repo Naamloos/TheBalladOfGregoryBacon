@@ -9,7 +9,7 @@ import { purchase } from './supplies';
 import { plan } from './layout';
 import { hosts } from './chapters';
 import { Shift, dinnerBonus, dinnerGoal, lunchBonus } from './shift';
-import { Grill, place, hide, names } from './grills';
+import { Grill, place, hide, names, grillTuning } from './grills';
 import { jukebox } from './jukebox';
 import { phrase } from './phrases';
 import { Tutorial } from './tutorial';
@@ -17,9 +17,10 @@ import { Story, type StoryState } from './story';
 import { openCall, openTalk, talkFor } from './talks';
 import { payphoneSpot } from './world';
 import { visitors } from './visitors';
-import { openShop, junkById, type Junk } from './junk';
+import { openShop, type Junk } from './junk';
+import { goodsById, openWares, upgradeIds, type Upgrade } from './wares';
 import { pauseAmbience, playMechanical, resumeAmbience, updateAmbience } from './ambience';
-import { shopController } from './shops';
+import { shopController, shopkeepers } from './shops';
 import { fixtureController, iceVendingDrop, waterKioskSpot } from './fixtures';
 import type { WorldRig } from './world';
 
@@ -51,6 +52,10 @@ export function startService(
   orders.seated = guests.seated;
   // Payphone purchases still in the world, and the Gregory Bacon and IRS visits.
   const owned = new Set<string>();
+  const upgrades = new Set<string>();
+  function applyUpgrades() {
+    grillTuning.cookTime = upgrades.has('up-bytes-grills') ? 1.8 : 2.4;
+  }
   const stock = new Map(Object.keys(ingredients).map((id) => [id, 3]));
   const shift = new Shift();
   let campaign: import('./campaign').Campaign | undefined;
@@ -89,7 +94,7 @@ export function startService(
       if (!id) return '';
       owned.delete(id);
       hide(byId.get(id)!);
-      return junkById.get(id)!.name;
+      return goodsById.get(id)!.name;
     },
     mealParts(item) {
       const meal = batchOf(item);
@@ -128,6 +133,8 @@ export function startService(
     effect: (name) => effect(name, true),
     returnProp: (item) => place(item),
     renderShift: () => shift.render(),
+    has: (id) => upgrades.has(id),
+    talk: (keeper) => talkTo(keeper),
   });
   function notifyRoom(reason: 'lights-off' | 'lights-on' | 'bell' | 'bell-spam') {
     if (reaction > 0) return;
@@ -176,6 +183,15 @@ export function startService(
     renderShift: () => shift.render(),
     notifyRoom,
   });
+  function buyUpgrade(item: Upgrade) {
+    if (upgrades.has(item.id)) return;
+    shift.personal += item.price;
+    upgrades.add(item.id);
+    applyUpgrades();
+    shift.render();
+    effect('wow', true);
+    say(item.name + ' installed.');
+  }
   function buyJunk(item: Junk) {
     if (!owned.has(item.id)) {
       shift.personal += item.price;
@@ -537,8 +553,24 @@ export function startService(
   }
   // Career only: open the conversation panel for a character. False means the old behaviour.
   // The legacy payphone drives Classic. Campaign keeps the optional town conversations.
+  function browseWares(keeper: string) {
+    const spec = shopkeepers.find((k) => k.id === keeper)!;
+    pause();
+    openWares({
+      keeper,
+      shop: spec.shop,
+      day: shift.day,
+      balance: shift.balance,
+      owned,
+      installed: upgrades,
+      buyGood: buyJunk,
+      buyUpgrade,
+      greet: () => speak('Take a look at the counter.', spec.voice, spec.name),
+    });
+  }
   function talkTo(id: string) {
-    if (!story.waiting && !campaign) return false;
+    const keeper = shopkeepers.some((k) => k.id === id);
+    if (!story.waiting && !campaign && !keeper) return false;
     if (id === 'payphone') {
       if (!story.call.length) story.answered();
       else {
@@ -550,14 +582,15 @@ export function startService(
     const tree = talkFor(id, campaign?.state.chapter ?? story.chapter);
     if (!tree) return false;
     pause();
-    const seen = campaign ? new Set(campaign.state.seen) : story.seen;
+    const seen = campaign ? new Set(campaign.state.seen) : story.waiting ? story.seen : new Set<string>();
     openTalk(tree, {
       id,
       chapter: Math.min(campaign?.state.chapter ?? story.chapter, 5),
       seen,
       speak,
+      extra: keeper ? ['Browse the counter', () => browseWares(id)] : undefined,
       heard: (key) => {
-        if (!campaign) return story.heard(key);
+        if (!campaign) return story.waiting ? story.heard(key) : undefined;
         campaign.heard(key, id);
         seen.add(key);
       },
@@ -622,11 +655,12 @@ export function startService(
         stock,
         shift.balance,
         (cart, cost) => {
-          shift.expenses += cost;
+          const paid = upgrades.has('up-bank-credit') ? Math.ceil(cost * 0.85) : cost;
+          shift.expenses += paid;
           for (const [key, n] of cart) stock.set(key, stock.get(key)! + n);
           recall();
           ticket();
-          say(cost ? 'Delivery received. ' + cost + ' dollars charged.' : 'Everything is back on the bench.');
+          say(cost ? 'Delivery received. ' + paid + ' dollars charged' + (paid < cost ? ' (credit line discount).' : '.') : 'Everything is back on the bench.');
         },
         say,
       );
@@ -1049,6 +1083,7 @@ export function startService(
       diners: guests.snapshot(maps),
       deliveries: deliveries.map((d) => ({ ...d })),
       owned: [...owned],
+      upgrades: [...upgrades],
       tutorial: tutorial ? tutorial.step : -1,
     };
   }
@@ -1075,6 +1110,9 @@ export function startService(
     });
     guests.restore(data.diners, maps);
     deliveries = data.deliveries.map((d) => ({ ...d }));
+    upgrades.clear();
+    for (const id of data.upgrades) if (upgradeIds.has(id)) upgrades.add(id);
+    applyUpgrades();
     if (data.tutorial >= 0) beginTutorial(data.tutorial);
     owned.clear();
     for (const id of data.owned) {

@@ -718,3 +718,43 @@ Give the remaining townsfolk and residents story roles or cameos where chapters 
 ## 2026-12-18 — Open-building fixes and foliage
 
 The story contact now stands inside the building where the player meets them and hides that room's resident (campaign.ts refresh, district.spot), so nobody appears twice. Interior furnishings take a centre offset so both side exhibits fit inside narrower rooms (architecture.furnishings X, district shell). House door leaves are hidden by default (open by day) and the closed leaf now fills the whole 1.6 x 2.6 m doorway. Night delivery customers are the house's resident (service.ts uses chapters.hosts). Added merged, collider-free shrubs and flower clumps around trees and between houses (world.ts). No dependencies. Validation: campaign loads with no console errors; the interiors, doors at night, foliage placement and the contact swap were not viewed in play, and nothing was built or type-checked. Next: walk every building, check a night delivery, and tune foliage density.
+
+## 2026-12-18 — Story buildings in Endless
+
+main.ts now builds the district once at startup (district.ts) and passes it to Campaign, so the four district buildings, the open houses, their residents and the flat exist in every mode. Endless refreshes the town with a fresh Progress and the flat unlocked, and drives night door leaves and colliders through the new town.tickDoors. Story actors (marker, contact, cast) start hidden. Endless residents are scenery only; desk, exhibit and conversation interactions remain Campaign mechanics. No dependencies. Validation: Endless loads with no console errors and the restaurant view is intact; the buildings were not walked in Endless, nothing built or type-checked. Next: walk Endless interiors, test a night delivery there, decide whether residents should talk in Endless.
+
+## 2026-12-18 — Shop wares and upgrades
+
+Back-road keepers now sell. Shopping is a dialog option: E on a keeper or counter opens their talk panel (talks.ts gained an optional extra topic), and Browse the counter opens the buy panel with five goods per shop rotating by day (24 new physical props: bread, safes, CRTs, laundry gear, armchairs, desks) plus six one-time upgrades (bun contract, Gravy Gold, wholesale credit line, overclocked grills, parts bench, coin-op rewiring). Goods arrive at the payphone drop; owned items redeliver free. Files: src/wares.ts (new), shops.ts, service.ts, junk.ts, grills.ts, main.ts, save.ts, plus SPEC, ARCHITECTURE, ASSETS, ROADMAP. No dependencies. Saves: new `upgrades` list and a body reorder in save.ts keep older saves loading. Validation: not run; source only, runtime unconfirmed. Blockers: none known. Next proposed scope: playtest purchases and upgrades on desktop and touch, then tune prices.
+
+## 2026-12-18 — Game-style title screen, open-air menus, cast rail
+
+Dropped the pasted Gregory PNG. The title is now a low camera in the parking lot (main.ts updateTitleCamera) that drifts side to side, with a yaw-billboarded Gregory cutout and blob shadow standing beside the roof sign (titleStage, hidden on start). Menu rewritten in menu.css as type-only rows on a scrim: gold angled Campaign slab, glass Endless slab, red NEW tags, text links for Settings/How to play/Cast/Credits, staggered entrance and a logo shine (off under reduced motion). The tagline is removed. Arrow keys move through menu rows (controls.ts); key hints show on desktop only. Sub pages and the pause menu lost their navy slab and use the same open-air style, with Resume as the gold row. The cast page is a horizontal rail of tall cards (cast.css) that scrolls with the wheel, mouse drag, swipe or arrow keys. Fixed: losing window focus on the title screen no longer switches it to the pause menu (controls.ts onBlur). No dependencies. Validation: title, settings and cast viewed in the browser at 1440x810 and a phone width, blur and drag checked by script; the pause menu, How to play, Credits and touch swipe on the cast were not viewed, and nothing was built or type-checked. Next: view the pause menu and the remaining sub pages, and check landscape phones.
+
+## 2026-12-18 — House siding no longer crosses the doorway
+
+The front siding boards and baseboard in houseDressing (src/props3d.ts) were full-width, so they showed through the open door. The front run is now split around the 1.6 m doorway for rows below the door header. Files: src/props3d.ts. No dependencies. Validation: not run; source only, runtime unconfirmed. Next: look at an open house door in game and check the porch-side baseboard.
+
+## 2026-12-18 — In-game UI matches the new menus
+
+Removed scroll snapping from the cast rail so dragging no longer jumps. Added src/hud.css (loaded after menu.css) to reskin the in-game interface in the title's language: navy glass with gold rails and angled corners for the money chip, prompt, caption, compass, objectives and tutorial; dark order tickets with a gold number and timer strip instead of torn paper; one shared navy dialog style for the supplier, ledger, conversations, notes and radio handset, with glass buttons and a gold slab for the primary action; round glass touch keys. The loading card in index.html now uses the same palette. The pause menu lost its ghost bust and Resume is a full-size gold slab. The in-game phone (mobile-os) keeps its realistic smartphone look. No layout rules changed. No dependencies. Validation: HUD and tickets viewed in Endless at 1024x768, notes and the pause menu viewed, a mock conversation panel viewed; the supplier and ledger dialogs, campaign story panel, tutorial, touch controls and small phone widths were not viewed, and nothing was built or type-checked. Next: open the supplier and ledger, a campaign conversation and the tutorial, and check touch controls on a phone.
+
+## 2026-12-18 — Bigger house doors
+
+House doorways widened to 1.8 x 2.8 m (district.ts shell and header, world.ts night collider) and the frame, leaf, panels and siding gap in props3d.ts houseDressing resized to match, with the frame overlapping the wall edge so no gap shows. No dependencies. Validation: not run; source only, runtime unconfirmed. Next: view an open and a shut house door in game.
+
+## 2026-12-18 — Story contact shown inside their building
+
+Inside a building, Campaign.destination is empty, so refresh hid the story contact and left the resident showing. Randall's own house showed the resident Randall instead of the story one. refresh and contactHint now treat the building you stand in as the meeting place when it is the chapter's destination, so the contact replaces the resident. Files: src/campaign.ts. No dependencies. Validation: not run; source only, runtime unconfirmed. Next: walk into Randall's house in chapter 1 and meet him.
+
+## 2026-12-18 — Cutscene staging in houses and themed cutscene buttons
+
+Scenes started while standing in a walk-in house now play at the resident's spot in that room (campaign.ts scene, using town.spot), so the backdrop matches where you talked. The old suite staging remains for non-house buildings and the opening. Cinema buttons (cinema.ts button gained a class) are restyled in hud.css: gold angled Next slab, quiet glass Skip, 44 px tall, Luckiest Guy type. Files: src/campaign.ts, src/cinema.ts, src/hud.css. No dependencies. Validation: not run; source only, runtime unconfirmed. Next: view a house scene and a bank scene, check camera clearance in portrait.
+
+## 2026-12-18 — Tab opens the phone
+
+Tab now opens the phone (controls.ts) and closes it again (phone.ts), like P. Notes stay on N and the title-screen Notes button. How to play text updated and the touch bar's P key is labelled PHONE. Files: src/controls.ts, src/phone.ts. No dependencies. Validation: not run; source only, runtime unconfirmed. Next: press Tab in game, with the phone open and closed.
+
+## 2026-12-18 — No shrubs inside houses
+
+The "shrubs between houses" in world.ts were centred on the house x positions (-32, -16, 0, 16, 32), so they grew inside the now walk-in houses. They now sit at the real gaps (-24, -8, 8, 24) and skip any spot inside a house footprint. Files: src/world.ts. No dependencies. Validation: not run; source only, runtime unconfirmed. Next: walk through each house to confirm nothing green remains inside.

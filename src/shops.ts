@@ -465,6 +465,8 @@ type ShopContext = {
   effect: (name: 'angry' | 'wow' | 'shock' | 'boom' | 'sad') => void;
   returnProp: (item: Prop) => void;
   renderShift: () => void;
+  has: (upgrade: string) => boolean;
+  talk: (keeper: string) => void;
 };
 
 const sockBulletins = [
@@ -571,10 +573,10 @@ export function shopController(
     if (id === 'shopkeeper-loaf' && held?.id === 'bun') {
       ctx.returnProp(held);
       if (!claimed.has('loaf-bun')) {
-        award('loaf-bun', 8);
+        award('loaf-bun', ctx.has('up-loaf-contract') ? 12 : 8);
         ctx.dialogue(
           k.spec.name,
-          'Suspiciously spherical. Zero artisanal trauma. Here is eight dollars to take this bun back to your branch.',
+          'Suspiciously spherical. Zero artisanal trauma. Here is your disposal fee for taking this bun back to your branch.',
           k.spec.voice,
         );
       } else {
@@ -589,12 +591,12 @@ export function shopController(
     if (id === 'shopkeeper-bytes' && (held?.id === 'battery' || held?.id === 'eyeball')) {
       ctx.returnProp(held);
       if (!claimed.has('bytes-part')) {
-        award('bytes-part', 10);
+        award('bytes-part', ctx.has('up-bytes-bench') ? 15 : 10);
         ctx.dialogue(
           k.spec.name,
           held.id === 'battery'
-            ? 'Clean twelve-volt power for the worm cooler. Ten dollars for the consultation, and you can keep the battery.'
-            : 'Remarkable optical clarity. Fits right on the bait shelf. Here is ten dollars for the specimen inspection.',
+            ? 'Clean twelve-volt power for the worm cooler. Here is the consultation fee, and you can keep the battery.'
+            : 'Remarkable optical clarity. Fits right on the bait shelf. Here is the specimen inspection fee.',
           k.spec.voice,
         );
       } else {
@@ -609,10 +611,10 @@ export function shopController(
     if (id === 'shopkeeper-suds' && (held?.id === 'soap' || held?.id === 'sponge')) {
       ctx.returnProp(held);
       if (!claimed.has('suds-clean')) {
-        award('suds-clean', 8);
+        award('suds-clean', ctx.has('up-suds-coins') ? 12 : 8);
         ctx.dialogue(
           k.spec.name,
-          'Industrial restaurant grade. Exactly what Machine Three needs. Take eight dollars for letting me copy the label.',
+          'Industrial restaurant grade. Exactly what Machine Three needs. Take this fee for letting me copy the label.',
           k.spec.voice,
         );
       } else {
@@ -624,8 +626,7 @@ export function shopController(
       }
       return true;
     }
-    const line = k.spec.talk[k.line++ % k.spec.talk.length];
-    ctx.dialogue(k.spec.name, line, k.spec.voice);
+    ctx.talk(id);
     return false;
   }
 
@@ -671,9 +672,9 @@ export function shopController(
       );
     } else if (id === 'bank-atm') {
       if (!claimed.has('bank-dividend')) {
-        award('bank-dividend', 10);
+        award('bank-dividend', ctx.has('up-bank-gold') ? 15 : 10);
         ctx.say(
-          'Gravy Bank ATM: Collected daily $10 Municipal Gravy Dividend. Balance: $' +
+          'Gravy Bank ATM: Collected daily $' + (ctx.has('up-bank-gold') ? 15 : 10) + ' Municipal Gravy Dividend. Balance: $' +
             ctx.shift.balance +
             ' · Tax owed: $' +
             Math.ceil(ctx.shift.taxOwed) +
@@ -715,8 +716,9 @@ export function shopController(
       washerRunning = !washerRunning;
       playMechanical('clunk');
       if (!claimed.has('suds-change')) {
-        award('suds-change', 4);
-        ctx.say('Nudged Washer #3. It coughed up $4 in forgotten pocket change.');
+        const change = ctx.has('up-suds-coins') ? 8 : 4;
+        award('suds-change', change);
+        ctx.say('Nudged Washer #3. It coughed up $' + change + ' in forgotten pocket change.');
       } else {
         ctx.say(washerRunning ? 'Washer #3 resumed its violent spin cycle.' : 'Washer #3 paused. The building stopped shaking.');
       }
@@ -760,18 +762,18 @@ export function shopController(
   function hint(id: string, held?: Prop) {
     const k = shopkeeperById.get(id);
     if (k) {
-      if (id === 'shopkeeper-loaf' && held?.id === 'bun') return 'Show bun to Arthur Crumb (+$8)';
+      if (id === 'shopkeeper-loaf' && held?.id === 'bun') return 'Show bun to Arthur Crumb (+$' + (ctx.has('up-loaf-contract') ? 12 : 8) + ')';
       if (id === 'shopkeeper-bytes' && (held?.id === 'battery' || held?.id === 'eyeball'))
-        return 'Inspect ' + held.name + ' with Chipper (+$10)';
+        return 'Inspect ' + held.name + ' with Chipper (+$' + (ctx.has('up-bytes-bench') ? 15 : 10) + ')';
       if (id === 'shopkeeper-suds' && (held?.id === 'soap' || held?.id === 'sponge'))
-        return 'Share ' + held.name + ' with Dorothy (+$8)';
+        return 'Share ' + held.name + ' with Dorothy (+$' + (ctx.has('up-suds-coins') ? 12 : 8) + ')';
       return 'Talk to ' + k.name;
     }
     if (id === 'loaf-oven') return 'Check deck oven';
     if (id === 'loaf-vat') return 'Inspect Mother #4 starter';
     if (id === 'loaf-slicer') return 'Check bread slicer';
     if (id === 'loaf-counter') return 'Inspect dense loaves';
-    if (id === 'bank-atm') return claimed.has('bank-dividend') ? 'Check account balance' : 'Collect $10 gravy dividend';
+    if (id === 'bank-atm') return claimed.has('bank-dividend') ? 'Check account balance' : 'Collect $' + (ctx.has('up-bank-gold') ? 15 : 10) + ' gravy dividend';
     if (id === 'bank-vault') return 'Spin Gravy Vault wheel';
     if (id === 'bank-pen') return 'Borrow bank pen';
     if (id === 'bank-counter') return 'Talk to Millicent Ledger';
