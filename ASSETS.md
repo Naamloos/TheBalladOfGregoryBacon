@@ -86,3 +86,20 @@ Original procedural geometry in src/props3d.ts and src/world.ts for the counter 
 - All new enterable shop interiors, vending machines, restroom stall, dumpster, newspaper box, fire hydrant, tip jar, suggestion box, fire extinguisher and light switch use procedural Three.js geometry and shared materials (`src/shops.ts`, `src/world.ts`).
 - `src/ambience.ts` generates procedural Web Audio ambience (hum, sizzle, breeze, night crickets, shop hums) and mechanical fixture sound effects (bell ding, switch click, flush, dryer, clunk, arcade, vault, cash chime). No external audio files or licenses added.
 - `public/posters.png` (546×1024, 3×3 grid, supplied by the developer 2026-12-17 and converted from JPG to PNG) provides the nine wall posters sliced in reading order via `quadrants('posters', 3, 3)` in `src/placeholders.ts`: `poster-kitchen-safety` (Wash Hands), `poster-slop-pyramid` (Food Pyramid), `poster-combo-promo` (Value Combo), `poster-gregory-motivate` (Hang In There), `poster-health-grade` (Grade: Pending), `poster-shop-loaf` (Mother No. 4), `poster-shop-bank` (Gravy Bonds), `poster-shop-bytes` (64KB + Worms), and `poster-shop-suds` (Sort Your Load).
+
+## Campaign (2026-12-18)
+
+Uses existing customer textures, gregory-full.png, hand poses, NPC voices and effects. District scenery, signs, mission props, phone wallpaper and app icons are drawn in code. The earlier soundtrack remains on disk and is superseded by the cues below.
+
+## 2026-12-18 soundtrack
+
+Unmodified MP3s by [Kevin MacLeod](https://incompetech.com/music/royalty-free/licenses/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). In-game attribution and source links live in src/jukebox.ts. Older music files are retained for provenance.
+
+| Cue | File | Original | ISRC |
+| --- | --- | --- | --- |
+| Title | public/impact-prelude.mp3 | [Impact Prelude](https://incompetech.com/music/royalty-free/mp3-royaltyfree/Impact%20Prelude.mp3) | USUAN1100617 |
+| Day service | public/backbay-lounge.mp3 | [Backbay Lounge](https://incompetech.com/music/royalty-free/mp3-royaltyfree/Backbay%20Lounge.mp3) | USUAN1700068 |
+| Night | public/i-knew-a-guy.mp3 | [I Knew a Guy](https://incompetech.com/music/royalty-free/mp3-royaltyfree/I%20Knew%20a%20Guy.mp3) | USUAN1100199 |
+| Story | public/long-note-one.mp3 | [Long Note One](https://incompetech.com/music/royalty-free/mp3-royaltyfree/Long%20Note%20One.mp3) | USUAN1100418 |
+| Cinematics | public/darkest-child.mp3 | [Darkest Child](https://incompetech.com/music/royalty-free/mp3-royaltyfree/Darkest%20Child.mp3) | USUAN1100783 |
+| Combat | public/the-complex.mp3 | [The Complex](https://incompetech.com/music/royalty-free/mp3-royaltyfree/The%20Complex.mp3) | USUAN1300025 |

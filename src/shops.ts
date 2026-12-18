@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { Batch, cyl, rbox, slab, std } from './props3d';
+import { Batch, ball, cyl, rbox, slab, std } from './props3d';
 import { playMechanical } from './ambience';
 import { placeholderPosterTexture, wallPosters } from './placeholders';
 import type { Prop } from './main';
@@ -146,8 +146,8 @@ type TextFn = (
 const shopDefs = [
   { id: 'bank', title: 'GRAVY BANK', x: -23, h: 5.0, accent: 0x287a78, brick: 0xc07b58, floor: 0x3b584d },
   { id: 'loaf', title: 'THE LOAF', x: -9, h: 6.4, accent: 0xc93632, brick: 0xd8bd89, floor: 0x7b563b },
-  { id: 'bytes', title: 'BAIT & BYTES', x: 9, h: 6.4, accent: 0xc93632, brick: 0xd8bd89, floor: 0x3e4b59 },
-  { id: 'suds', title: 'SUDS', x: 23, h: 5.0, accent: 0x287a78, brick: 0xc07b58, floor: 0x4b7f84 },
+  { id: 'bytes', title: 'BAIT & BYTES', x: 9, h: 6.4, accent: 0x254967, brick: 0x538488, floor: 0x3e4b59 },
+  { id: 'suds', title: 'SUDS', x: 23, h: 5.0, accent: 0x975081, brick: 0x88c7ce, floor: 0x4b7f84 },
 ] as const;
 
 // Replaces the solid back-road shop boxes with real enterable rooms, front doorways,
@@ -230,6 +230,34 @@ export function buildShops(
     const block = new THREE.BoxGeometry();
     for (let j = -5; j <= 5; j++) {
       awning.add(block, std(j % 2 ? s.accent : cream), cx + j, 3.22, zFront + 0.56, 0.32, 0, 0, 1, 0.16, 1.25);
+    }
+    const glow = std(0xffebaa, 0.4, 0, 0xffcb69, 0.8);
+    for (const side of [-1, 1]) {
+      awning.add(block, dark, cx + side * 5.52, h / 2, zFront, 0, 0, 0, 0.35, h, 0.42);
+      awning.add(block, glow, cx + side * 5.52, 2.2, zFront + 0.25, 0, 0, 0, 0.22, 1.12, 0.12);
+      awning.add(block, glow, cx + side * 3.65, h - 0.5, zMid, 0, Math.PI / 2, 0, 4, 0.1, 0.24);
+    }
+    if (s.id === 'bank') {
+      for (const x of [-5, -1.6, 1.6, 5]) {
+        awning.add(cyl(0.19, 0.27, 3.06), std(cream), cx + x, 1.53, zFront + 0.33);
+        awning.add(cyl(0.33, 0.33, 0.18), brass, cx + x, 3.02, zFront + 0.33);
+      }
+      for (let j = 0; j < 5; j++)
+        awning.add(block, j % 2 ? brass : std(cream), cx, h + 0.14 + j * 0.25, zFront, 0, 0, 0, 11 - j * 2, 0.26, 0.64);
+    } else if (s.id === 'loaf') {
+      awning.add(ball(1), std(0xc97932), cx, h + 0.64, zFront - 0.5, 0, 0, 0, 2.55, 0.89, 0.82);
+      for (let j = -2; j <= 2; j++)
+        awning.add(ball(1), std(cream), cx + j * 0.69, h + 1.13 - j * j * 0.04, zFront + 0.04 - j * j * 0.04, 0, 0, -0.5, 0.11, 0.44, 0.21);
+    } else if (s.id === 'bytes') {
+      awning.add(ball(1), steel, cx, h + 0.94, zFront - 0.3, 0, 0, 0, 2.15, 0.91, 0.58);
+      awning.add(cyl(1, 0.12, 1.4, 4), brass, cx + 2.39, h + 0.94, zFront - 0.3, 0, 0, -Math.PI / 2);
+      awning.add(ball(0.22), dark, cx - 1.28, h + 1.15, zFront + 0.14);
+      awning.add(ball(0.09), glow, cx - 1.33, h + 1.19, zFront + 0.32);
+    } else {
+      for (const [x, y, r] of [[-1.6, 0.62, 0.73], [0, 1, 1.08], [1.73, 0.52, 0.6], [1.42, 1.69, 0.38]]) {
+        awning.add(ball(r), std(0x9be5ed, 0.18), cx + x, h + y, zFront - 0.48);
+        awning.add(ball(r * 0.19), glow, cx + x - r * 0.34, h + y + r * 0.48, zFront - 0.48 + r * 0.78);
+      }
     }
     scene.add(awning.build(false));
     detail(cx + 2.1, 2.15, zFront + 0.16, 0.92, 0.42, 0.05, 0x162426);

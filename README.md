@@ -23,6 +23,12 @@ npm run dev
 
 Open the local URL printed by Vite. Append `?testing=1` for drag-to-look without pointer lock. For a production build run `npm run build`, then `npm run preview` to preview it locally.
 
+## Campaign
+
+Choose Campaign for the fourteen-day story. Existing Career saves resume the classic storyline. NEW replaces that slot after confirmation. Endless has a separate save.
+
+Open the phone with P and punch with Z or X. Touch players have P, L and R buttons. Follow the compass and use E or USE empty-handed at a contact. Every campaign morning starts in story mode. Service starts after the assignment wraps up. Once open, orders continue if you leave the restaurant. Sleep at night to advance. The phone includes Messages, Tasks, Maps, Social, Bank and Market.
+
 ## First shift
 
 Choose **Tutorial** to practice. **Tutorial and New Game replace an existing save after confirmation.** Choose Continue to resume instead. Progress autosaves in this browser on this origin. Switching ports or moving to another device gives you a different save.

@@ -642,3 +642,67 @@ Playtest the overhauled touch controls on a phone or touch emulation at `http://
 ## 2026-12-17 — Shopkeeper artwork
 
 Added four transparent public/shopkeeper-*.png cutouts for shops.ts, cast.ts and talks.ts. Updated asset and project docs. No new dependencies or blockers. Checked PNG dimensions and alpha. Developer playtest pending. Next, run npm.cmd run dev and check all four shops, conversations and Cast at http://localhost:5173/?testing=1.
+
+## 2026-12-18 — Campaign
+
+Implemented a 14-day branching campaign, field assignments, skippable cinematics, phone, reputation, property and economy, crime, combat, hospital and separate endings. Added src/chapters.ts, campaign.ts, district.ts, cinema.ts and campaign.css. Integrated main, controls, service and save. Updated SPEC, ROADMAP, ARCHITECTURE, ASSETS and README. Preserved classic Career resumes and Endless. No new dependencies.
+
+Developer reported a missing tenant reference on the opening scene. Returned it from district and reviewed scene bindings. No automated checks or browser validation run by the agent. Runtime confirmation pending. No known external blockers.
+
+Run npm.cmd ci if dependencies are absent, then npm.cmd run dev. Use the printed URL with ?testing=1. Next pass should address playthrough feedback and tune pacing, touch layouts and balance.
+
+## 2026-12-18 — Story, soundtrack and phone
+
+Added src/narrative.ts, fieldwork.ts, phone.ts, phone.css and six Kevin MacLeod tracks. Updated campaign, chapters, district, cinema, controls, main, service, jukebox and project docs. Story owns the morning from wake-up through the assignment. Earlier choices change objectives, character scenes and closing dialogue. Phone apps share the existing campaign save. No new packages or storage keys.
+
+Reviewed the source diff and track metadata and sampled the music. No build, type check, tests or browser playthrough. No known external blockers. Run npm.cmd run dev and append ?testing=1 to the local URL for drag-to-look. Next, prioritize developer playthrough feedback on phase boundaries, alternate routes, audio balance and touch layouts.
+
+## 2026-12-18 — Quest input
+
+Removed the blanket input block and held-item reset in src/main.ts. Narrowed quest targeting and restored interior access in src/campaign.ts. Kept service actions paused separately from shops and fixtures in src/service.ts. No new dependencies or blockers. Source diff reviewed, developer playtest pending. Next, check a prop, a quest contact and a shop during the morning on desktop and touch.
+
+## 2026-12-18 — Campaign right-click
+
+Mapped right-click to right punch in src/controls.ts and src/main.ts. Updated src/campaign.ts prompts, SPEC.md and ROADMAP.md. No dependencies or blockers. Source review only. Next, playcheck E and both punches during quests.
+
+## 2026-12-18 — Voices, resident stories and town buildings
+
+Added speaker delivery and cutscene timing in tts, talks, service, chapters and cinema. Added three optional stories with decisions, follow-ups and epilogues in favors, phone, campaign and narrative. Added procedural landmarks, storefronts, house details and interactive interiors in architecture, district, main, shops and props3d. Updated SPEC, ROADMAP and ARCHITECTURE. No dependencies, imported media, save migration or known blockers. Reviewed sources and diffs only. Start with npm run dev. Next, playcheck desktop and touch with ?testing=1, including a saved favor and voice pacing.
+
+## 2026-12-18 — Enter the restaurant first, plain story
+
+After the daily decision the shift no longer starts at once. campaign.ts keeps a runtime awaitingShift flag that holds the clock, customers and kitchen until the player walks into the restaurant, with an objective and notice telling them to do so. Rewrote the opening, all 14 chapters, briefings, hearings, field clues and endings in chapters.ts and narrative.ts around one stated premise: Bacon owns the town except one inch per resident under Gravy Bank, and the last train brings a sale contract needing most of those inches. Randall explains this on day one. Votes, seen keys and structure are unchanged. Favors.ts side stories were left as they were.
+
+Files: src/campaign.ts, src/chapters.ts, src/narrative.ts, SPEC.md, ARCHITECTURE.md, DEVLOG.md. No dependencies or save changes. Validation: not run; source only, runtime unconfirmed. Next: playtest a decision, walking in to start the shift, and reread day 1 and day 14 for tone, then review favors.ts for the same clarity.
+
+## 2026-12-18 — District lots and grounds
+
+Mercy General and Union Print sat across the back-road sidewalk, and the print shop door faced the flat's blank back wall. Moved the four district buildings in chapters.ts: Mercy x27 and Union Print x-27 with their fronts at z-1, Bacon Tower x40 and Your flat x-40 with their fronts at z17, so no door faces a wall. Added grounds() in architecture.ts (path, steps, hedges with flowers, lamp posts, picket fences, plus bales and a paper box, benches, brass planters and flagpole, window boxes and mailboxes) and a chimney and dormer on the flat. Moved the ballot-box stop in fieldwork.ts to the Tower door, and added district bodies to the save-restore stuck check in main.ts.
+
+No dependencies or save format change. Validation: the page loads with no console errors and Mercy's back wall now clears the back road. The front doors, yards and map pins were not viewed. Next: walk to all four doors on desktop and touch with ?testing=1, enter each, and adjust yard details.
+
+## 2026-12-18 — Cutscene mouse, blur pause, street-facing buildings
+
+controls.ts: after a cutscene the first click or key press now retakes pointer lock when the automatic request was refused, and losing focus during a cutscene no longer opens the pause menu. It pauses when the scene ends only if the window is still unfocused (flushPause, called from main.ts). Mercy General and Union Print are turned to face the back road (district.ts rotates the facade and yard about the front wall, chapters.ts facesBack, cinema.play reverse flag, and campaign leave warp), standing at z-5 with their fronts at z-3.
+
+No dependencies. Validation: not run; source only. Next: play a cutscene and click or press a key after it, alt-tab mid-scene, and walk to both doors with ?testing=1.
+
+## 2026-12-18 — Open buildings
+
+Removed the Trust 2 requirement. Every town building and back-road shop can be entered at any relationship level. Your flat still needs its purchased deed. Deleted the shop gate panels from district.ts and campaign.ts, simplified address() in campaign.ts, and dropped the trust wording from phone.ts and the main.ts prompt filter. Trust still affects dialogue and endings. No dependencies. Validation: not run; source only. Next: walk into a back-road shop and a house at trust 0, and confirm the flat refuses without the deed.
+
+## 2026-12-18 — Dialog-free doors and desks
+
+Doors now enter on E with no dialog (campaign.ts enterDoor); the flat still refuses without its deed and says so in the message line. The inspect panel, desk menu and optional-favor confirmation dialogs are gone. E at an exhibit plays its pending favor or shows its text as a message. E at a desk hears an offered favor, otherwise brings lunch, otherwise chats. Crouch + E takes the cash box, so touch uses its crouch toggle. Prompts come from Campaign.hint in the same E · verb style as other objects. The phone's map page keeps its own Enter button. Choices inside scenes and puzzles (the meter, ballot count, favor decisions) stay as decision panels. No dependencies. Validation: not run; source only. Next: try a door, an exhibit, a desk and the cash box on desktop and touch with ?testing=1.
+
+## 2026-12-18 — Walk-in doors, room conversations, shared choice panel
+
+Doors no longer take E: stepping onto a doorstep enters and walking into the interior door leaves (campaign.walkThrough, with the deed message for the flat). E on the person inside a building opens a conversation using the Endless-mode talk panel (new src/roomTalks.ts registered through talks.addTalk, opened with service.talkTo). Story decisions, the meter, last-ticket, ballot-count and favor choices now use a shared talks.openChoice panel instead of the handset dialog. The radio tuner stays a handset panel because it is a slider. No dependencies. Validation: the page loads with no console errors; the rest is untested source. Next: walk into each building and out again on desktop and touch, talk to each resident, and make a decision.
+
+## 2026-12-18 — Open buildings with no transition
+
+Replaced the teleport into a shared room with real walk-in buildings. district.ts shell() builds each of the five houses and four district buildings as a hollow shell with a doorway, floor, ceiling, furnishings, desk, exhibit and resident, like the back-road shops. Campaign.walkThrough sets p.room from the player's position each tick. Hospital collapse now wakes the player inside Mercy. houseDressing in props3d.ts is now ring-shaped siding with an open door frame and a separate door leaf, shown closed only at night when the delivery door is active. The flat's doorway stays blocked until the deed is bought. The shared suite is kept for the opening, favor scenes and the final fight. The radio tuner stays a handset panel. No dependencies. Validation: the campaign loads with no console errors; interiors, doorways and house exteriors were not viewed or walked. Next: walk through all nine doors, check house exteriors for gaps, and check night delivery doors.
+
+## 2026-12-18 — Menu redesign and polish
+
+Added src/menu.css (loaded after ui.css) to restyle the title, pause, settings, how-to-play, credits and cast screens in the HUD's navy-and-gold language: straight navy slab with a gold rail instead of the tilted cream card, full-height title panel, row buttons with a primary gold action, custom range sliders, keycap-style guide and navy cast cards. Markup is unchanged. Also raised house name plates 0.25 m, made the Gregory Bacon billboard double-sided so it reads from the main street, and made a character's new TTS line cancel their previous one (tts.ts). No dependencies. Validation: title, settings, how-to-play and cast pages viewed in the browser; the pause sidebar, touch layouts, credits and the billboard/name plates were not checked, and nothing was built or type-checked. Next: check pause and small-screen layouts, then walk all nine open buildings.

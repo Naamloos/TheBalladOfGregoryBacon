@@ -1,0 +1,450 @@
+dialog.mobile-os {
+  --ink: #192338;
+  --blue: #195fcb;
+  width: min(366px, 96vw);
+  height: min(714px, 95dvh);
+  max-height: 96dvh;
+  max-width: 96vw;
+  box-sizing: border-box;
+  background: #f6f7fb;
+  color: var(--ink);
+  padding: 0;
+  border: 7px solid #13151c;
+  border-radius: 42px;
+  box-shadow:
+    0 0 0 2px #969ca9,
+    0 0 0 4px #252933,
+    0 20px 60px #0007;
+  overflow: hidden;
+  font:
+    500 15px/1.35 system-ui,
+    sans-serif;
+  text-align: left;
+}
+.mobile-os[open] {
+  display: flex;
+  flex-direction: column;
+}
+.mobile-os::backdrop {
+  background: #07102495;
+  backdrop-filter: blur(4px);
+}
+.mobile-os * {
+  box-sizing: border-box;
+}
+.mobile-os button,
+.mobile-os input {
+  font: inherit;
+  touch-action: manipulation;
+}
+.mobile-os button {
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  min-height: 42px;
+}
+.mobile-os button:focus-visible {
+  outline: 3px solid #fea727;
+  outline-offset: -3px;
+}
+.mobile-os button:active {
+  opacity: 0.7;
+}
+.mobile-os .signal,
+.phone-nav,
+.app-title:not([hidden]) {
+  display: flex;
+  align-items: center;
+}
+.mobile-os .signal {
+  flex: none;
+  height: 38px;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 750;
+  padding: 0 22px;
+  position: relative;
+}
+.island {
+  position: absolute;
+  background: #090a0d;
+  width: 25%;
+  left: 37.5%;
+  height: 22px;
+  border-radius: 20px;
+}
+.mobile-os .screen {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: 10px 17px 18px;
+  scrollbar-width: thin;
+}
+.mobile-os .app-title {
+  padding: 0 12px;
+  border-bottom: 1px solid #0001;
+  gap: 8px;
+  font-size: 19px;
+}
+.mobile-os .app-title button {
+  font: 32px/1 system-ui;
+  width: 40px;
+  color: var(--blue);
+}
+.mobile-os .phone-nav {
+  flex: none;
+  padding: 0 16px 7px;
+  justify-content: space-between;
+  border-top: 1px solid #8089a32e;
+  position: relative;
+}
+.phone-nav::after {
+  content: '';
+  position: absolute;
+  bottom: 6px;
+  left: 34%;
+  width: 32%;
+  height: 4px;
+  background: currentColor;
+  border-radius: 8px;
+}
+.mobile-os .phone-nav button {
+  padding: 0 10px;
+  font-weight: 650;
+  font-size: 14px;
+}
+.mobile-os.launcher {
+  color: white;
+  background:
+    linear-gradient(155deg, transparent 58%, #172039 58.2% 66%, transparent 66.2%),
+    linear-gradient(205deg, transparent 54%, #26355a 54.2% 69%, #121a33 69.2%),
+    radial-gradient(circle at 72% 45%, #ffe4a8 0 13%, transparent 13.2%),
+    linear-gradient(#1b2453, #a04b79 32%, #ff9461 55%, #323354);
+}
+.launcher .screen {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: 14px;
+}
+.phone-clock {
+  font: 300 clamp(54px, 10dvh, 86px) / 1 system-ui;
+  letter-spacing: -0.06em;
+  text-align: center;
+}
+.phone-clock small {
+  display: block;
+  font: 700 12px/2 system-ui;
+  letter-spacing: 0.14em;
+}
+.apps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px 6px;
+  padding: 12px 0;
+}
+.mobile-os .apps button {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  text-shadow: 0 1px 5px #000;
+  font-weight: 600;
+  font-size: 13px;
+}
+.tile,
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: white;
+}
+.tile {
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
+  box-shadow:
+    inset 0 1px 2px #fffa,
+    0 3px 8px #0003;
+  position: relative;
+}
+.tile svg {
+  width: 63%;
+}
+.tile.Messages {
+  background: linear-gradient(#51de8e, #119d67);
+}
+.tile.Tasks {
+  background: linear-gradient(#ff9759, #e44127);
+}
+.tile.Maps {
+  background: linear-gradient(130deg, #239a78 40%, #ffc658 40% 53%, #4084ef 53%);
+}
+.tile.Social {
+  background: linear-gradient(140deg, #c885ff, #7441e6);
+}
+.tile.Bank {
+  background: linear-gradient(#368dec, #143da2);
+}
+.tile.Market {
+  background: linear-gradient(#ff7084, #dc2156);
+}
+.unread {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  border-radius: 50%;
+  background: #df222f;
+  padding: 3px;
+  width: 23px;
+}
+.mobile-os .row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 13px 3px;
+  text-align: left;
+  border-bottom: 1px solid #142b4714;
+}
+.row-copy {
+  flex: 1;
+  min-width: 0;
+  font-weight: 700;
+}
+.row-copy small {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  margin-top: 3px;
+  font-weight: 450;
+  color: #586179;
+}
+.mobile-os .arrow {
+  color: var(--blue);
+  font-weight: 700;
+}
+.mobile-os button:disabled .arrow {
+  color: #697282;
+  font-size: 12px;
+}
+.mobile-os .notification {
+  background: #fffef3e8;
+  border-radius: 20px;
+  color: var(--ink);
+  padding: 14px;
+}
+.notification .tile,
+.avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+}
+.avatar {
+  border-radius: 100%;
+  font-weight: 700;
+  font-size: 14px;
+}
+.new-mail::after {
+  content: '';
+  background: var(--blue);
+  height: 9px;
+  width: 9px;
+  border-radius: 50%;
+}
+.mobile-os .screen > button:not(.row) {
+  width: 100%;
+  border-radius: 13px;
+  color: white;
+  background: var(--blue);
+  font-weight: 650;
+  margin-top: 12px;
+}
+.mobile-os .screen button:hover:not(:disabled) {
+  filter: brightness(0.91);
+}
+.mobile-os .row:hover {
+  background: #7384af18;
+}
+.mobile-os .notification:hover {
+  background: white;
+}
+.mobile-os .bubble {
+  width: fit-content;
+  max-width: 85%;
+  color: var(--ink);
+  background: #e2e6ef;
+  border-radius: 18px 18px 18px 4px;
+  padding: 11px 14px;
+  margin: 6px 0 12px;
+  line-height: 1.45;
+}
+.mobile-os .sent {
+  margin-left: auto;
+  border-radius: 18px 18px 4px 18px;
+  color: white;
+  background: var(--blue);
+}
+.stamp {
+  display: block;
+  text-align: center;
+  margin: 15px 0;
+  color: #606a80;
+}
+.eyebrow,
+.tip {
+  color: #555f77;
+  font-size: 13px;
+}
+.eyebrow {
+  letter-spacing: 0.08em;
+  font-weight: 700;
+}
+.mobile-os h2 {
+  margin: 8px 0 14px;
+  letter-spacing: -0.04em;
+}
+.task-now,
+.profile {
+  padding: 14px;
+  background: #e4ecfc;
+  border-radius: 16px;
+  color: #183d81;
+  font-weight: 650;
+}
+.profile {
+  text-align: center;
+}
+.profile .avatar {
+  margin: auto;
+  width: 72px;
+  height: 72px;
+  font-size: 22px;
+}
+.mobile-os input {
+  width: 100%;
+  background: #e7eaf1;
+  border: 0;
+  border-radius: 12px;
+  padding: 12px;
+}
+.bank-card {
+  padding: 22px 18px;
+  border-radius: 19px;
+  background: radial-gradient(circle at 95% 100%, #407bad 0 23%, #326396 23% 32%, transparent 32%), #132f52;
+  color: white;
+  font: 650 11px/1.3 system-ui;
+  letter-spacing: 0.08em;
+}
+.bank-card strong {
+  display: block;
+  font-size: 36px;
+  margin: 12px 0 26px;
+}
+.statement {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+}
+.town-map {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 18px;
+  background:
+    linear-gradient(transparent 15%, #fff 15% 20%, transparent 20% 67%, #fff 67% 73%, transparent 73%),
+    linear-gradient(90deg, #c2dfc7 31%, white 31% 35%, #dfe5da 35% 64%, white 64% 68%, #c2dfc7 68%);
+}
+.town-map::before {
+  content: 'Slopperia';
+  position: absolute;
+  top: 34%;
+  left: 39%;
+  width: 22%;
+  height: 18%;
+  background: #e7a390;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+}
+.mobile-os .town-map button,
+.here {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #223553;
+  color: white;
+  width: 34px;
+  min-height: 34px;
+  font-weight: 750;
+  box-shadow: 0 1px 4px #0004;
+}
+.mobile-os .town-map .destination {
+  background: #ffbf3e;
+  color: #132f52;
+  z-index: 1;
+}
+.town-map .here {
+  width: 13px;
+  height: 13px;
+  border: 2px solid white;
+  pointer-events: none;
+  background: #3076ff;
+  z-index: 2;
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  dialog.mobile-os {
+    width: min(580px, 94vw);
+    border-radius: 28px;
+  }
+  .launcher .screen {
+    display: grid;
+    grid-template-columns: 42% 1fr;
+    grid-template-rows: auto auto;
+    align-content: center;
+    align-items: center;
+  }
+  .apps {
+    grid-column: 2;
+    grid-row: 1/3;
+    gap: 12px;
+  }
+  .tile {
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+  }
+  .mobile-os .notification {
+    padding: 10px;
+  }
+  .phone-clock {
+    font-size: 44px;
+  }
+  .town-map {
+    width: 260px;
+    margin: auto;
+  }
+  .mobile-os .signal {
+    height: 30px;
+  }
+}
+@media (max-height: 320px) {
+  .launcher .screen {
+    align-content: start;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .apps button {
+    animation: launch-in 0.18s ease-out;
+  }
+  @keyframes launch-in {
+    from {
+      transform: translateY(8px);
+      opacity: 0.2;
+    }
+  }
+}

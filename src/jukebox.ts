@@ -1,14 +1,20 @@
-const tracks = [
-  ['monkeys', 'Monkeys Spinning Monkeys', 'USUAN1400011'],
-  ['duck', 'Fluffing a Duck', 'USUAN1100768'],
-  ['sneaky', 'Sneaky Snitch', 'USUAN1100772'],
-  ['elevator', 'Local Forecast - Elevator', 'USUAN1300012'],
-];
+const tracks = {
+  title: ['impact-prelude', 'Impact Prelude', 'USUAN1100617'],
+  shift: ['backbay-lounge', 'Backbay Lounge', 'USUAN1700068'],
+  night: ['i-knew-a-guy', 'I Knew a Guy', 'USUAN1100199'],
+  story: ['long-note-one', 'Long Note One', 'USUAN1100418'],
+  film: ['darkest-child', 'Darkest Child', 'USUAN1100783'],
+  fight: ['the-complex', 'The Complex', 'USUAN1300025'],
+};
+type Cue = keyof typeof tracks;
+export const musicFile = (cue: Cue) => '/' + tracks[cue][0] + '.mp3';
+
 export function jukebox() {
   const audio = new Audio();
-  let index = 0,
-    playing = false,
-    failures = 0;
+  let current: Cue = 'shift';
+  let phase: Cue = 'shift';
+  let playing = false;
+  audio.loop = true;
   let baseVolume = 0.18;
   let envGain = 1;
   let audioCtx: AudioContext | null = null;
@@ -17,7 +23,7 @@ export function jukebox() {
   const credits = document.querySelector('.songs')!;
   credits.innerHTML =
     'Music by Kevin MacLeod · ' +
-    tracks
+    Object.values(tracks)
       .map(
         ([, title, id]) =>
           '<a target="_blank" rel="noopener" href="https://incompetech.com/music/royalty-free/index.html?isrc=' +
@@ -27,7 +33,6 @@ export function jukebox() {
           '</a>',
       )
       .join(' / ') +
-    ' / <a target="_blank" rel="noopener" href="https://incompetech.com/music/royalty-free/music.html">Pixel Peeker Polka - faster</a> (title)' +
     ' · <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a target="_blank" rel="noopener" href="/luckiestguy-license.txt">Luckiest Guy font license</a>';
   const applyVolume = () => {
     audio.volume = Math.max(0, Math.min(1, baseVolume * envGain));
@@ -40,7 +45,9 @@ export function jukebox() {
   });
   function connectFilter() {
     if (audioCtx) return;
-    const Ctor = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    const Ctor =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!Ctor) return;
     try {
       audioCtx = new Ctor();
@@ -59,18 +66,34 @@ export function jukebox() {
     playing = true;
     connectFilter();
     if (audioCtx && audioCtx.state === 'suspended') void audioCtx.resume().catch(() => {});
-    if (!audio.src) audio.src = '/' + tracks[index][0] + '.mp3';
+    if (!audio.src) audio.src = musicFile(current);
     void audio.play().catch(() => {
       /* Browser may require another gesture. */
     });
   }
-  function next() {
-    index = (index + 1) % tracks.length;
-    audio.src = '/' + tracks[index][0] + '.mp3';
+  function select(cue: Cue) {
+    if (cue === current) return;
+    current = cue;
+    audio.src = musicFile(cue);
     if (playing) play();
-    return tracks[index][1];
+  }
+  function next() {
+    select(current === 'shift' ? 'night' : 'shift');
+    return tracks[current][1];
+  }
+  function score(cue: 'story' | 'fight' | 'shift' | 'night') {
+    if (phase === cue) return;
+    phase = cue;
+    select(cue);
+    if (cue === 'story' || cue === 'fight') {
+      envGain = cue === 'story' ? 0.48 : 0.9;
+      applyVolume();
+      audio.playbackRate = 1;
+      if (filter && audioCtx) filter.frequency.setTargetAtTime(18000, audioCtx.currentTime, 0.1);
+    }
   }
   function setEnvironment(inside: boolean, distance: number, rush: boolean, night: boolean) {
+    score(night ? 'night' : 'shift');
     // Crisp and present near the jukebox indoors; muffled and softer across town or inside shops.
     const distFactor = Math.max(0.18, Math.min(1, 1.12 - distance / 34));
     envGain = inside ? Math.max(0.65, distFactor) : distFactor * (night ? 0.36 : 0.46);
@@ -81,14 +104,15 @@ export function jukebox() {
       filter.frequency.setTargetAtTime(inside ? 18000 : 1050, audioCtx.currentTime, 0.14);
     }
   }
-  audio.onended = next;
+  let failures = 0;
   audio.onplaying = () => {
     failures = 0;
   };
   audio.onerror = () => {
-    if (++failures < tracks.length) next();
+    if (++failures < 3) next();
   };
   return {
+    score,
     play,
     next,
     setEnvironment,
@@ -102,7 +126,7 @@ export function jukebox() {
 // Title theme: loops on the title screen and fades out at clock-in. Autoplay usually needs a gesture,
 // so it retries on the first key or pointer press.
 export function titleTheme() {
-  const audio = new Audio('/title.mp3');
+  const audio = new Audio(musicFile('title'));
   const slider = document.querySelector<HTMLInputElement>('#music')!;
   let stopped = false;
   audio.loop = true;

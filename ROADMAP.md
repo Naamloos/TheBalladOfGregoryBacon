@@ -1,5 +1,19 @@
 # Priorities
 
+## 2026-12-18 town and character pass
+
+Written for developer playthrough. Check voice consistency across encounters, optional Tasks from day 3 onward, saved decisions, room exhibits and storefront readability on desktop and touch.
+
+## 2026-12-18 campaign handoff
+
+Campaign right-click punch mapped. Check both pointer lock and drag-to-look during playthrough.
+
+The fourteen-day Campaign supersedes the older story plans below for fresh saves. Written and awaiting developer playthrough on desktop and touch. Covers assignments, cutscenes, permanent choices, a social and banking phone, additional locations, housing, trust, crime, hospital recovery, two-handed combat and multiple outcomes. Legacy Career continues separately from the fresh-start rules. Endless stays independent.
+
+Next, prioritize any progression blockers from the playthrough, then tune timing and economy. Verify cold resumes, shop exits and phone layouts across landscape sizes.
+
+## Earlier milestones
+
 Priorities 1 and 2 are written and awaiting developer review. Priority 3 has concurrent tickets, drive-through cars, a stock cart and credit purchases. Automatic timed ordering with up to six tickets, rushes and combos, two separated grills, booth dining, pricing, supply expenses, shift clock and daily accounting are implemented. Local shift autosave is implemented. Payphone purchases and on-foot deliveries are implemented. Reorder based on developer feedback and dependencies. Combine work when practical. These are observable outcomes for developer review, not mandatory release gates. Track implementation separately from validation.
 
 1. **Explore and cause trouble.** Wake behind the signed branch, walk inside, jump on a table, crouch, drag, stack and throw props. Use desktop and touch controls. Annotate two identical chairs separately, reload and export both notes. Keep TTS limited to NPC lines.
@@ -8,7 +22,7 @@ Priorities 1 and 2 are written and awaiting developer review. Priority 3 has con
 4. **Complete a day.** Transition to night deliveries, pack several meals, reach different addresses on foot and sleep until morning. Populate a small town with wanderers and interactive surprises. Allow skipping work.
 5. **Make the town ridiculous.** Add John visits, random events, tax trouble, karate, exaggerated reactions, dynamic music and positional ambience. Expand fixture interactions. Make every incident recoverable.
 6. **Prepare v1 for the developer's content.** Review touch usability, performance, spoken text coverage, save recovery, annotation exports, interaction coverage and media provenance. Document any missing assets. Keep free play working while awaiting story input.
-7. **Integrate supplied content as it arrives.** Cut out memes, connect them to behavior and build the campaign from the developer's outline. Finishing the story must preserve the branch and unlock continued endless play.
+7. **Integrate supplied content as it arrives.** Cut out memes, connect them to behavior and build the campaign from the developer's outline. Endless now has its own independent slot.
 
 
 
@@ -64,3 +78,8 @@ Added Mousebert plus five new customers (Barnaby Bucket, Patty Puddle, Vernon Va
 Positional ambience, dynamic jukebox filtering, independent audio sliders (Speech, Effects, Ambience, Music), expanded branch/town fixture gags (working light switch, ringing service bell, caffeinated coffee urn, Ice Cube Vending Machine + Luxury Water Buyback Kiosk, staff restroom, dumpster, newspaper box, tip jar, suggestion box, Employee of the Month plaque) and four enterable back-road shops (The Loaf, Gravy Bank, Bait & Bytes, Suds) with four shopkeepers with final cutouts (Arthur Crumb, Millicent Ledger, Chipper Hook, Dorothy Lint; 55 cast entries total) written, save-compatible. Awaiting developer validation and playtest.
 
 Priority 6 v1 readiness pass written, awaiting playtest: landscape-phone/touch overflow polish across `.talk`, `.ledger`, `.slopperia-notes`, and Settings; richer annotation metadata (`day`, `phase`, `mode`, granular area names including all four back-road shops, mobile-safe JSON export, IndexedDB guard, duplicate-save clearing); hardened save validation/deduplicated warnings/scenery-overlap restore; pause-menu `UNSTUCK (BACK LOT)` recovery; and a full touch controls overhaul replacing the 11-button grid and `•••` overflow drawer with a 4-button contextual thumb cluster, toggle crouch, sprint-lit floating stick, and compact bottom-center `SHIFT / NOTE / ❚❚` bar.
+
+## 2026-12-18 follow-up
+
+Written for developer review: full morning story isolation, contextual soundtrack, six phone apps, expanded character arcs, branching objectives, interactive fieldwork and personalised closing scenes. Next, check saves made before and after the first meeting, automatic sleep, the transition to service, phone navigation on landscape touch screens and alternate story outcomes.
+Quest interaction fix written. Verify desktop and touch prop handling, contacts and shop access while service stays paused.

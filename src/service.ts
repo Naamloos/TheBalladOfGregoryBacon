@@ -27,7 +27,7 @@ export function startService(
   props: Map<number, Prop>,
   say: (line: string) => void,
   pause: () => void,
-  speak: (line: string, voice?: VoiceGender) => void,
+  speak: (line: string, voice?: VoiceGender, speaker?: string) => void,
   resetPlayer: () => void,
   world: { rig: WorldRig; setLights: (on: boolean) => void; iceCubes: Prop[] },
 ) {
@@ -44,12 +44,15 @@ export function startService(
   const npcs = new THREE.Group();
   npcs.visible = false;
   scene.add(npcs);
-  const guests = customers(npcs, byId, lanes);
+  const customersOnShift = new THREE.Group();
+  npcs.add(customersOnShift);
+  const guests = customers(customersOnShift, byId, lanes);
   orders.seated = guests.seated;
   // Payphone purchases still in the world, and the Gregory Bacon and IRS visits.
   const owned = new Set<string>();
   const stock = new Map(Object.keys(ingredients).map((id) => [id, 3]));
   const shift = new Shift();
+  let campaign: import('./campaign').Campaign | undefined;
   // Career objectives and story beats. Dormant in Endless and the tutorial.
   const story = new Story({
     reward: (amount) => {
@@ -183,6 +186,17 @@ export function startService(
     say(item.name + ' delivered behind the restaurant.');
   }
   const music = jukebox();
+  function syncPhase() {
+    const storyTime = !!campaign?.scripted;
+    customersOnShift.visible = !storyTime;
+    if (storyTime) {
+      doorstep.visible = false;
+      for (const prop of byId.values()) {
+        if (/^(customer|driver|car|diner)(-\d+)?$/.test(prop.id)) prop.collider.setEnabled(false);
+      }
+    }
+    music.score(campaign?.state.fight ? 'fight' : storyTime ? 'story' : shift.night ? 'night' : 'shift');
+  }
   const mealArt = quadrants('meals', 4, 3);
   const maps = [...['cone', 'fish', 'duck'].map(texture), ...quadrants('specials'), ...mealArt, ...mealArt];
   const grills = plan.grills.map((_, i) => new Grill(scene, byId, maps, i));
@@ -222,9 +236,9 @@ export function startService(
 
   const dinerVoice = (name: string): VoiceGender =>
     people.find((x) => x.name === name)?.voice ?? 'male';
-  function dialogue(name: string, line: string, voice?: VoiceGender) {
+  function dialogue(name: string, line: string, voice?: VoiceGender, speaker = name) {
     say(name + ' — ' + line);
-    speak(line, voice);
+    speak(line, voice, speaker);
   }
   function ticket() {
     shift.render();
@@ -286,7 +300,10 @@ export function startService(
       Object.assign(shift, new Shift());
       for (const id of stock.keys()) stock.set(id, 3);
       message = 'Day 1. The training wheels are off.';
-    } else shift.nextDay();
+    } else {
+      if (campaign && !campaign.closeDay()) return;
+      shift.nextDay();
+    }
     callers.plan();
     shops.resetDay();
     fixtures.resetDay();
@@ -299,6 +316,12 @@ export function startService(
     focus = grills[0];
     choose(front);
     story.dayStart();
+    campaign?.morning();
+    if (campaign?.scripted) {
+      cancelSpeech();
+      say('Day ' + shift.day + ' • Story time');
+      return;
+    }
     say(story.waiting ? 'Day ' + shift.day + '. Somebody wants a word before the doors open.' : message);
   }
   function useBed() {
@@ -373,6 +396,7 @@ export function startService(
     const tip = impressed === d ? 10 : 0;
     const total = d.price + tip;
     shift.pay('delivery', total);
+    campaign?.served(d.person);
     story.note('delivered');
     if (tip) story.note('star');
     effect('wow', true);
@@ -380,7 +404,7 @@ export function startService(
     const last = deliveries.every((d) => d.state === 2);
     const line = tip ? (wantsJump(d) ? 'Excellent air mail. Please accept my gratitude, and the tip.' : 'The baby is still asleep. I will remember this for years.')
       : phrase(person.name, 'thanks');
-    speak(line, person.voice);
+    speak(line, person.voice, person.name);
     say(person.name + ' +$' + total + (tip ? ' ($10 tip)' : '') + ' — ' + line +
       (last ? ' All delivered. Sleep behind the branch.' : ''));
     return true;
@@ -401,6 +425,7 @@ export function startService(
     shift.bonus += tip + extra;
     const total = lane.price + tip + extra;
     shift.pay(lane.lane, total);
+    campaign?.served(lane.personIndex);
     story.note('served');
     if (extra && !streak) story.note('lunch');
     const reward = streak ? 'dinner streak' : 'lunch bonus';
@@ -444,7 +469,7 @@ export function startService(
     lane.depart();
     g.clear();
     choose(active.accepted ? active : nextTicket());
-    dialogue(receipt, phrase(lane.person.name, 'thanks'), lane.person.voice);
+    dialogue(receipt, phrase(lane.person.name, 'thanks'), lane.person.voice, lane.person.name);
     return true;
   }
   // Single-ingredient orders are handed over raw, no grill involved.
@@ -476,7 +501,7 @@ export function startService(
     effect('wow', true);
     lane.depart();
     choose(active.accepted ? active : nextTicket());
-    dialogue(receipt, phrase(lane.person.name, 'thanks'), lane.person.voice);
+    dialogue(receipt, phrase(lane.person.name, 'thanks'), lane.person.voice, lane.person.name);
     return true;
   }
   function add(g: Grill, item: Prop) {
@@ -509,9 +534,9 @@ export function startService(
     if (match) return lanes[(Number(match[2] ?? 1) - 1) * 2 + (match[1] === 'customer' ? 0 : 1)];
   }
   // Career only: open the conversation panel for a character. False means the old behaviour.
-  // Story time only. The payphone plays the day's call; townspeople offer an optional chat.
+  // The legacy payphone drives Classic. Campaign keeps the optional town conversations.
   function talkTo(id: string) {
-    if (!story.waiting) return false;
+    if (!story.waiting && !campaign) return false;
     if (id === 'payphone') {
       if (!story.call.length) story.answered();
       else {
@@ -520,22 +545,36 @@ export function startService(
       }
       return true;
     }
-    const tree = talkFor(id, story.chapter);
+    const tree = talkFor(id, campaign?.state.chapter ?? story.chapter);
     if (!tree) return false;
     pause();
+    const seen = campaign ? new Set(campaign.state.seen) : story.seen;
     openTalk(tree, {
       id,
-      chapter: Math.min(story.chapter, 5),
-      seen: story.seen,
+      chapter: Math.min(campaign?.state.chapter ?? story.chapter, 5),
+      seen,
       speak,
-      heard: (key) => story.heard(key),
+      heard: (key) => {
+        if (!campaign) return story.heard(key);
+        campaign.heard(key, id);
+        seen.add(key);
+      },
       closed: () => {},
     });
     return true;
   }
+  function pausedWork(id: string) {
+    return campaign?.scripted && (grillAt(id) || pickup(id) || orderPoint(id) ||
+      ['fridge', 'trash-can', 'bagging-table', 'manager', 'shift-desk', 'sleeping-bag'].includes(id));
+  }
   function use(target?: Prop, held?: Prop): boolean {
     const id = target?.id ?? '';
-    // Story time and restaurant time never overlap: only talking works until the story is done.
+    if (pausedWork(id)) {
+      say('Restaurant closed until the assignment ends.');
+      return false;
+    }
+    if (campaign && !held && (id.startsWith('town-') || id.startsWith('shopkeeper-')) && talkTo(id)) return false;
+    // Classic Career still starts with the payphone.
     if (story.waiting) {
       if (!talkTo(id) && !story.briefed) say('Story first. Follow the compass to the payphone.');
       return false;
@@ -561,7 +600,7 @@ export function startService(
       if (held) say('Drop what you are holding first.');
       else {
         pause();
-        openShop(shift.balance, owned, buyJunk, (line) => speak(line, 'female'));
+        openShop(shift.balance, owned, buyJunk, (line) => speak(line, 'female', 'Dial a Deal'));
       }
     } else if (id === 'sleeping-bag') useBed();
     else if (id === 'manager' || id === 'shift-desk') manage();
@@ -638,6 +677,7 @@ export function startService(
     return false;
   }
   function hint(id: string, held?: Prop) {
+    if (pausedWork(id)) return 'Closed during assignment';
     if (callers.ids.includes(id)) return callers.hint(id, held);
     if (shops.ids.includes(id)) return shops.hint(id, held);
     if (fixtures.ids.includes(id)) return fixtures.hint(id, held);
@@ -714,7 +754,7 @@ export function startService(
   // Compass toward today's story contact, or the house whose bag you carry; hidden otherwise.
   function compassTarget(house: number) {
     if (story.waiting) return { ...payphoneSpot, name: 'Payphone' };
-    if (house < 0) return undefined;
+    if (house < 0) return campaign?.destination;
     const h = plan.houses[house];
     return { x: h.x, z: h.z - h.side * 4.05, name: h.name };
   }
@@ -767,18 +807,26 @@ export function startService(
   }
   function tick(dt: number, camera: THREE.Camera, held: Prop | undefined, onTable: boolean,
     crouching: boolean, rising: boolean) {
+    if (campaign?.scripted || (campaign && document.querySelector('.talk[open]'))) {
+      shops.tick(dt);
+      fixtures.tick(dt);
+      viewer.position.copy(camera.position);
+      camera.getWorldDirection(viewer.forward);
+      pointCompass(-1);
+      return;
+    }
     clock += dt;
     reaction -= dt;
     // The tutorial freezes the clock and scripts its own orders until it finishes.
     const guided = !!tutorial && !tutorial.finished;
-    // Career days also hold until the player has talked to that day's contact.
+    // Classic Career days also hold until the player has talked to that day's contact.
     const frozen = guided || story.waiting;
     if (guided) scriptTutorial();
     callers.tick(dt, camera.position, !shift.night && !frozen, onTable);
     shops.tick(dt);
     fixtures.tick(dt);
-    if (!guided) story.update(dt);
-    if (!frozen && shift.tick(dt)) {
+    if (!guided && !campaign) story.update(dt);
+    if (!frozen && shift.tick(campaign ? Math.min(dt * 3, Math.max(0, 1680 - shift.minutes)) : dt)) {
       shift.render();
       const minute = Math.floor(shift.minutes);
       if (minute === 720 || minute === 840) {
@@ -794,6 +842,8 @@ export function startService(
       if (minute >= 1680 && shift.night)
         sleep('You passed out in the parking lot. Day ' + (shift.day + 1) + '.');
     }
+    // Passing out can start a story morning halfway through this tick.
+    if (campaign?.scripted) return;
     // Night begins once closing time has passed and every customer is gone.
     if (shift.late && !shift.night && lanes.every((t) => t.phase === 'idle')) {
       shift.night = true;
@@ -837,6 +887,7 @@ export function startService(
       } else if (event === 'expired') {
         shift.combo = 0;
         shift.expired++;
+        campaign?.missed(lane.personIndex);
         effect('angry');
         dialogue(lane.person.name, phrase(lane.person.name, 'expired'), lane.person.voice);
         if (!active.accepted) choose(nextTicket());
@@ -926,6 +977,7 @@ export function startService(
     let best = 0.96,
       selected: (typeof targets)[number] | undefined;
     for (const goal of targets) {
+      if (campaign?.scripted && goal.id !== 'water-kiosk') continue;
       const g = grillAt(goal.id);
       const usable = g
         ? ingredients[item.id] && canLoad(g)
@@ -948,6 +1000,7 @@ export function startService(
   function catchThrow(item: Prop) {
     const pos = item.body!.translation();
     for (const { id, center, half } of targets) {
+      if (campaign?.scripted && id !== 'water-kiosk') continue;
       if (
         Math.abs(pos.x - center.x) > half.x ||
         Math.abs(pos.y - center.y) > half.y ||
@@ -1035,6 +1088,18 @@ export function startService(
   return {
     snapshot,
     restore,
+    syncPhase,
+    talkTo,
+    sleepAtHome: useBed,
+    shift, portrait: guests.portrait,
+    linkCampaign(value: typeof campaign) { campaign = value; },
+    customer(id: string) {
+      const match = /^(customer|driver|diner)(?:-(\d+))?$/.exec(id);
+      if (!match) return;
+      if (match[1] === 'diner') return guests.snapshot(maps)[Number(match[2])]?.index;
+      return lanes.find(t => t.slot === Number(match[2] ?? 1) - 1 &&
+        t.lane === (match[1] === 'driver' ? 'drive' : 'counter'))?.personIndex;
+    },
     // Career: start a new story, or resume one from a save.
     beginCareer: (state?: StoryState) => story.start(state),
     storyState: () => story.snapshot(),
@@ -1094,6 +1159,7 @@ export function startService(
     switchTicket,
     manage,
     acceptsDrop(id: string, item: Prop) {
+      if (pausedWork(id)) return false;
       if (doorOf(id) >= 0) return bagOf(item) >= 0;
       if (id === 'bagging-table') return !!batchOf(item);
       if (callers.accepts(id, item) || shops.accepts(id, item) || fixtures.accepts(id, item)) return true;
@@ -1109,10 +1175,10 @@ export function startService(
       const guided = !!tutorial && !tutorial.finished;
       return {
         day: shift.day,
-        mode: guided ? 'tutorial' : story.active ? 'career' : 'endless',
+        mode: guided ? 'tutorial' : campaign || story.active ? 'career' : 'endless',
         phase: guided
           ? 'tutorial'
-          : story.waiting
+          : campaign?.scripted || story.waiting
             ? 'story'
             : shift.night
               ? 'night'
@@ -1145,6 +1211,7 @@ export function startService(
       cancelSpeech();
     },
     resume() {
+      syncPhase();
       resumeAmbience();
       music.play();
     },

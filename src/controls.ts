@@ -11,6 +11,7 @@ export type TouchState = {
   altAction: "use" | "grab" | "";
 };
 type Action =
+  | "phone" | "left" | "right"
   | "primary"
   | "jump"
   | "use"
@@ -28,6 +29,7 @@ export class Controls {
   // Every return to play, including the first.
   onResume?: () => void;
   private started = false;
+  rightClick: "use" | "right" = "use";
   private hasSave = { endless: false, career: false };
   onNotes?: () => void;
   onUnstuck?: () => void;
@@ -115,9 +117,9 @@ export class Controls {
     this.overlay.className = "slop-screen title";
     this.overlay.innerHTML = `
       <section class="slop-card"><p class="slop-kicker">THE BALLAD OF</p><h1>GREGORY BACON</h1><p class="slop-tag">Gregory Bacon’s Slopperia · One branch. Zero breaks. Infinite slop.</p>
-      <nav class="slop-menu" data-page="main"><div class="slop-mode"><button class="slop-career">CAREER</button><button type="button" class="slop-career-new" hidden aria-label="New career">NEW</button></div><div class="slop-mode"><button class="slop-start">ENDLESS</button><button type="button" class="slop-new" hidden aria-label="New endless">NEW</button></div><button type="button" class="slop-tutorial">TUTORIAL</button><button type="button" class="slop-notes" hidden>NOTES</button><button type="button" class="slop-unstuck" hidden>UNSTUCK (BACK LOT)</button><div class="slop-extras"><button type="button" data-open="settings">SETTINGS</button><button type="button" data-open="controls">HOW TO PLAY</button><button type="button" data-open="cast">CAST</button><button type="button" data-open="credits">CREDITS</button></div><button type="button" class="slop-title" hidden>QUIT TO TITLE</button></nav>
+      <nav class="slop-menu" data-page="main"><div class="slop-mode"><button class="slop-career">CAMPAIGN</button><button type="button" class="slop-career-new" hidden aria-label="New campaign">NEW</button></div><div class="slop-mode"><button class="slop-start">ENDLESS</button><button type="button" class="slop-new" hidden aria-label="New endless">NEW</button></div><button type="button" class="slop-tutorial">TUTORIAL</button><button type="button" class="slop-notes" hidden>NOTES</button><button type="button" class="slop-unstuck" hidden>UNSTUCK (BACK LOT)</button><div class="slop-extras"><button type="button" data-open="settings">SETTINGS</button><button type="button" data-open="controls">HOW TO PLAY</button><button type="button" data-open="cast">CAST</button><button type="button" data-open="credits">CREDITS</button></div><button type="button" class="slop-title" hidden>QUIT TO TITLE</button></nav>
       <div class="slop-page" data-page="settings" hidden><h2>Settings</h2><label class="sensitivity">Look speed <input id="look" type="range" min="35" max="350" value="175"></label><label class="sensitivity">Speech <input id="speech" type="range" min="0" max="100" value="100"></label><label class="sensitivity">Effects <input id="effects" type="range" min="0" max="100" value="55"></label><label class="sensitivity">Ambience <input id="ambience" type="range" min="0" max="100" value="45"></label><label class="sensitivity">Music <input id="music" type="range" min="0" max="100" value="18"></label><button type="button" class="slop-wipe">DELETE ALL SAVE DATA</button><button type="button" data-open="main">BACK</button></div>
-      <div class="slop-page" data-page="controls" hidden><h2>How to play</h2><p class="slop-howto">Orders arrive automatically. Beat each timer. Toss ingredients onto either grill, grab to undo, use to cook, serve at the teal counter or teal drive-through window. Single items are served raw. Doors close at 20:00, then deliver at night and sleep in your bag.</p><div class="slop-guide"><b>WASD</b> move <b>MOUSE</b> look <b>SPACE</b> jump <b>SHIFT</b> sprint <b>C</b> crouch<br><b>E / RMB</b> use <b>LMB</b> grab / throw <b>G</b> drop <b>F</b> throw <b>Q</b> ticket <b>M</b> shift <b>Wheel</b> reach <b>N</b> note <b>TAB</b> notes <b>ESC</b> pause</div><button type="button" data-open="main">BACK</button></div>
+      <div class="slop-page" data-page="controls" hidden><h2>How to play</h2><p class="slop-howto">Campaign • P opens the phone, Z punches left, X or right-click punches right when empty-handed. On touch use P, L and R. Meet contacts empty-handed. Orders arrive automatically. Beat each timer. Toss ingredients onto either grill, grab to undo, use to cook, serve at the teal counter or teal drive-through window. Single items are served raw. Doors close at 20:00, then deliver at night and sleep in your bag.</p><div class="slop-guide"><b>WASD</b> move <b>MOUSE</b> look <b>SPACE</b> jump <b>SHIFT</b> sprint <b>C</b> crouch<br><b>E</b> use (also RMB outside Campaign) <b>LMB</b> grab / throw <b>G</b> drop <b>F</b> throw <b>Q</b> ticket <b>M</b> shift <b>Wheel</b> reach <b>N</b> note <b>TAB</b> notes <b>ESC</b> pause</div><button type="button" data-open="main">BACK</button></div>
       <div class="slop-page" data-page="cast" hidden><h2>Cast</h2><button type="button" data-open="main">BACK</button></div>
       <div class="slop-page" data-page="credits" hidden><h2>Credits</h2><p class="credits">Made by <a target="_blank" rel="noopener" href="https://github.com/naamloos">github.com/naamloos</a> · Source <a target="_blank" rel="noopener" href="https://github.com/naamloos/john-porks-slopperia">github.com/naamloos/john-porks-slopperia</a><br><span class="songs"></span><br>FX ·<a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Sad_Trombone-Joe_Lamb-665429450.ogg">Sad Trombone</a> by Joe Lamb · <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a></p><button type="button" data-open="main">BACK</button></div></section>`;
     this.overlay.querySelector('[data-page="cast"] h2')!.after(castList());
@@ -229,7 +231,7 @@ export class Controls {
       if (wipe.dataset.armed) this.onWipe?.();
       else {
         wipe.dataset.armed = "1";
-        wipe.textContent = "DELETE CAREER AND ENDLESS? CAN'T UNDO";
+        wipe.textContent = "DELETE CAMPAIGN AND ENDLESS? CAN'T UNDO";
       }
     };
     if (matchMedia("(pointer:coarse)").matches) {
@@ -242,7 +244,7 @@ export class Controls {
     document.addEventListener("pointerlockchange", this.onLock);
     document.addEventListener("keydown", this.onKeyDown);
     document.addEventListener("keyup", this.onKeyUp);
-    window.addEventListener("blur", this.pause);
+    window.addEventListener("blur", this.onBlur);
     document.addEventListener("visibilitychange", this.onVisibility);
     canvas.addEventListener("contextmenu", (e) => e.preventDefault());
     canvas.addEventListener("click", this.onCanvasClick);
@@ -311,6 +313,9 @@ export class Controls {
     bar.className = "slop-touch-bar";
     bar.setAttribute("aria-label", "Utilities");
     for (const [label, aria, handler] of [
+      ["P", "Phone", () => this.pressed.add("phone")],
+      ["L", "Left punch", () => this.pressed.add("left")],
+      ["R", "Right punch", () => this.pressed.add("right")],
       ["SHIFT", "Shift report and prices", () => this.pressed.add("manage")],
       ["NOTE", "Leave note on target", () => this.pressed.add("note")],
       ["❚❚", "Pause menu", () => this.pause()],
@@ -324,6 +329,8 @@ export class Controls {
         e.stopPropagation();
         if (this.active) handler();
       });
+      if (label.length === 1) btn.className = 'story-key';
+      if (label === 'SHIFT') btn.className = 'shift-key';
       bar.append(btn);
     }
 
@@ -370,7 +377,7 @@ export class Controls {
       button.textContent = text;
       if (hidden !== undefined) button.hidden = hidden;
     };
-    label(".slop-career", career === null ? "CAREER" : "CONTINUE CAREER · " + career);
+    label(".slop-career", career === null ? "CAMPAIGN" : "CONTINUE CAMPAIGN · " + career);
     label(".slop-career-new", "NEW", career === null);
     label(
       ".slop-start",
@@ -413,8 +420,19 @@ export class Controls {
     if (document.pointerLockElement === this.canvas) document.exitPointerLock();
     this.overlay.classList.remove("hidden");
   };
+  // Losing focus during a cutscene waits until the scene ends, then pauses only if focus is still gone.
+  private pendingPause = false;
+  private onBlur = (): void => {
+    if (document.querySelector("dialog.movie[open]")) this.pendingPause = true;
+    else this.pause();
+  };
+  flushPause = (): void => {
+    if (!this.pendingPause || document.querySelector("dialog.movie[open]")) return;
+    this.pendingPause = false;
+    if (document.hidden || !document.hasFocus()) this.pause();
+  };
   private onVisibility = (): void => {
-    if (document.hidden) this.pause();
+    if (document.hidden) this.onBlur();
   };
   // Touch devices play full screen in landscape where the browser allows it (not iPhone Safari).
   private fullscreen(): void {
@@ -445,7 +463,13 @@ export class Controls {
   };
   private onCanvasClick = (): void => {
     if (!this.active && !this.locked) void this.requestLook();
+    else this.relock();
   };
+  // A cutscene ends without a click, so the browser may refuse the first lock. The next click or
+  // key press is a real gesture and takes the mouse back.
+  private relock(): void {
+    if (this.fallback && !this.noLock && !this.locked && this.active) void this.canvas.requestPointerLock().catch(() => undefined);
+  }
   private onMouseMove = (e: MouseEvent): void => {
     if (!this.locked || !this.active) return;
     this.yaw -= e.movementX * this.sensitivity * 0.002;
@@ -456,6 +480,7 @@ export class Controls {
   };
   private onKeyDown = (e: KeyboardEvent): void => {
     if (!this.active) return;
+    if (e.code !== "Escape") this.relock();
     if (
       [
         "Tab",
@@ -470,6 +495,7 @@ export class Controls {
     if (e.repeat) return;
     const map: Record<string, Action> = {
       Space: "jump",
+      KeyP: "phone", KeyZ: "left", KeyX: "right",
       KeyE: "use",
       KeyQ: "switch",
       KeyM: "manage",
@@ -490,7 +516,7 @@ export class Controls {
     if (!this.active) return;
     if (e.pointerType === "mouse" && this.fallback) {
       if (e.button === 2) {
-        this.pressed.add("use");
+        this.pressed.add(this.rightClick);
         return;
       }
       if (e.button !== 0) return;
@@ -498,7 +524,7 @@ export class Controls {
     }
     if (e.pointerType === "mouse" && !this.fallback) {
       if (e.button === 0) this.pressed.add("primary");
-      if (e.button === 2) this.pressed.add("use");
+      if (e.button === 2) this.pressed.add(this.rightClick);
       return;
     }
     const zone =

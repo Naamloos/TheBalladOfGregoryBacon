@@ -5,7 +5,10 @@ import { plan } from './layout';
 import { junkById } from './junk';
 import { tutorialSteps } from './tutorial';
 import { dishes, ingredients, requests } from './menu';
+import { validProgress, type Progress } from './chapters';
 import { validStory, type StoryState } from './story';
+
+type Career = StoryState | Progress;
 
 type ServiceState = ReturnType<ReturnType<typeof startService>['snapshot']>;
 export function bodyState(item: Prop, flight: number | undefined) {
@@ -124,11 +127,11 @@ const kinds: Kind[] = ['endless', 'career'];
 export function localShift(
   snapshot: () => Save,
   restore: (data: Save) => void,
-  storyState: () => StoryState,
+  storyState: () => Career,
 ) {
   const slots = {} as Record<
     Kind,
-    { last: string | null; data: Save | null; story?: StoryState; enabled: boolean }
+    { last: string | null; data: Save | null; story?: Career; enabled: boolean }
   >;
   let active: Kind = 'endless',
     started = false;
@@ -157,7 +160,8 @@ export function localShift(
             if (savedShift[field] === undefined) savedShift[field] = 0;
           }
         }
-        if (!valid(parsed, snapshot()) || (kind === 'career' && !validStory(story)))
+        if (!valid(parsed, snapshot()) || (kind === 'career' &&
+          (story && typeof story === 'object' && 'votes' in story ? !validProgress(story) : !validStory(story))))
           throw new Error('Invalid shift');
         slot.data = parsed;
         slot.story = story;
@@ -195,10 +199,11 @@ export function localShift(
   return {
     endlessDay: slots.endless.data ? slots.endless.data.game.shift.day : null,
     inTutorial: !!slots.endless.data && slots.endless.data.game.tutorial >= 0,
+    legacy: !!slots.career.story && !('votes' in slots.career.story),
     careerChapter: slots.career.story ? slots.career.story.chapter : null,
     // Fresh starts keep the untouched world and may overwrite whatever was stored. Returns the
     // saved story when Career resumes.
-    begin(kind: Kind, fresh: boolean): StoryState | undefined {
+    begin(kind: Kind, fresh: boolean): Career | undefined {
       active = kind;
       started = true;
       const slot = slots[kind];

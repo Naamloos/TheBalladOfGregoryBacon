@@ -1,0 +1,308 @@
+/* Menu redesign: title, pause, settings, how to play, cast and credits share the HUD's navy-and-gold language.
+   Loaded after controls.css and ui.css, so it replaces their cream, tilted card. */
+.slop-screen {
+  --m-panel: #122134;
+  --m-raise: #1b3048;
+  --m-line: #ffffff1c;
+  --m-text: #fff2cf;
+  --m-dim: #fff2cfb3;
+}
+
+/* Card: a straight navy slab with a gold rail and the title art fading in behind. */
+.slop-screen .slop-card {
+  transform: none;
+  margin-block: 0;
+  background: linear-gradient(160deg, #182c44, var(--m-panel) 60%);
+  color: var(--m-text);
+  border: 0;
+  border-left: 6px solid var(--ui-gold);
+  border-radius: 0 10px 10px 0;
+  box-shadow: 0 18px 50px #000a, inset 0 0 0 1px var(--m-line);
+  scrollbar-width: thin;
+  scrollbar-color: var(--ui-gold) transparent;
+}
+.slop-screen.title {
+  padding-block: 0;
+}
+.slop-screen.title .slop-card {
+  transform: none;
+  margin-left: 0;
+  width: min(480px, calc(100vw - 24px));
+  min-height: min(100dvh, 560px);
+  max-height: 100dvh;
+  border-radius: 0 12px 12px 0;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.slop-screen.title {
+  background: linear-gradient(90deg, #0a1220cc, #0a122055 55%, transparent);
+  place-items: stretch start;
+}
+.slop-card::before {
+  opacity: 0.22;
+}
+.slop-kicker {
+  color: var(--ui-gold);
+  font-size: 16px;
+  letter-spacing: 0.34em;
+}
+.slop-card h1 {
+  color: var(--m-text);
+  text-shadow: 0 3px 0 var(--ui-red);
+}
+.slop-tag {
+  color: var(--m-dim);
+  margin: 12px 0 22px;
+}
+
+/* Main menu: full-width rows. The first row of each group is the primary action. */
+.slop-menu {
+  gap: 8px;
+  align-items: stretch;
+}
+.slop-mode {
+  flex-wrap: nowrap;
+}
+.slop-menu button {
+  position: relative;
+  min-width: 0;
+  border: 0;
+  border-left: 4px solid var(--ui-gold);
+  border-radius: 4px;
+  background: var(--m-raise);
+  color: var(--m-text);
+  box-shadow: none;
+  text-align: left;
+  padding: clamp(9px, 1.9vh, 13px) 16px;
+  font-size: clamp(15px, 2.6vh, 19px);
+  letter-spacing: 0.04em;
+  overflow: hidden;
+}
+.slop-menu button::after {
+  content: '▸';
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  translate: -6px -50%;
+  opacity: 0;
+  color: var(--ui-gold);
+  transition: translate 140ms var(--ui-ease), opacity 140ms;
+}
+.slop-menu button:hover,
+.slop-menu button:focus-visible {
+  background: #25415f;
+  transform: none;
+  box-shadow: none;
+}
+.slop-menu button:hover::after,
+.slop-menu button:focus-visible::after {
+  opacity: 1;
+  translate: 0 -50%;
+}
+.slop-menu button:active {
+  transform: scale(0.985);
+  box-shadow: none;
+}
+.slop-menu .slop-career,
+.slop-menu .slop-start {
+  background: var(--ui-gold);
+  color: #17263b;
+  border-left-color: var(--ui-red);
+}
+.slop-menu .slop-career:hover,
+.slop-menu .slop-start:hover {
+  background: #ffcb5e;
+}
+.slop-menu .slop-career::after,
+.slop-menu .slop-start::after {
+  color: #17263b;
+}
+.slop-menu .slop-mode > .slop-career-new,
+.slop-menu .slop-mode > .slop-new {
+  flex: 0 0 auto;
+  background: var(--m-raise);
+  border-left-color: var(--ui-red);
+  text-align: center;
+  padding-inline: 14px;
+}
+.slop-menu .slop-career-new::after,
+.slop-menu .slop-new::after {
+  display: none;
+}
+.slop-menu .slop-mode > :first-child {
+  padding-inline: 16px;
+  font-size: clamp(15px, 2.6vh, 19px);
+}
+.slop-menu .slop-title {
+  border-left-color: var(--ui-red);
+}
+.slop-menu .slop-extras {
+  margin-top: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--m-line);
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.slop-menu .slop-extras > button {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--m-line);
+  border-left: 0;
+  text-align: center;
+  padding: 8px 10px;
+  font-size: clamp(12px, 1.9vh, 14px);
+}
+.slop-menu .slop-extras > button::after {
+  display: none;
+}
+.slop-menu .slop-extras > button:hover {
+  background: var(--m-raise);
+  box-shadow: inset 0 0 0 1px var(--ui-gold);
+}
+
+/* Sub pages: heading with a gold underline, same row buttons. */
+.slop-page h2 {
+  margin: 4px 0 14px;
+  padding-bottom: 8px;
+  color: var(--ui-gold);
+  border-bottom: 2px solid var(--ui-red);
+  letter-spacing: 0.04em;
+}
+.slop-page > button {
+  display: block;
+  width: 100%;
+  margin-top: 16px;
+  padding: 10px 16px;
+  border: 0;
+  border-left: 4px solid var(--ui-gold);
+  border-radius: 4px;
+  background: var(--m-raise);
+  color: var(--m-text);
+  box-shadow: none;
+  text-align: left;
+  letter-spacing: 0.04em;
+}
+.slop-page > button:hover {
+  background: #25415f;
+}
+.slop-page > .slop-wipe {
+  margin-top: 22px;
+  background: transparent;
+  color: #ff8f82;
+  border: 0;
+  border-left: 4px solid var(--ui-red);
+  box-shadow: inset 0 0 0 1px #a72c2566;
+  text-align: center;
+}
+.slop-page > .slop-wipe:hover {
+  background: #a72c2533;
+}
+.slop-howto {
+  color: var(--m-dim);
+}
+.slop-guide {
+  margin-top: 18px;
+  padding: 12px 14px;
+  border-top: 0;
+  border-radius: 6px;
+  background: #0a1220aa;
+  color: var(--m-dim);
+}
+.slop-guide b {
+  display: inline-block;
+  margin: 0 4px 0 8px;
+  padding: 0 7px;
+  border-radius: 4px;
+  background: var(--m-raise);
+  box-shadow: inset 0 -2px #00000055;
+  color: var(--ui-gold);
+  line-height: 1.6;
+}
+.credits {
+  color: var(--m-dim);
+  line-height: 1.7;
+}
+.credits a {
+  color: var(--ui-gold);
+}
+
+/* Settings: label above a full-width slider, thin track and gold thumb. */
+.slop-page .sensitivity {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 14px;
+  margin-top: 6px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--m-line);
+  color: var(--m-text);
+  font: 700 14px Commissioner, Arial, sans-serif;
+  text-align: left;
+}
+.slop-page .sensitivity input {
+  width: 100%;
+  height: 22px;
+  margin: 0;
+  background: transparent;
+  appearance: none;
+  cursor: pointer;
+}
+.slop-page .sensitivity input::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: #ffffff26;
+}
+.slop-page .sensitivity input::-webkit-slider-thumb {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -6px;
+  border: 3px solid #17263b;
+  border-radius: 50%;
+  background: var(--ui-gold);
+}
+.slop-page .sensitivity input::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: #ffffff26;
+}
+.slop-page .sensitivity input::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 3px solid #17263b;
+  border-radius: 50%;
+  background: var(--ui-gold);
+}
+
+/* Pause: a sidebar, flush to the left edge. */
+.slop-screen.paused {
+  background: linear-gradient(90deg, #0a1220f2 0 min(440px, 100vw), #0a122099);
+}
+.slop-screen.paused .slop-card {
+  border-radius: 0;
+  border-width: 0 0 0 6px;
+  box-shadow: 14px 0 40px #0008;
+}
+
+/* Cast: navy character cards. */
+.slop-cast {
+  scrollbar-width: thin;
+  scrollbar-color: var(--ui-gold) transparent;
+}
+.cast-member {
+  border: 0;
+  border-left: 4px solid var(--ui-gold);
+  border-radius: 6px;
+  background: var(--m-raise);
+  box-shadow: none;
+  color: var(--m-text);
+}
+.cast-member h3 {
+  color: var(--ui-gold);
+}
+.cast-member dt {
+  color: var(--ui-gold);
+}
+.slop-card:has([data-page='cast']:not([hidden])) h1 {
+  color: var(--m-text);
+}

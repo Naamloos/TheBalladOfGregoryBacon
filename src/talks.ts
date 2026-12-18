@@ -420,6 +420,35 @@ const trees: Record<string, Talk[]> = {
   'shopkeeper-suds': dorothy,
 };
 
+// A required choice in the same panel as the town conversations. Picking one closes it and runs it.
+export function openChoice(heading: string, text: string, options: [label: string, run: () => void][]) {
+  const p = panel('');
+  p.dialog.oncancel = (e) => e.preventDefault();
+  p.dialog.querySelector<HTMLElement>('header button')!.hidden = true;
+  p.show({ who: heading, text, voice: 'male' });
+  p.dialog.querySelector<HTMLElement>('.phone')!.hidden = true;
+  const buttons = options.map(([label, run], i) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = i + 1 + '. ' + label;
+    button.onclick = () => {
+      p.dialog.close();
+      run();
+    };
+    return button;
+  });
+  p.nav.replaceChildren(...buttons);
+  p.keys = (e) => buttons[Number(e.key) - 1]?.click();
+  p.open(() => {});
+  buttons[0]?.focus();
+}
+
+// Registers a character whose conversations live outside this file.
+export function addTalk(id: string, speaker: (typeof speakers)[string], set: Talk[]) {
+  speakers[id] = speaker;
+  trees[id] = set;
+}
+
 // The tree for this character at this chapter (past the last chapter, the finished set).
 export function talkFor(id: string, chapter: number) {
   const set = trees[id];
@@ -518,7 +547,7 @@ function panel(heading: string) {
 function sequence(
   p: ReturnType<typeof panel>,
   messages: Message[],
-  speak: (line: string, voice: VoiceGender) => void,
+  speak: (line: string, voice: VoiceGender, speaker: string) => void,
   finish: () => void,
 ) {
   const next = document.createElement('button');
@@ -529,7 +558,7 @@ function sequence(
     if (i === messages.length) return finish();
     const m = messages[i++];
     p.show(m);
-    speak(m.text, m.voice);
+    speak(m.text, m.voice, m.who);
     next.textContent = i === messages.length ? 'OK' : 'Next ▸';
   };
   next.onclick = step;
@@ -545,7 +574,7 @@ type Options = {
   id: string;
   chapter: number;
   seen: ReadonlySet<string>;
-  speak: (line: string, voice: VoiceGender) => void;
+  speak: (line: string, voice: VoiceGender, speaker: string) => void;
   // A topic was heard; the key identifies it for the save.
   heard: (key: string) => void;
   closed: () => void;
@@ -585,7 +614,7 @@ export function openTalk(tree: Talk, o: Options) {
 export function openCall(
   messages: Message[],
   heading: string,
-  speak: (line: string, voice: VoiceGender) => void,
+  speak: (line: string, voice: VoiceGender, speaker: string) => void,
   closed: () => void,
 ) {
   const p = panel(heading);

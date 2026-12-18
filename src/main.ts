@@ -20,10 +20,15 @@ import { connectSpeech, speak } from './tts';
 import { shopkeepers } from './shops';
 import { iceVendingDrop } from './fixtures';
 import { loadingStep, loadingDone } from './loading';
-import { chapters } from './story';
+import { chapters as legacyChapters } from './story';
+import { chapters, newProgress } from './chapters';
+import { Campaign } from './campaign';
 import './game.css';
 import './shift.css';
 import './ui.css';
+import './menu.css';
+
+let campaign: Campaign | undefined;
 
 const caption = document.querySelector('output')!;
 const prompt = document.querySelector('#target')!;
@@ -446,7 +451,7 @@ function move() {
   const wish = new THREE.Vector3(controls.x, 0, -controls.forward)
     .clampLength(0, 1)
     .applyAxisAngle(up, controls.yaw)
-    .multiplyScalar((height === low ? 2.45 : controls.sprint ? 7.45 : 4.85) * service.speedMultiplier);
+    .multiplyScalar((height === low ? 2.45 : controls.sprint ? 7.45 * (campaign?.speed ?? 1) : 4.85) * service.speedMultiplier);
   const acceleration = grounded ? (wish.lengthSq() ? 46 : 68) : 14;
   momentum.add(wish.sub(momentum).clampLength(0, acceleration * step));
   const delta = momentum.clone().multiplyScalar(step);
@@ -544,15 +549,16 @@ function simulate() {
     motor.computedGrounded() &&
     Math.abs(foot.y - height - 0.82) < 0.065 &&
     plan.booths.some(({ x, z }) => Math.abs(foot.x - x) < 1.07 && Math.abs(foot.z - z - 1) < 0.62);
-  service.tick(step, camera, held, onTable, height === low, vertical > 0);
+  campaign?.tick(step,camera);
+  if (!campaign?.modal) service.tick(step, camera, held, onTable, height === low, vertical > 0);
 }
 
 function interact() {
-  if (controls.take('manage')) {
+  if (controls.take('manage') && !campaign?.scripted) {
     service.manage();
     return;
   }
-  if (controls.take('switch')) service.switchTicket();
+  if (controls.take('switch') && !campaign?.scripted) service.switchTicket();
   const ray = new R.Ray(camera.position, direction);
   const hit = physics.castRay(ray, 24, true, undefined, undefined, capsule, held?.body);
   const target = hit && props.get(hit.collider.handle);
@@ -584,7 +590,17 @@ function interact() {
         }
       }
   }
-  const staged = !held
+  if (campaign) {
+    const hand = controls.take('left') ? 1 : controls.take('right') ? 2 : 0;
+    if (campaign.interact(camera,nearby?.id ?? '',hit?.timeOfImpact ?? 24,!!held,
+        hand,controls.crouch,vertical>0,controls.take('phone'),()=>controls.take('use') || (!held && controls.take('primary')))) {
+      hands.className = campaign.pose || 'guard';
+      prompt.textContent = '';
+      outline.visible = false;
+      return;
+    }
+  }
+  const staged = !campaign?.scripted && !held
     ? service.staged(camera.position, direction, Math.min(3.5, hit?.timeOfImpact ?? 24))
     : undefined;
   const aim = held ? service.aim(held, camera.position, direction) : undefined;
@@ -602,7 +618,7 @@ function interact() {
       : (held && nearby && service.acceptsDrop(nearby.id, held) ? 'G / E' : 'E') + ' · ' + action;
   else if (held) hint = touch ? held.name : held.name + '  /  G Drop · F Throw';
 
-  const karate = !held && !staged && nearby?.id === 'irs-agent' && service.canPunch();
+  const karate = !campaign?.scripted && !held && !staged && nearby?.id === 'irs-agent' && service.canPunch();
   const canGive = !!(held && nearby && service.acceptsDrop(nearby.id, held));
   controls.setTouchState(
     karate
@@ -620,13 +636,19 @@ function interact() {
             }
           : nearby?.body
             ? { mainLabel: 'GRAB', mainAction: 'grab', mainTone: 'grab', mainReady: true, altLabel: '', altAction: '' }
-            : { mainLabel: 'USE', mainAction: 'use', mainTone: 'use', mainReady: !!nearby, altLabel: '', altAction: '' },
+            : { mainLabel: 'USE', mainAction: 'use', mainTone: 'use', mainReady: !!nearby || !!campaign?.nearContact, altLabel: '', altAction: '' },
   );
   const punch = service.punchTime;
   const pose = punch >= 0
     ? punch < 0.26 ? 'jab' : punch < 0.34 ? 'guard' : punch < 0.63 ? 'cross' : 'guard'
-    : held ? 'carry' : karate ? 'guard' : performance.now() < throwingUntil ? 'throw' : 'idle';
-  if (hands.className !== pose) hands.className = pose;
+    : held || campaign?.transporting ? 'carry' : karate ? 'guard' : performance.now() < throwingUntil ? 'throw' : 'idle';
+  if (hands.className !== (campaign?.pose || pose)) hands.className = campaign?.pose || pose;
+  if (campaign && !held && nearby) hint = campaign.hint(nearby.id, touch, controls.crouch) ?? hint;
+  if (campaign?.nearContact && !held) {
+    hint = campaign.fieldHint || campaign.contactHint(touch);
+    controls.setTouchState({mainAction:'use',mainLabel:'USE',mainReady:true,mainTone:'use',altAction:'',altLabel:''});
+  }
+
   if (karate) hint = touch ? 'Beverly Talon · KARATE or PAY' : hint + ' / F · Karate';
   outline.visible = !!(nearby?.body && !held);
   if (outline.visible && nearby) outline.setFromObject(nearby.mesh);
@@ -643,6 +665,7 @@ function interact() {
       ? staged.piece.getWorldPosition(new THREE.Vector3())
       : new THREE.Vector3().copy(ray.pointAt(hit?.timeOfImpact ?? 10));
     const areaOf = (pt: THREE.Vector3) => {
+      if (campaign?.roomName) return campaign.roomName;
       if (Math.abs(pt.x) <= plan.wall + 0.2 && pt.z >= -1.2 && pt.z <= 17.2)
         return pt.z < plan.counterZ ? 'Kitchen' : 'Dining Room';
       if (pt.x > plan.wall && pt.x < 15 && pt.z >= -1.5 && pt.z <= 17.5) return 'Drive-Through';
@@ -762,8 +785,10 @@ const shiftSave = localShift(
     const blocked =
       outOfBounds ||
       [...props.values()].some(
-        ({ id, mesh }) =>
+        ({ id, mesh, collider }) =>
+          collider.isEnabled() &&
           (id.startsWith('house-') ||
+            id.startsWith('district-') ||
             id.startsWith('shop-') ||
             id.startsWith('restroom-') ||
             id === 'ice-vending' ||
@@ -791,10 +816,12 @@ const shiftSave = localShift(
       else if (state.flight >= 0) flights.set(item, state.flight);
     });
   },
-  () => service.storyState(),
+  () => campaign?.state ?? service.storyState(),
 );
 controls.onNotes = () => openNotes(say);
 controls.onUnstuck = () => {
+  if(campaign?.state.fight) return;
+  campaign?.leave();
   resetPlayerToSpawn();
   say('Moved back behind the restaurant.');
 };
@@ -804,9 +831,9 @@ controls.titleFor(
   shiftSave.inTutorial,
   shiftSave.careerChapter === null
     ? null
-    : shiftSave.careerChapter >= chapters.length
+    : shiftSave.careerChapter >= (shiftSave.legacy ? legacyChapters : chapters).length
       ? 'COMPLETE'
-      : 'CH ' + (shiftSave.careerChapter + 1),
+      : (shiftSave.legacy ? 'CLASSIC ' : 'DAY ') + (shiftSave.careerChapter + 1),
 );
 // Continue restores the save; New game and Tutorial keep the untouched world loaded with the page.
 controls.onStart = (mode, kind) => {
@@ -815,7 +842,25 @@ controls.onStart = (mode, kind) => {
   theme.stop();
   const story = shiftSave.begin(kind, mode !== 'continue');
   if (mode === 'tutorial') service.beginTutorial();
-  if (kind === 'career') service.beginCareer(story);
+  if (kind === 'career') {
+    if (story && !('votes' in story)) service.beginCareer(story);
+    else {
+      controls.rightClick = 'right';
+      campaign = new Campaign(story ?? newProgress(),scene,box,props,service,controls.suspend,
+        (x,y,z,yaw)=>{
+          held=undefined;
+          vertical=jumpQueue=grace=0;
+          momentum.setScalar(0);
+          const target = new THREE.Vector3(x,y+height+.18,z);
+          player.setTranslation(target,true);
+          player.setNextKinematicTranslation(target);
+          controls.yaw=yaw;
+          controls.pitch=0;
+          view();
+        },saveShift,say);
+      saveShift();
+    }
+  }
 };
 controls.onQuit = () => {
   saveShift();
@@ -835,6 +880,7 @@ view();
 service.sync(camera);
 renderer.setAnimationLoop((now) => {
   // Gameplay panels keep the world running; only the pause screen stops it.
+  controls.flushPause();
   if (controls.panel && !document.querySelector('dialog[open]')) controls.release();
   const running = controls.active || controls.panel;
   if (playing !== running) {
@@ -846,7 +892,7 @@ renderer.setAnimationLoop((now) => {
   }
   const dtFrame = Math.min(0.1, Math.max(0, (now - previous) / 1000));
   if (running) tuneResolution(now - previous);
-  elapsed = running ? elapsed + dtFrame : 0;
+  elapsed = running && !campaign?.modal ? elapsed + dtFrame : 0;
   if (title) {
     titleTime += dtFrame;
     updateTitleCamera(titleTime);
@@ -856,7 +902,7 @@ renderer.setAnimationLoop((now) => {
     controls.update();
     view();
     if (controls.active && !trip) interact();
-    while ((controls.active || controls.panel) && elapsed >= step) {
+    while (!campaign?.modal && (controls.active || controls.panel) && elapsed >= step) {
       if (trip) advanceTrip();
       else simulate();
       saveIn -= step;
@@ -867,7 +913,7 @@ renderer.setAnimationLoop((now) => {
       elapsed -= step;
     }
   }
-  const activeCamera = title ? titleCamera : camera;
+  const activeCamera = title ? titleCamera : campaign?.movie.frame(dtFrame,camera.aspect) ?? camera;
   updateSky(activeCamera, service.minutes);
   renderer.shadowMap.needsUpdate = renderer.shadowMap.enabled && frame++ % 2 === 0;
   renderScene(activeCamera);

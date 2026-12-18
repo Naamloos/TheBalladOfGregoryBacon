@@ -662,9 +662,16 @@ export function houseDressing(wallColor: number, shutter: number, style: number)
   roof.map = shingles;
   const trim = std(0xfff0d2);
   const cube = new THREE.BoxGeometry();
-  for (let row = 1; row < 20; row++)
-    b.add(cube, std(wallColor), 0, row * 0.26, 0, 0, 0, 0, 9.02, 0.032, 8.04);
-  b.add(cube, trim, 0, 0.16, 0, 0, 0, 0, 9.15, 0.32, 8.15);
+  // Siding lines and trim run around the walls only, so the house is a hollow shell inside.
+  const ring = (material: THREE.Material, y: number, width: number, height: number, depth: number) => {
+    for (const side of [-1, 1]) {
+      b.add(cube, material, 0, y, side * (depth / 2 - 0.04), 0, 0, 0, width, height, 0.08);
+      b.add(cube, material, side * (width / 2 - 0.04), y, 0, 0, 0, 0, 0.08, height, depth);
+    }
+  };
+  const siding = std(wallColor);
+  for (let row = 1; row < 20; row++) ring(siding, row * 0.26, 9.02, 0.032, 8.04);
+  ring(trim, 0.16, 9.15, 0.32, 8.15);
   b.add(cube, trim, 0, 5.08, 0, 0, 0, 0, 9.65, 0.23, 8.6);
   for (const side of [-1, 1]) {
     for (const end of [-1, 1])
@@ -710,26 +717,40 @@ export function houseDressing(wallColor: number, shutter: number, style: number)
   b.add(cyl(0.15, 0.15, 10.1, 10), roof, 0, 7.5, 0, 0, 0, Math.PI / 2);
   b.add(rbox(0.9, 2.2, 0.9, 0.04), std(0xa5553d, 0.9), 2.8, 6.6, -1.4);
   b.add(rbox(1.1, 0.14, 1.1, 0.04), std(0x6c6a66, 0.8), 2.8, 7.75, -1.4);
-  // Door in a frame.
+  // The doorway is a frame. The door leaf is a separate group so Campaign can open it.
   const z = 4;
-  b.add(rbox(1.6, 2.45, 0.1, 0.03), std(0xf3ead5, 0.6), 0, 1.22, z + 0.05);
-  b.add(rbox(1.26, 2.25, 0.12, 0.03), std(0x5b3424, 0.7), 0, 1.13, z + 0.07);
+  const frame = std(0xf3ead5, 0.6);
+  for (const side of [-1, 1]) b.add(rbox(0.1, 2.45, 0.12, 0.03), frame, side * 0.75, 1.22, z + 0.05);
+  b.add(rbox(1.6, 0.1, 0.12, 0.03), frame, 0, 2.45, z + 0.05);
+  const leaf = new Batch();
+  leaf.add(rbox(1.26, 2.25, 0.12, 0.03), std(0x5b3424, 0.7), 0, 1.13, z + 0.07);
   for (const [y, h, lit] of [[1.65, 0.7, true], [0.7, 0.8, false]] as const)
     for (const side of [-1, 1])
-      b.add(
+      leaf.add(
         rbox(0.46, h, 0.04, 0.02),
         lit ? std(0xffd697, 0.2, 0, 0xc98a2e, 0.8) : std(0x472617, 0.75),
         side * 0.28,
         y,
         z + 0.14,
       );
-  b.add(ball(0.055, 10), std(0xd6a736, 0.25, 0.8), 0.5, 1.1, z + 0.18);
-  b.add(rbox(0.3, 0.04, 0.03, 0.01), std(0xd6a736, 0.25, 0.8), 0, 1.38, z + 0.14);
-  b.add(rbox(1.2, 0.18, 0.03, 0.01), std(0xd6a736, 0.25, 0.8), 0, 0.12, z + 0.14);
+  leaf.add(ball(0.055, 10), std(0xd6a736, 0.25, 0.8), 0.5, 1.1, z + 0.18);
+  leaf.add(rbox(0.3, 0.04, 0.03, 0.01), std(0xd6a736, 0.25, 0.8), 0, 1.38, z + 0.14);
+  leaf.add(rbox(1.2, 0.18, 0.03, 0.01), std(0xd6a736, 0.25, 0.8), 0, 0.12, z + 0.14);
+  const leafGroup = leaf.build();
+  leafGroup.userData.houseDoor = style;
+  // Numbered mail slots and lit porch lanterns.
+  b.add(cube, std(shutter), -1.67, 1.24, 4.18, 0, 0, 0, 0.57, 0.65, 0.31);
+  b.add(cube, trim, -1.67, 1.42, 4.35, 0, 0, 0, 0.48, 0.065, 0.05);
+  for (let n = 0; n <= style; n++)
+    b.add(cube, trim, -1.83 + n * 0.08, 1.15, 4.35, 0, 0, 0, 0.04, 0.13, 0.04);
+  b.add(cyl(0.16, 0.15, 0.39), std(0xffd697, 0.2, 0, 0xc98a2e, 0.8), 1.63, 2.1, 4.2);
+  b.add(cyl(0.05, 0.23, 0.2), std(shutter), 1.63, 2.39, 4.2);
   // Porch roof with two posts.
   b.add(rbox(2.7, 0.14, 1.7, 0.04), roof, 0, 2.88, z + 0.8, 0.1);
   for (const side of [-1, 1]) b.add(cyl(0.065, 0.075, 2.8, 10), std(0xf3ead5, 0.6), side * 1.2, 1.4, z + 1.55);
-  return b.build();
+  const group = b.build();
+  group.add(leafGroup);
+  return group;
 }
 
 // Tree parts: tapered, root-flared trunk and jittered low-poly foliage.

@@ -909,6 +909,24 @@ export function buildWorld(
   text('NET WORTH: YES', -32.8, 5.95, 24.04, 120, 0xff4a3d, Math.PI, 5.8);
   text('YOUR TIPS BOUGHT HIS FOURTH YACHT', -32.8, 4.85, 24.02, 80, cream, Math.PI, 6.8);
   text('HE IS WATCHING. HE CAN AFFORD TO.', -31, 3.85, 24.0, 90, 0xffdf83, Math.PI, 10);
+  // The back faces the main street: the same panel mirrored so it reads correctly from +z.
+  for (const [x, y, w, h] of [
+    [-31, 9.15, 12.2, 0.22],
+    [-31, 3.25, 12.2, 0.22],
+    [-37, 6.2, 0.22, 6.1],
+    [-25, 6.2, 0.22, 6.1],
+  ])
+    detail(x, y, 24.8, w, h, 0.08, gold);
+  detail(-31, 3.85, 24.8, 11.8, 0.75, 0.05, red);
+  const backBoard = board.clone();
+  backBoard.rotation.y = 0;
+  backBoard.position.set(-34.4, 6.5, 24.9);
+  scene.add(backBoard);
+  text('GREGORY BACON', -29.2, 8.25, 24.92, 136, 0xffcf46, 0, 6.8);
+  text('OWNS THIS TOWN', -29.2, 7.1, 24.94, 130, cream, 0, 6.8);
+  text('NET WORTH: YES', -29.2, 5.95, 24.96, 120, 0xff4a3d, 0, 5.8);
+  text('YOUR TIPS BOUGHT HIS FOURTH YACHT', -29.2, 4.85, 24.98, 80, cream, 0, 6.8);
+  text('HE IS WATCHING. HE CAN AFFORD TO.', -31, 3.85, 25.0, 90, 0xffdf83, 0, 10);
   // Floodlights hang over the top edge and wash the panel.
   for (const x of [-35, -31, -27]) {
     detail(x, 9.55, 24.15, 0.12, 0.6, 0.12, 0x454954);
