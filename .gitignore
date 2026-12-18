@@ -1,2 +1,6 @@
 node_modules/
 dist/
+
+tools/voices/.venv/
+tools/voices/__pycache__/
+public/voices/*.part

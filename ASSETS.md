@@ -105,3 +105,5 @@ Unmodified MP3s by [Kevin MacLeod](https://incompetech.com/music/royalty-free/li
 | Combat | public/the-complex.mp3 | [The Complex](https://incompetech.com/music/royalty-free/mp3-royaltyfree/The%20Complex.mp3) | USUAN1300025 |
 
 Shop wares (src/wares.ts): 24 original procedural Three.js props (breads, safes, monitors, laundry gear, furniture) sold by the four back-road keepers. No external media.
+
+NPC voice clips (public/voices/*.ogg, index.json): generated locally by `npm run voices` with Qwen3-TTS (Apache-2.0): one VoiceDesign reference take per character (tools/voices/refs, from tools/voices/voices.json) cloned by the Base model for every line. Mono 16 kbps Opus, one file per line named by content hash. Not yet generated in this repository until the command is run and the output committed.
