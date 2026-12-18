@@ -87,3 +87,5 @@ Quest interaction fix written. Verify desktop and touch prop handling, contacts 
 ## 2026-12-18 shop wares
 
 Shopkeeper counters with daily goods and permanent upgrades are written, awaiting playtest on desktop and touch. Check buying, redelivery, each upgrade's effect, and saves from before this change.
+
+NPC voice pipeline written, awaiting a first run: `npm run voices` extracts lines, generates Qwen3-TTS VoiceDesign clips into public/voices and src/tts.ts plays them with browser speech as the fallback. Clips are not generated or listened to yet.

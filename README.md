@@ -23,6 +23,16 @@ npm run dev
 
 Open the local URL printed by Vite. Append `?testing=1` for drag-to-look without pointer lock. For a production build run `npm run build`, then `npm run preview` to preview it locally.
 
+## NPC voices
+
+Characters speak through pre-generated Qwen3-TTS clips stored in `public/voices`. Without a clip a line falls back to your browser's own voice, so the game works before any clips exist. To (re)generate them you need a CUDA GPU, Python 3.10+ and [ffmpeg](https://ffmpeg.org) (`winget install Gyan.FFmpeg`):
+
+```
+npm run voices
+```
+
+The first run creates `tools/voices/.venv`, installs PyTorch and `qwen-tts`, downloads the VoiceDesign (1.7B) and Base (0.6B) models (about 6 GB) and voices every missing line. It can be interrupted and resumed. Useful flags: `-- --limit 12` for a quick test, `-- --speaker "Gregory Bacon"`, `-- --lines-only` to refresh `tools/voices/lines.json` only. Each character's voice is one VoiceDesign take (`tools/voices/refs`, delete a file to redo it) that the Base model clones for all their lines. Descriptions live in `tools/voices/voices.json`; lines the extractor cannot see go in `tools/voices/extra-lines.json` (in dev the console lists them as `[voice] no clip`, and `voiceMisses()` prints them as JSON). Commit the resulting `public/voices` folder.
+
 ## Campaign
 
 Choose Campaign for the fourteen-day story. Existing Career saves resume the classic storyline. NEW replaces that slot after confirmation. Endless has a separate save.
