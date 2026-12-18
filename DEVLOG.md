@@ -758,3 +758,7 @@ Tab now opens the phone (controls.ts) and closes it again (phone.ts), like P. No
 ## 2026-12-18 — No shrubs inside houses
 
 The "shrubs between houses" in world.ts were centred on the house x positions (-32, -16, 0, 16, 32), so they grew inside the now walk-in houses. They now sit at the real gaps (-24, -8, 8, 24) and skip any spot inside a house footprint. Files: src/world.ts. No dependencies. Validation: not run; source only, runtime unconfirmed. Next: walk through each house to confirm nothing green remains inside.
+
+## 2026-12-18 — Shop panel no longer frees the mouse
+
+"Browse the counter" ran from the talk dialog's async close event, so one animation frame could pass with no dialog open. The main loop then re-locked the mouse and the shop's pause() released it again, leaving look control unlocked or paused. talks.ts now runs the extra topic in the same task as the close. Files: src/talks.ts. No dependencies. Validation: not run; pointer lock cannot be exercised with ?testing=1, so this is an unconfirmed diagnosis. Next: open a shop counter, buy, leave, and check look control returns.

@@ -609,8 +609,9 @@ export function openTalk(tree: Talk, o: Options) {
       shop.type = 'button';
       shop.textContent = topics.length + 1 + '. ' + label;
       shop.onclick = () => {
-        p.dialog.addEventListener('close', run, { once: true });
+        // Run in the same task as the close: a frame between the two would hand the mouse back to look control.
         p.dialog.close();
+        run();
       };
       topics.push(shop);
     }
