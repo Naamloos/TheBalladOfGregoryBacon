@@ -1,3 +1,4 @@
+import { loadCatalog, model, replacements } from './catalog';
 import { localShift, bodyState } from './save';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { makeSky } from './sky';
@@ -72,8 +73,8 @@ scene.background = new THREE.Color(0x99d9ed);
 // Phones and tablets get a lighter renderer: no antialiasing or shadows, shorter view distance.
 const mobile = matchMedia('(pointer:coarse)').matches;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-scene.fog = new THREE.Fog(0xffe2bf, mobile ? 18 : 22, mobile ? 46 : 61);
-const camera = new THREE.PerspectiveCamera(76, 1, 0.035, mobile ? 52 : 90);
+scene.fog = new THREE.Fog(0xffe2bf, mobile ? 18 : 22, mobile ? 84 : 102);
+const camera = new THREE.PerspectiveCamera(76, 1, 0.035, mobile ? 88 : 105);
 const titleCamera = new THREE.PerspectiveCamera(64, 1, 0.1, 105);
 // Title shot: a low camera in the parking lot looks up at Gregory with the lit roof sign behind him.
 // The camera drifts side to side and his figure turns to face it, so the shot keeps its depth.
@@ -240,8 +241,9 @@ box(
   'Your landlord calls this a studio apartment.',
 );
 await loadingStep('Building the restaurant…', 0.4);
+await loadCatalog();
 const worldRig = buildWorld(scene, box);
-const updateDoor = addSwingDoor(scene, physics, R, 8.95, plan.counterZ, 3.82);
+const updateDoor = addSwingDoor(scene, physics, R, -9.45, plan.counterZ, 2.84);
 for (const suffix of ['-2', '-3']) {
   box('customer' + suffix, 'Customer', 0, -12, 0, 0.8, 2, 0.38, 0xffffff).visible = false;
   box('car' + suffix, 'Car', 0, -12, 0, 1.87, 0.88, 4, 0xffffff).visible = false;
@@ -270,7 +272,8 @@ for (const [i, toy] of goods.entries()) {
   const { x, y, z } = junkDrop;
   const mesh = box(toy.id, toy.name, x, y + i * 0.01, z, w, h, d, 0xffffff, true, toy.pitch);
   (mesh.material as THREE.MeshStandardMaterial).visible = false;
-  mesh.add(toy.build());
+  const asset = replacements[toy.id];
+  mesh.add(asset ? model(asset, w, h, d, asset === 'fish' ? 1 : 0) : toy.build());
   const prop = loose[loose.length - 1];
   prop.body!.setEnabled(false);
   mesh.visible = false;
@@ -489,7 +492,7 @@ function move() {
   bob += ((reducedMotion ? 0 : Math.sin(stride) * Math.min(0.022, travel * 0.24)) - bob) * 0.28;
   eyeHeight += (height * 2 - 0.15 - eyeHeight) * 0.28;
   position.add(actual);
-  if (position.y < -4 || Math.abs(position.x) > plan.town.end ||
+  if (position.y < -4 || (Math.abs(position.x) > plan.town.end && town.roomAt(position.x, position.y, position.z) < 0) ||
       position.z >= plan.town.front || position.z <= plan.town.back) {
     trip = { time: 0, yaw: controls.yaw, pitch: controls.pitch };
     blackout.hidden = false;
@@ -502,23 +505,16 @@ function move() {
 function simulate() {
   move();
   if (held?.body) {
-    // Keep the grab target in front of solid surfaces, with a damped response to turns.
-    const obstruction = physics.castRay(
-      new R.Ray(camera.position, direction),
-      controls.reach + 0.32,
-      true,
-      undefined,
-      undefined,
-      capsule,
-      held.body,
+    // Keep the load inside the turning landing as the player rounds the stair spine.
+    const reach = town.nearStairs(camera.position) ? Math.min(.81, controls.reach) : controls.reach;
+    const hand = camera.position.clone().addScaledVector(up, held.id === 'tray' ? -.32 : -.12);
+    const obstruction = physics.castShape(
+      hand, held.body.rotation(), direction, held.collider.shape, .04, reach, true,
+      undefined, undefined, capsule, held.body,
     );
-    const reach = obstruction ? Math.max(0.63, obstruction.timeOfImpact - 0.26) : controls.reach;
-    const offset = camera.position
-      .clone()
-      .addScaledVector(direction, reach)
-      .addScaledVector(up, -0.12)
-      .sub(held.mesh.position);
-    if (offset.length() > 3.5) held = undefined;
+    const distance = obstruction ? Math.max(.58, obstruction.time_of_impact) : reach;
+    const offset = hand.addScaledVector(direction, distance).sub(held.mesh.position);
+    if (offset.length() > 4.2) held = undefined;
     else {
       const velocity = new THREE.Vector3().copy(held.body.linvel());
       velocity.lerp(offset.multiplyScalar(21).add(momentum).clampLength(0, 20), 0.72);
@@ -535,7 +531,7 @@ function simulate() {
   updateDoor();
   for (const [item, age] of flights) {
     const body = item.body!;
-    if (!body.isEnabled() || service.catchThrow(item)) {
+    if (!body.isEnabled() || service.catchThrow(item, age)) {
       flights.delete(item);
       continue;
     }
@@ -588,17 +584,17 @@ function interact() {
   const ray = new R.Ray(camera.position, direction);
   const hit = physics.castRay(ray, 24, true, undefined, undefined, capsule, held?.body);
   const target = hit && props.get(hit.collider.handle);
-  let nearby = hit && hit.timeOfImpact < 3.6 ? target : null;
+  let nearby = hit && hit.timeOfImpact < 4 ? target : null;
   const touch = matchMedia('(pointer:coarse)').matches;
   // Assist narrow items only if the direct ray misses a grabbable prop.
-  if (!held && !nearby?.body) {
-    let best = touch ? 0.12 : 0.062;
+  if ((!held || held.id === 'tray') && !nearby?.body) {
+    let best = touch ? 0.145 : 0.085;
     for (const list of [loose, transient])
       for (const item of list) {
-        if (!item.body?.isEnabled()) continue;
+        if (item === held || !item.body?.isEnabled()) continue;
         const aim = item.mesh.position.clone().sub(camera.position);
         const distance = aim.length();
-        if (distance > 3.5 || distance < 0.01) continue;
+        if (distance > 3.9 || distance < 0.01) continue;
         aim.normalize();
         const error = aim.distanceTo(direction);
         if (error >= best) continue;
@@ -609,12 +605,26 @@ function interact() {
           undefined,
           undefined,
           capsule,
+          held?.body,
         );
         if (test?.collider.handle === item.collider.handle) {
           best = error;
           nearby = item;
         }
       }
+  }
+  const landing = nearby && town.routes.get(nearby.id);
+  if (landing && !held && (controls.take('use') || controls.take('primary'))) {
+    const target = new THREE.Vector3(landing.x, landing.y + height + .18, landing.z);
+    player.setTranslation(target, true);
+    player.setNextKinematicTranslation(target);
+    vertical = jumpQueue = grace = 0;
+    momentum.setScalar(0);
+    controls.yaw = Math.PI;
+    controls.pitch = 0;
+    view();
+    say(nearby!.name);
+    return;
   }
   if (campaign) {
     const hand = controls.take('left') ? 1 : controls.take('right') ? 2 : 0;
@@ -630,12 +640,14 @@ function interact() {
     ? service.staged(camera.position, direction, Math.min(3.5, hit?.timeOfImpact ?? 24))
     : undefined;
   const aim = held ? service.aim(held, camera.position, direction) : undefined;
-  const action = nearby && service.hint(nearby.id, held);
+  const action = landing && !held ? nearby!.name : nearby && service.hint(nearby.id, held);
   let hint = '';
   if (staged)
     hint = touch
       ? 'GRAB · ' + staged.item.name + '  /  COOK'
       : 'LMB · ' + staged.item.name + '   /   E · Cook';
+  else if (held?.id === 'tray' && nearby && service.acceptsDrop(nearby.id, held))
+    hint = (touch ? 'USE' : 'E') + ' · ' + action;
   else if (aim) hint = (touch ? 'THROW' : 'LMB / F') + ' · ' + aim.label;
   else if (nearby?.body && !held) hint = (touch ? 'GRAB' : 'LMB') + ' · ' + (action || nearby.name);
   else if (action && !nearby?.body)
@@ -805,22 +817,26 @@ const shiftSave = localShift(
     // Older saves can be out of bounds or inside a newly placed building/fixture.
     const outOfBounds =
       p.y < -2 ||
-      Math.abs(p.x) > plan.town.end ||
+      (Math.abs(p.x) > plan.town.end && town.roomAt(p.x, p.y, p.z) < 0) ||
       p.z <= plan.town.back ||
       p.z >= plan.town.front;
     const blocked =
       outOfBounds ||
       [...props.values()].some(
-        ({ id, mesh, collider }) =>
+        ({ id, collider }) =>
           collider.isEnabled() &&
           (id.startsWith('house-') ||
             id.startsWith('district-') ||
             id.startsWith('shop-') ||
             id.startsWith('restroom-') ||
+            id.startsWith('parked-') ||
+            id.startsWith('reserve-') ||
+            id === 'table-cafe' ||
+            town.routes.has(id) ||
             id === 'ice-vending' ||
             id === 'water-kiosk' ||
             id === 'back-dumpster') &&
-          new THREE.Box3().setFromObject(mesh).containsPoint(new THREE.Vector3(p.x, p.y, p.z)),
+          collider.containsPoint(p),
       );
     player.setTranslation(blocked ? spawn : p, true);
     player.setNextKinematicTranslation(blocked ? spawn : p);
@@ -944,6 +960,7 @@ renderer.setAnimationLoop((now) => {
     }
   }
   const activeCamera = title ? titleCamera : campaign?.movie.frame(dtFrame,camera.aspect) ?? camera;
+  town.showInteriors(activeCamera);
   updateSky(activeCamera, service.minutes);
   renderer.shadowMap.needsUpdate = renderer.shadowMap.enabled && frame++ % 2 === 0;
   renderScene(activeCamera);

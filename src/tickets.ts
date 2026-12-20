@@ -1,5 +1,5 @@
 import type { Ticket } from './customers';
-import { ingredients } from './menu';
+import { ingredients, oddityName, oddityBonus } from './menu';
 import { lunchBonus } from './shift';
 
 // Short, readable names for the compact cards. Full names stay in the aria-label.
@@ -48,7 +48,7 @@ function lines(items: string[], parts: string[]) {
         '><span>' +
         (short[id] ?? ingredients[id]) +
         '</span><b>' +
-        (n > 1 ? '×' + n : have === n ? '✓' : '') +
+        (n > 1 ? have + '/' + n : have === n ? '✓' : '') +
         '</b></li>',
     )
     .join('');
@@ -95,7 +95,7 @@ export class TicketStrip {
     const slot = this.root.children[index];
     if (slot !== node) this.root.insertBefore(node, slot ?? null);
   }
-  render(live: Ticket[], active: Ticket, parts: string[], featured: string) {
+  render(live: Ticket[], active: Ticket, parts: string[], featured: string, prep: string) {
     const old = new Map(this.cards);
     this.cards.clear();
     // Night deliveries and day tickets never share a strip.
@@ -116,8 +116,9 @@ export class TicketStrip {
         '</b></span><time></time></header><ul>' +
         lines(t.items, selected ? parts : []) +
         '</ul>' +
+        (oddityName(t.orderIndex) ? '<p class="special">' + oddityName(t.orderIndex) + ' +$' + oddityBonus + '</p>' : '') +
         (t.items.includes(featured) ? '<p class="special">★ +$' + lunchBonus + ' lunch</p>' : '') +
-        (t.items.length === 1 ? '<p class="raw">serve raw</p>' : '');
+        (t.items.length === 1 ? '<p class="raw">serve raw</p>' : selected && prep ? '<p>' + prep + '</p>' : '');
       card.setAttribute(
         'aria-label',
         t.label + ' ' + t.person.name + ' ' + t.items.map((id) => ingredients[id]).join(', '),

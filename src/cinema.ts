@@ -36,6 +36,7 @@ export class Cinema {
   private readonly starts = this.marks.map(() => new THREE.Vector3());
   private readonly still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   private reverse = false;
+  private inAisle = false;
   private ticker = document.createElement('strong');
 
   constructor(
@@ -48,7 +49,8 @@ export class Cinema {
     this.music.loop = true;
     town.cast.forEach((s) => (s.visible = false));
   }
-  play(title: string, lines: Line[], x: number, z: number, done: () => void, inside = false, reverse = z > 40) {
+  play(title: string, lines: Line[], x: number, z: number, done: () => void, inside = false, reverse = z > 40, inAisle = false) {
+    this.inAisle = inAisle;
     this.suspend();
     this.lines = lines;
     this.x = x;
@@ -166,6 +168,10 @@ export class Cinema {
         this.y + 1.1 + (this.still ? 0 : Math.abs(step) * 0.065) + (i === lead ? lean * 0.03 : 0),
         this.z + dir * (THREE.MathUtils.lerp(start.z, end.z, move) - reaction),
       );
+      if (this.inAisle) {
+        sprite.position.x = this.x + THREE.MathUtils.clamp((sprite.position.x - this.x) * .78, -.98, .98);
+        sprite.position.z = this.z + (sprite.position.z - this.z) * .46;
+      }
       sprite.material.rotation = (i === 0 ? -1 : 1) * (reaction * 0.5 + (i === lead ? lean * 0.036 : 0));
     }
     const actor = cast[lead].position;
@@ -231,6 +237,12 @@ export class Cinema {
         this.y + (low ? 0.68 : reaction ? 1.66 : shoulder ? 1.75 : 1.94 - 0.4 * t),
         focus.z + dir * (portrait ? 3.55 : shoulder ? 2.25 : 2.85 - 0.64 * t));
       c.fov = reaction ? 33 : portrait ? 53 : 39;
+    }
+    if (this.inAisle) {
+      eye.x = THREE.MathUtils.clamp(eye.x, this.x - .51, this.x + .51);
+      eye.z = this.z + dir * (insert ? 1.89 : 2.48);
+      eye.y = Math.min(eye.y, 1.99);
+      c.fov = insert ? 49 : wide ? (portrait ? 94 : 66) : 55;
     }
     c.position.copy(eye);
     c.lookAt(aim);

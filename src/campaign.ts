@@ -227,8 +227,8 @@ export class Campaign {
   }
   private scene(title: string, lines: Line[], done: () => void, inside = false) {
     const d = this.destination ?? places[this.chapter.to];
-    // In a walk-in house the scene plays where the resident stands, so the backdrop is the room you are in.
-    const room = lines === opening ? undefined : this.town.spot(this.state.room);
+    // Stage dialogue in the clear aisle in front of the furniture.
+    const room = lines === opening ? undefined : this.town.sceneMark(this.state.room);
     inside &&= !room;
     this.panel.close();
     this.field.hide();
@@ -248,6 +248,7 @@ export class Campaign {
       },
       inside,
       room ? facesBack(places[this.state.room]) : !inside && facesBack(d),
+      !!room,
     );
   }
   private decide() {
@@ -538,7 +539,7 @@ export class Campaign {
       this.scene(offer.title, invitation(p, offer), () => {
         p.seen.push(offer.key);
         this.commit();
-        this.say(places[offer.to].name + ' • ' + offer.object + ' left of desk. See Phone → Tasks.');
+        this.say(places[offer.to].name + ' • ' + offer.object + ' on the entry wall. See Phone → Tasks.');
       }, true);
       return;
     }

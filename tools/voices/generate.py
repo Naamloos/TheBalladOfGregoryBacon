@@ -25,7 +25,8 @@ HERE = Path(__file__).parent
 DESIGN_MODEL = "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign"
 CLONE_MODEL = "Qwen/Qwen3-TTS-12Hz-0.6B-Base"
 
-parser = argparse.ArgumentParser()
+parser = argparse.ArgumentParser(allow_abbrev=False)
+parser.add_argument("--reset-voice", metavar="NAME", help="redesign one reference and remove that speaker's clips")
 parser.add_argument("--out", default=str(ROOT / "public" / "voices"))
 parser.add_argument("--speaker", help="only generate this speaker")
 parser.add_argument("--limit", type=int, help="stop after this many new clips (for a quick test)")
@@ -34,6 +35,9 @@ parser.add_argument("--bitrate", default="16k")
 parser.add_argument("--index-only", action="store_true", help="just rewrite index.json from the clips on disk")
 parser.add_argument("--regenerate", action="store_true", help="replace clips that already exist")
 args = parser.parse_args()
+reset = args.reset_voice
+if reset is not None and (len(sys.argv) != 3 or sys.argv[1] != "--reset-voice" or not reset.strip()):
+    parser.error("use --reset-voice alone with one speaker name")
 
 out = Path(args.out)
 out.mkdir(parents=True, exist_ok=True)
@@ -49,14 +53,18 @@ def write_index():
     return len(ids)
 
 
+if reset and not any(line["speaker"] == reset for line in lines):
+    parser.error(f"unknown speaker: {reset!r}")
+
 if args.index_only:
     print(f"{write_index()} clips indexed")
     sys.exit(0)
 
+selected = reset or args.speaker
 todo = [
     line for line in lines
-    if (args.regenerate or not (out / f"{line['id']}.ogg").exists())
-    and (not args.speaker or line["speaker"] == args.speaker)
+    if (not selected or line["speaker"] == selected)
+    and (reset or args.regenerate or not (out / f"{line['id']}.ogg").exists())
 ]
 if args.limit:
     todo = todo[: args.limit]
@@ -97,21 +105,42 @@ def load(name):
 speakers = sorted({line["speaker"] for line in todo})
 gender = {line["speaker"]: line["voice"] for line in lines}
 
-# Phase 1: one VoiceDesign take per character that does not have one yet (delete a file in refs/ to redo it).
-def design_references(missing):
+# Phase 1: one VoiceDesign take per character.
+def design_references(missing, *, randomize=False):
     # Runs in a function so the 1.7B model is released before the clone model loads.
     print(f"Designing {len(missing)} reference voices", flush=True)
     design = load(DESIGN_MODEL)
     for speaker in missing:
-        torch.manual_seed(zlib.crc32(speaker.encode("utf-8")))
+        if randomize:
+            torch.seed()
+        else:
+            torch.manual_seed(zlib.crc32(speaker.encode("utf-8")))
         wavs, rate = design.generate_voice_design(
             text=reference_text,
             language="English",
             instruct=f"{gender.get(speaker, 'male').capitalize()} speaker. {hints.get(speaker, hints[''])} {style}",
         )
-        sf.write(ref_path(speaker), wavs[0], rate)
+        dest = ref_path(speaker)
+        with tempfile.TemporaryDirectory(dir=REFS) as tmp:
+            take = Path(tmp) / dest.name
+            sf.write(take, wavs[0], rate)
+            if not sf.info(take).frames:
+                raise ValueError(f"Empty reference for {speaker}")
+            take.replace(dest)
         print(f"  reference: {speaker or '(narrator)'}", flush=True)
 
+
+if reset:
+    if any(name != reset and ref_path(name) == ref_path(reset) for name in gender):
+        parser.error(f"{reset!r} shares a reference path with another speaker")
+    design_references([reset], randomize=True)
+    try:
+        for line in todo:
+            (out / f"{line['id']}.ogg").unlink(missing_ok=True)
+    finally:
+        print(f"{write_index()} clips indexed")
+    print(f'Listen to {ref_path(reset)}, then run: npm run voices -- --speaker "{reset}"')
+    sys.exit(0)
 
 missing = [s for s in speakers if not ref_path(s).exists()]
 if missing:

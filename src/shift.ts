@@ -8,7 +8,8 @@ const lunchRotation = ['cheese', 'bun', 'pickle-jar', 'sponge', 'soda-cup', 'eye
 export const lunchBonus = 5;
 export const dinnerGoal = 3;
 export const dinnerBonus = 10;
-const minutesPerSecond = 1;
+export const closingTarget = 5;
+export const trickBonus = 5;
 const dollars = (value: number) => (value < 0 ? '−$' : '$') + Math.abs(value);
 
 export class Shift {
@@ -22,6 +23,17 @@ export class Shift {
   rejected = 0;
   markup = 0;
   combo = 0;
+  earlyClose = false;
+  tricks = 0;
+  perfect = 0;
+  recordCombo = 0;
+  recordServed = 0;
+  get award() {
+    if (this.tricks) return 'Air Fryer • ' + this.tricks + ' airborne orders';
+    if (this.perfect) return 'Suspiciously competent • ' + this.perfect + ' perfect';
+    if (this.expired) return 'Social distancing • ' + this.expired + ' walkouts';
+    return this.served ? 'Technically employed' : 'On a paid break';
+  }
   bestCombo = 0;
   expired = 0;
   bonus = 0;
@@ -72,7 +84,7 @@ export class Shift {
   }
   tick(dt: number) {
     const previous = Math.floor(this.minutes);
-    this.minutes += dt * minutesPerSecond;
+    this.minutes += dt;
     if (previous < 1080 && this.dinner) this.combo = 0;
     if (previous < 1200 && this.late) this.combo = Math.min(5, this.combo);
     return previous !== Math.floor(this.minutes);
@@ -80,6 +92,8 @@ export class Shift {
   pay(lane: Channel, amount: number) {
     this.sales[lane] += amount;
     this.counts[lane]++;
+    this.recordCombo = Math.max(this.recordCombo, this.bestCombo);
+    this.recordServed = Math.max(this.recordServed, this.served);
     this.taxOwed += amount * 0.1;
   }
   // Pays the tax bill plus any penalty. Returns the amount charged.
@@ -102,14 +116,15 @@ export class Shift {
     if (this.taxOwed >= 1) this.unpaidDays++;
     this.combo = this.bestCombo = this.expired = this.bonus = 0;
     this.lunchServed = this.lunchPay = this.dinnerStreaks = this.dinnerPay = 0;
-    this.rejected = 0;
+    this.rejected = this.tricks = this.perfect = 0;
+    this.earlyClose = false;
   }
   private shownBalance?: number;
   render() {
     const money = document.querySelector('#money')!;
     money.innerHTML =
       this.time +
-      (this.night ? ' NIGHT' : this.rush ? ' RUSH' : this.late ? ' CLOSING' : '') +
+      (this.night ? ' NIGHT' : this.earlyClose ? ' CLOSING' : this.rush ? ' RUSH' : this.late ? ' CLOSING' : '') +
       ' · ' +
       dollars(this.balance) +
       (!this.dinner && this.combo > 1 ? ' ×' + this.combo : '') +
@@ -131,8 +146,7 @@ export class Shift {
     }
     this.shownBalance = this.balance;
   }
-  // Read-only report plus pricing. Day, closing and night now advance with the clock.
-  manage() {
+  manage(closeEarly?: () => void) {
     const dialog = document.createElement('dialog');
     dialog.className = 'ledger';
     const row = (name: string, value: number) =>
@@ -169,18 +183,29 @@ export class Shift {
       `<div><span>Best combo · Tips & bonuses</span><b>${this.bestCombo > 1 ? '×' + this.bestCombo : '—'} · ${dollars(this.bonus)}</b></div>`;
     const phase = this.night
       ? 'Night. Deliver, explore, then sleep in your sleeping bag.'
-      : this.late
+      : this.late || this.earlyClose
         ? 'Closed to new customers. Finish the open tickets.'
         : 'Doors close at 20:00. Night deliveries follow.';
     dialog.innerHTML = `<form method="dialog"><header>DAY ${this.day} · ${this.time}<button aria-label="Close">×</button></header>
-      <h2>Shift report</h2><section>${statement}</section>
-      <h3>Rush recap</h3><section class="recap">${recap}</section>
+      <div><h2>Shift report</h2><section>${statement}</section>
+      <h3>${this.award}</h3>
+      <p>Personal bests · ${this.recordServed} orders in a day · ×${this.recordCombo} combo</p>
+      <h3>Rush recap</h3><section class="recap">${recap}</section></div><div>
       <p>${this.rejected} rejected · ${this.expired} left · ${phase}</p>
+      ${closeEarly ? '<button class="close-early" type="button">Close early · ' + (this.served >= closingTarget ? 'Finish open tickets' : this.served + '/' + closingTarget + ' served') + '</button>' : ''}
       <label>Menu adjustment <b></b><input type="range" min="-25" max="75" step="5" value="${this.markup}"></label>
       <p class="quote"></p>
       <p>New orders only. Higher prices slow the next arrival. Supplies can be bought on credit.</p>
       <p class="tax">Taxes owed ${dollars(Math.ceil(this.taxOwed))}${this.unpaidDays ? ' · unpaid for ' + this.unpaidDays + ' day(s)' : ''}</p>
-      <footer><button type="button" class="file">File taxes</button><button>Back to work</button></footer></form>`;
+      <footer><button type="button" class="file">File taxes</button><button>Back to work</button></footer></div></form>`;
+    const early = dialog.querySelector<HTMLButtonElement>('.close-early');
+    if (early && closeEarly) {
+      early.disabled = this.served < closingTarget;
+      early.onclick = () => {
+        dialog.close();
+        closeEarly();
+      };
+    }
     const file = dialog.querySelector<HTMLButtonElement>('.file')!;
     file.disabled = this.taxOwed < 1;
     file.onclick = () => {

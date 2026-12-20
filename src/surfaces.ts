@@ -173,7 +173,8 @@ function normalFor(map: THREE.Texture) {
 export function textureScene(scene: THREE.Scene) {
   const lamps = new Map<THREE.MeshBasicMaterial, THREE.MeshStandardMaterial>();
   scene.traverse((object) => {
-    if (!(object instanceof THREE.Mesh)) return;
+    // Imported palette textures can be ImageBitmaps. normalFor reads our painted canvases only.
+    if (!(object instanceof THREE.Mesh) || object.userData.catalog) return;
     const original = object.material;
     if (original instanceof THREE.MeshBasicMaterial && !original.map && !original.transparent) {
       let lamp = lamps.get(original);
@@ -222,6 +223,10 @@ export function finish(
   if (id === 'lot') {
     map = asphalt;
     scale = 5;
+  } else if (/^district-[6789]-(back|side|jamb|corner|sill|lintel|header)/.test(id)) {
+    map = /^district-[79]-/.test(id) ? brick : concrete;
+  } else if (/^district-.*-fit-/.test(id)) {
+    map = id.startsWith('district-6-') ? tile : h <= 1 ? wood : paint;
   } else if (/^(shop-|rear-left|rear-right|rear-header|front-wall)/.test(id)) map = brick;
   else if (/^(west-wall|east-wall|interior-ceiling|window-ledge)/.test(id)) map = tile;
   else if (/^(table-|service-counter|counter-top|tree-trunk)/.test(id)) map = wood;

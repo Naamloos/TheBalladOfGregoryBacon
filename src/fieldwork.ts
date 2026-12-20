@@ -1,3 +1,4 @@
+import { model } from './catalog';
 import * as THREE from 'three';
 import { routes, type Progress, type Stop } from './chapters';
 
@@ -126,10 +127,9 @@ export class Fieldwork {
       part.position.set(x, y, z);
       parent.add(part);
     };
-    for (const x of [-0.24, 0.24])
-      for (const z of [-0.24, 0.24]) block(this.chair, 0x523626, 0.06, 0.55, 0.06, x, 0.275, z);
-    block(this.chair, 0xb03b2b, 0.58, 0.1, 0.58, 0, 0.56, 0);
-    block(this.chair, 0x783c28, 0.58, 0.54, 0.07, 0, 0.85, -0.26);
+    const chair = model('chair', .58, 1.12, .58);
+    chair.position.y = .56;
+    this.chair.add(chair);
     block(this.parcel, 0xc79462, 0.54, 0.36, 0.4, 0, 0.18, 0);
     block(this.parcel, 0xffddaa, 0.09, 0.37, 0.41, 0, 0.18, 0);
     block(this.parcel, 0xfff8db, 0.19, 0.12, 0.02, 0.15, 0.23, 0.201);

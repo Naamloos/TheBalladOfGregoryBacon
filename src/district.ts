@@ -1,3 +1,5 @@
+import { streetFront } from './city';
+import { furnish, storey, type Landing } from './interiors';
 import * as THREE from 'three';
 import { facade, furnishings, grounds } from './architecture';
 import { exhibits, favors, favorStep } from './favors';
@@ -28,7 +30,7 @@ export function district(scene: THREE.Scene, box: Box, portrait: (i: number) => 
     sprite.scale.set(1.6, 2.2, 1);
     return sprite;
   }
-  function board(x: number, y: number, z: number, width: number, reverse = false) {
+  function board(x: number, y: number, z: number, width: number, reverse = false, parent: THREE.Object3D = scene) {
     const canvas = document.createElement('canvas');
     canvas.width = 768;
     canvas.height = 144;
@@ -41,7 +43,7 @@ export function district(scene: THREE.Scene, box: Box, portrait: (i: number) => 
     );
     mesh.position.set(x, y, z);
     if (reverse) mesh.rotation.y = Math.PI;
-    scene.add(mesh);
+    parent.add(mesh);
     let last = '';
     return (caption: string, color = '#163649') => {
       if (last === caption + color) return;
@@ -62,9 +64,11 @@ export function district(scene: THREE.Scene, box: Box, portrait: (i: number) => 
   // Placement is in the facade's frame: local +z is outward, mapped to world by s (+1 or -1).
   type Room = {
     i: number; x: number; z: number; s: number; w: number; d: number;
+    decor: THREE.Group; hostX: number; hostZ: number; height: number;
     exhibit: ReturnType<typeof board>; tenant: THREE.Sprite;
   };
   const rooms: Room[] = [];
+  const routes = new Map<string, Landing>();
   const thick = 0.3;
   let lock: Prop | undefined;
   function shell(i: number, x: number, z: number, s: number, w: number, d: number, h: number, door: number) {
@@ -74,11 +78,34 @@ export function district(scene: THREE.Scene, box: Box, portrait: (i: number) => 
       box(`district-${i}-${id}`, name, px, py, at(lz), bw, bh, bd, color);
     wall('back', x, h / 2, -d / 2 + thick / 2, w, h, thick);
     for (const side of [-1, 1]) wall('side' + side, x + side * (w / 2 - thick / 2), h / 2, 0, thick, h, d);
+    const levels = i === 8 ? 5 : i === 9 ? 2 : 1;
     const piece = (w - door) / 2;
-    for (const side of [-1, 1])
-      wall('front' + side, x + side * (door / 2 + piece / 2), h / 2, d / 2 - thick / 2, piece, h, thick);
-    wall('header', x, (2.8 + h) / 2, d / 2 - thick / 2, door, h - 2.8, thick);
-    box(`district-${i}-ceiling`, name, x, 4.9, z, w - 2 * thick, 0.2, d - 2 * thick, 0xffebce);
+    const front = d / 2 - thick / 2;
+    for (const side of [-1, 1]) {
+      const px = x + side * (door / 2 + piece / 2);
+      if (i < 5) {
+        wall('front' + side, px, h / 2, front, piece, h, thick);
+        continue;
+      }
+      const windowX = x + side * 3.4;
+      wall('jamb' + side, x + side * 1.5, h / 2, front, 1.2, h, thick);
+      wall('corner' + side, x + side * 5.1, h / 2, front, .8, h, thick);
+      let bottom = 0;
+      for (let level = 0; level < levels; level++) {
+        const y = 1.6 + level * storey;
+        const top = y - .9;
+        wall('sill-' + side + '-' + level, windowX, (bottom + top) / 2, front, 2.6, top - bottom, thick);
+        const pane = box('glass-' + i + '-' + side + '-' + y, name, windowX, y, at(front), 2.6, 1.8, .08, 0x8ac6cd);
+        pane.material.transparent = true;
+        pane.material.opacity = .21;
+        pane.material.depthWrite = false;
+        pane.castShadow = false;
+        bottom = y + .9;
+      }
+      wall('lintel' + side, windowX, (bottom + h) / 2, front, 2.6, h - bottom, thick);
+    }
+    wall('header', x, (2.8 + h) / 2, front, door, h - 2.8, thick);
+    box(`district-${i}-ceiling`, name, x, levels > 1 ? h - .1 : 4.9, z, w - 2 * thick, 0.2, d - 2 * thick, 0xffebce);
     const floor = new THREE.Mesh(
       new THREE.BoxGeometry(w - 2 * thick, 0.1, d - 2 * thick),
       new THREE.MeshStandardMaterial({ color: i === 6 ? 0xd8dde0 : i === 9 ? 0xc9a27a : 0xb38262 }),
@@ -86,25 +113,39 @@ export function district(scene: THREE.Scene, box: Box, portrait: (i: number) => 
     floor.position.set(x, 0.05, z);
     floor.receiveShadow = true;
     scene.add(floor);
-    // The same furniture as the old shared room, moved to the real back wall.
     const decor = new THREE.Group();
-    decor.position.set(x, 0, z);
-    decor.rotation.y = s > 0 ? 0 : Math.PI;
-    const X = w / 2 - thick - 1.6;
-    const shelf = furnishings(i, true, X);
-    shelf.position.z = -d / 2 + thick + 6.9;
-    decor.add(shelf);
     scene.add(decor);
-    const px = (lx: number) => x + s * lx;
-    const back = -d / 2 + thick + 0.12;
-    box('panel-1', 'Inspect exhibit', px(-X), 2.4, at(back), 3, 2.6, 0.14, 0xbcdade);
-    box('panel1', 'Shelves', px(X), 2.4, at(back), 3, 2.6, 0.14, 0xbcdade);
-    box('suite-desk', i === 9 ? 'Bed' : 'Desk', x, 0.55, at(-d / 2 + 2.4), 4, 1.1, 1.4, i === 6 ? 0xeeeeee : 0x5e3428);
-    const exhibit = board(px(-X), 3.45, at(back + 0.3), 2.7, s < 0);
-    board(x, 3, at(back + 0.05), 4, s < 0)(name);
+    furnish(decor, (...args) => {
+      const mesh = box(...args);
+      // Slabs remain visible through the glazing even when the small props are culled.
+      if (!args[0].includes('-floor-')) decor.add(mesh);
+      return mesh;
+    }, (px, py, pz, width, reverse) => board(px, py, pz, width, reverse, decor), routes, i, x, z, s, w, levels);
+    // The box factory creates axis-aligned colliders. Match the pitch of each stair ramp.
+    if (levels > 1) {
+      for (const { mesh, collider } of props.values()) {
+        if (mesh.parent === decor && mesh.rotation.x) collider.setRotation(mesh.quaternion);
+      }
+    }
+    // Keep the resident in the public part of each plan, clear of the furniture.
+    const [u, v] = [[6.7, 5.2], [4.1, 4.8], [5.65, 5.9], [2, 4.8], [4.5, 2.2],
+      [], [2, 4.63], [8.6, 5.34], [3.7, 2.42], [5.5, 3]][i];
+    const hostX = x + s * (u - w / 2), hostZ = at(v - d / 2);
+    const panelZ = at(d / 2 - .4);
+    const panelX = x + s * (i === 0 || i === 4 || i === 6 || i === 7 ? -2.04 : 2.04);
+    box('panel-1', 'Inspect exhibit', panelX, 1.77, panelZ, 1.82, 1.3, .12, 0x9e7547);
+    const exhibit = board(panelX, 1.87, panelZ - s * .075, 1.8, s > 0);
+    board(x, 2.98, panelZ - s * .08, 3, s > 0)(name);
+    if (i === 4) {
+      const painting = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 2.56),
+        new THREE.MeshBasicMaterial({ map: mogul, transparent: true }));
+      painting.position.set(x, 1.85, at(-3.64));
+      painting.rotation.y = Math.PI;
+      scene.add(painting);
+    }
     const tenant = actor();
-    tenant.position.set(x, 1.1, at(-d / 2 + 1.1));
-    rooms.push({ i, x, z, s, w, d, exhibit, tenant });
+    tenant.position.set(hostX, 1.1, hostZ);
+    rooms.push({ i, x, z, s, w, d, exhibit, tenant, decor, hostX, hostZ, height: h });
   }
   function homeDoor(x: number, z: number, s: number, d: number) {
     const mesh = box('entry-9', 'Your flat', x, 1.3, z + s * (d / 2 - thick / 2), 1.8, 2.6, thick, 0x5b3424);
@@ -123,14 +164,20 @@ export function district(scene: THREE.Scene, box: Box, portrait: (i: number) => 
       shell(i, x, z + 6, s, 9, 8, 5.2, 1.8);
       return board(x, 3.2, z + 1.78, 3, true);
     }
-    if (i === 5) return board(x, 3.8, z - 0.7, 5);
-    const height = i === 8 ? 17 : i === 9 ? 8 : 5;
+    if (i === 5) {
+      // The bank has a separate shop shell and keeper.
+      box('panel-1', 'Inspect exhibit', x - 2.45, 1.65, -25.72, 1.78, 1.15, .12, 0x80552f);
+      board(x - 2.45, 1.82, -25.8, 1.72, true)(exhibits[i][0]);
+      return board(x, 3.8, z - .7, 5);
+    }
+    const height = i === 8 ? 5 * storey : i === 9 ? 2 * storey : 5;
     // Buildings facing the back road are the same model turned half a circle about the front wall.
     const wallZ = z - 2 * s;
     const exterior = facade(i, height);
     exterior.position.set(x, 0, wallZ);
     exterior.rotation.y = back ? Math.PI : 0;
     scene.add(exterior);
+    streetFront(scene, x, wallZ, s, 11, height, i === 9 ? 5 : i);
     const yard = grounds(i);
     yard.position.copy(exterior.position);
     yard.rotation.y = exterior.rotation.y;
@@ -139,10 +186,6 @@ export function district(scene: THREE.Scene, box: Box, portrait: (i: number) => 
     shell(i, x, cz, s, 11, 8, height, 1.8);
     if (i === 9) homeDoor(x, cz, s, 8);
     box('awning-' + i, name, x, 2.8, wallZ + 0.45 * s, 5, 0.16, 1.2, 0xf5c462);
-    for (let y = 1.6; y < height; y += 3.5)
-      for (const side of [-1, 1]) {
-        box('glass-' + i + '-' + side + '-' + y, name, x + side * 3.4, y, wallZ + 0.04 * s, 2.6, 1.8, 0.1, 0x8ac6cd);
-      }
     return board(x, 3.65, wallZ + 0.15 * s, 7, back);
   });
   box('suite-floor', 'Parquet', 0, floor - 0.1, 0, 14, 0.2, 14, 0xb38262);
@@ -225,7 +268,7 @@ export function district(scene: THREE.Scene, box: Box, portrait: (i: number) => 
       });
       r.exhibit(exhibits[r.i][0], active ? '#ab4318' : '#163649');
       r.tenant.visible = r.i !== 9 && !p.fight;
-      if (r.i !== 9) set(r.tenant, hosts[r.i], r.x, 0, r.z + r.s * (-r.d / 2 + 1.1));
+      if (r.i !== 9) set(r.tenant, hosts[r.i], r.hostX, 0, r.hostZ);
     }
     if (lock) {
       // The flat is the one closed door until its deed is bought.
@@ -251,9 +294,10 @@ export function district(scene: THREE.Scene, box: Box, portrait: (i: number) => 
   }
   // Which building's footprint holds this point, or -1.
   function roomAt(x: number, y: number, z: number) {
-    if (y > 3) return -1;
+    if (y < 5 && Math.abs(x - places[5].x) < 5.85 && z > -32.3 && z < -25.6) return 5;
+
     const r = rooms.find(
-      (r) => Math.abs(x - r.x) < r.w / 2 - 0.2 && Math.abs(z - r.z) < r.d / 2 - 0.2,
+      (r) => y < r.height && Math.abs(x - r.x) < r.w / 2 - 0.2 && Math.abs(z - r.z) < r.d / 2 - 0.2,
     );
     return r ? r.i : -1;
   }
@@ -285,8 +329,24 @@ export function district(scene: THREE.Scene, box: Box, portrait: (i: number) => 
   // Where a building's resident stands, so the story contact can take their place instead of duplicating them.
   function spot(i: number) {
     const r = rooms.find((r) => r.i === i);
-    return r && { x: r.x, z: r.z + r.s * (-r.d / 2 + 1.1) };
+    return r && { x: r.hostX, z: r.hostZ };
   }
-  return { refresh, marker, cast, contact, tenants, opponent, desk, set, roomAt, inside, spot, tickDoors };
+  // Frame dialogue down the entry aisle so the camera stays on the public side of partitions.
+  function sceneMark(i: number) {
+    const room = rooms.find(r => r.i === i);
+    if (!room) return;
+    return { x: room.x, z: room.z + room.s * (i === 7 ? 2 : 1.25) };
+  }
+  function showInteriors(camera: THREE.Camera) {
+    for (const r of rooms) {
+      const p = camera.position;
+      r.decor.visible = p.y < r.height + 15 && Math.hypot(p.x - r.x, p.z - r.z) < 36;
+    }
+  }
+  function nearStairs(p: THREE.Vector3) {
+    return rooms.some(r => (r.i === 8 || r.i === 9) && p.y < r.height &&
+      p.x > r.x + 2.3 && p.x < r.x + 5.2 && p.z > r.z - 3.7 && p.z < r.z + 1.4);
+  }
+  return { nearStairs, sceneMark, showInteriors, routes, refresh, marker, cast, contact, tenants, opponent, desk, set, roomAt, inside, spot, tickDoors };
 }
 export type District = ReturnType<typeof district>;

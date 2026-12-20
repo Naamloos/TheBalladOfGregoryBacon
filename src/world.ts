@@ -1,3 +1,5 @@
+import { model, replacements } from './catalog';
+import { cityBlocks, streetFront } from './city';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { modelSpecial } from './models';
 import { plan, bins, pantryIslands } from './layout';
@@ -9,31 +11,22 @@ import {
   Batch,
   booth,
   cabinet,
-  coffeeStation,
   pickupBell,
   cyl,
-  fridgeRig,
   grillRig,
   houseDressing,
   jukebox,
   leafClump,
-  monitor,
   packingBench,
   pantryFittings,
   payphone,
   pedestal,
   pendantShade,
-  pineTier,
   rbox,
   register,
   slab,
   std,
-  stoolFrame,
-  stoolSeat,
-  tableCaddy,
   streetLamp,
-  trashCan,
-  treeTrunk,
   urn,
 } from './props3d';
 import * as THREE from 'three';
@@ -71,7 +64,7 @@ export function buildWorld(
   };
   const place = (model: THREE.Object3D, x: number, y: number, z: number, yaw = 0) => {
     model.position.set(x, y, z);
-    model.rotation.y = yaw;
+    model.rotation.y += yaw;
     scene.add(model);
     return model;
   };
@@ -121,8 +114,8 @@ export function buildWorld(
     mesh.position.set(x, y, z);
     scene.add(mesh);
   };
-  const lamp = (x: number, z: number) => {
-    hide(box('lamp-' + x + '-' + z, 'Parking lot lamp', x, 3.8, z, 0.2, 7.6, 0.2, 0x383c40));
+  const lamp = (x: number, z: number, idZ = z) => {
+    hide(box('lamp-' + x + '-' + idZ, 'Parking lot lamp', x, 3.8, z, 0.2, 7.6, 0.2, 0x383c40));
     place(streetLamp(), x, 0, z);
   };
 
@@ -229,13 +222,37 @@ export function buildWorld(
   text('SLOPPERIA', roofSign.x, roofSign.y - 0.7, roofSign.z + 0.27, 175, 0xffcf46, 0, 11.5, 2);
   sign('EXIT', 0, 4.18, 16.75, 2, teal, Math.PI);
 
+  streetFront(scene, 0, front, 1, 22, 5.2, 9);
+  // The washroom opens onto the dining aisle, away from the order queue.
+  box('restroom-dining-back', 'Washroom', 8.5, 1.65, 10.1, 5, 3.3, .16, teal);
+  box('restroom-dining-front', 'Washroom', 8.5, 1.65, 13, 5, 3.3, .16, cream);
+  box('restroom-dining-return', 'Washroom', 6, 1.65, 10.6, .16, 3.3, 1.1, teal);
+  box('restroom-dining-ceiling', 'Washroom', 8.5, 3.35, 11.55, 5, .15, 3, cream);
+  text('WC', 5.89, 2.45, 10.6, 130, cream, -Math.PI / 2, .8);
+  for (const [asset, px, pz] of [['toilet', 10, 11.5], ['bathroomSink', 7.65, 10.75]] as const) {
+    hide(box('restroom-dining-' + asset, 'Washroom', px, .5, pz, .9, 1, .9, cream));
+    place(model(asset, .9, 1, .9, asset === 'toilet' ? -1 : 0), px, .51, pz);
+  }
+  hide(box('table-cafe', 'Cafe table', 3.4, .47, 12.8, 1.4, .94, 1.4, cream));
+  place(model('tableRound', 1.4, .94, 1.4), 3.4, .48, 12.8);
+  place(model('cup-coffee', .24, .24, .24), 3.62, 1.07, 12.8);
+  place(model('plate', .44, .06, .44), 3.14, .98, 12.8);
+  place(model('donut-sprinkles', .32, .14, .32), 3.14, 1.08, 12.8);
+  // Wall stock stays clear of the two drive-through service openings.
+  for (const [px, pz, turn] of [[8.04, -.29, 0], [10.33, 4.18, -1]]) {
+    const w = turn ? .9 : 2.35, d = turn ? .92 : .95;
+    hide(box('reserve-' + pz, 'Reserve bins', px, .58, pz, w, 1.16, d, teal));
+    place(model('kitchenCabinet', w, 1.16, d, turn), px, .58, pz);
+    for (const offset of turn ? [0] : [-.73, 0, .73])
+      place(model('cardboardBoxClosed', .64, .48, .64), px + offset, 1.4, pz);
+  }
   // Five sections leave a staff passage at the left end.
   for (const [id, x, width, name] of [
     ['counter-end', 6.62, 0.84, 'Counter'],
     ['service-counter', orderX, 2.7, 'Order here'],
     ['shift-desk', 2, 3, 'Shift manager'],
     ['counter-top', pickupX, 2.3, 'Collect meals'],
-    ['pass', -6.4, 9.2, 'Service counter'],
+    ['pass', -4.9, 6.2, 'Service counter'],
   ] as const) {
     hide(box(id, name, x, 0.52, counterZ, width, 1.04, 1.26, id === 'counter-top' ? teal : red));
     place(cabinet(width, 1.26, id === 'counter-top' ? teal : red), x, 0, counterZ);
@@ -243,7 +260,7 @@ export function buildWorld(
   hide(box('cash-register', 'Order screen', orderX, 1.31, 8.76, 0.58, 0.46, 0.48, teal));
   place(register(teal), orderX, 1.08, 8.76, Math.PI);
   hide(box('manager', 'Shift manager', 2, 1.4, 8.81, 0.94, 0.63, 0.24, 0x263230));
-  place(monitor(), 2, 1.4, 8.81, Math.PI);
+  place(model('computerScreen', .94, .63, .24, 2), 2, 1.4, 8.81);
   text('SHIFT', 2, 1.42, 8.68, 134, 0xffcf46, Math.PI, 0.92);
   hide(box(
     'coffee-urn',
@@ -260,27 +277,29 @@ export function buildWorld(
   ));
   place(urn(), -6, 1.09, 9, Math.PI);
   hide(box('coffee-cups', 'Paper cups', -6.9, 1.26, 9, 0.87, 0.43, 0.4, cream, false, 'Small, smaller, and corporate small.'));
-  place(coffeeStation(), -6.9, 1.045, 9);
+  place(model('mug', .27, .33, .29), -6.71, 1.245, 9);
+  place(model('carton-small', .26, .4, .26), -7.11, 1.28, 9);
+  hide(box('daily-board', 'Employee of the Day', -2.87, 1.37, 9.16, 1.42, 0.64, 0.06, red));
   hide(box('pickup-bell', 'Service bell', pickupX - 0.88, 1.14, 9.35, 0.26, 0.19, 0.26, teal, false,
     'Ding! You are the employee you just called.'));
   place(pickupBell(), pickupX - 0.88, 1.045, 9.35);
-  hide(box('jukebox', 'Jukebox', 4.72, 1.2, 16.26, 1.28, 2.4, 0.84, red));
-  place(jukebox(red), 4.72, 0, 16.26, Math.PI);
-  detail(4.72, 1.17, 15.82, 0.97, 2, 0.08, 0x18384a);
-  for (let i = 0; i < 9; i++) detail(4.72, 0.38 + i * 0.12, 15.76, 0.85, 0.042, 0.04, cream);
+  hide(box('jukebox', 'Jukebox', -2.55, 1.2, 16.26, 1.28, 2.4, 0.84, red));
+  place(jukebox(red), -2.55, 0, 16.26, Math.PI);
+  detail(-2.55, 1.17, 15.82, 0.97, 2, 0.08, 0x18384a);
+  for (let i = 0; i < 9; i++) detail(-2.55, 0.38 + i * 0.12, 15.76, 0.85, 0.042, 0.04, cream);
   const record = new THREE.Mesh(new THREE.CircleGeometry(0.365, 36), mat(0x15151f));
   record.rotation.y = Math.PI;
-  record.position.set(4.72, 1.81, 15.77);
+  record.position.set(-2.55, 1.81, 15.77);
   scene.add(record);
   for (const r of [0.32, 0.36]) {
     const trim = new THREE.Mesh(
       new THREE.TorusGeometry(r, 0.012, 6, 40),
       new THREE.MeshBasicMaterial({ color: r > 0.33 ? 0xffab29 : 0x5cf4d6 }),
     );
-    trim.position.set(4.72, 1.81, 15.765);
+    trim.position.set(-2.55, 1.81, 15.765);
     scene.add(trim);
   }
-  text('♫', 4.72, 1.81, 15.75, 205, 0xffcf46, Math.PI, 1.24);
+  text('♫', -2.55, 1.81, 15.75, 205, 0xffcf46, Math.PI, 1.24);
   for (const [i, { x, z }] of plan.booths.entries()) {
     hide(box('booth-' + i, 'Diner booth', x, 0.26, z, 2.2, 0.52, 0.62, red));
     hide(box('back-' + i, 'Booth back', x, 0.83, z - 0.32, 2.2, 0.92, 0.16, red));
@@ -297,7 +316,9 @@ export function buildWorld(
     place(tabletop, x, 0, z + 1);
     hide(box('caddy-' + i, 'Condiments and napkins', x + 0.74, 1, z + 1, 0.4, 0.36, 0.47,
       teal, false, 'One napkin per customer. Two if you cry.'));
-    place(tableCaddy(), x + 0.74, 0.82, z + 1);
+    place(model('bottle-ketchup', .14, .35, .14), x + .74, .995, z + 1.13);
+    place(model('shaker-salt', .1, .2, .1), x + .66, .92, z + .9);
+    place(model('shaker-pepper', .1, .2, .1), x + .82, .92, z + .9);
     for (const dx of [-0.54, 0.54]) {
       const stool = box(
         'seat-' + i + '-' + dx,
@@ -311,21 +332,8 @@ export function buildWorld(
         teal,
         true,
       );
-      stool.geometry.dispose();
-      stool.geometry = stoolSeat();
-      const frame = new THREE.Mesh(stoolFrame(), std(0x9ca6ad, 0.26, 0.7));
-      frame.castShadow = true;
-      stool.add(frame);
-      const footrest = new THREE.Mesh(new THREE.TorusGeometry(0.178, 0.013, 6, 24), std(0x9ca6ad, 0.26, 0.7));
-      footrest.rotation.x = Math.PI / 2;
-      footrest.position.y = -0.065;
-      stool.add(footrest);
-      for (const angle of [0, Math.PI / 2]) {
-        const brace = new THREE.Mesh(cyl(0.009, 0.009, 0.35, 8), footrest.material);
-        brace.rotation.set(Math.PI / 2, angle, 0, 'YXZ');
-        brace.position.y = footrest.position.y;
-        stool.add(brace);
-      }
+      (stool.material as THREE.Material).visible = false;
+      stool.add(model('stoolBar', .48, .5, .48));
     }
   }
   for (const [id, shelfId, c] of [
@@ -357,11 +365,10 @@ export function buildWorld(
     place(grillRig(), x, 0, grillZ);
   }
   hide(box('fridge', 'Restock fridge', -9.53, 1.5, 0.24, 2.44, 3, 2.05, 0xafbfbb));
-  place(fridgeRig(), -9.53, 0, 0.24);
-  detail(-8.86, 1.95, 1.36, 0.31, 0.16, 0.042, 0x283345);
-  text('-4 C', -8.86, 1.95, 1.388, 108, 0x85ffcb, 0, 0.26);
+  place(model('kitchenFridgeLarge', 2.44, 3, 2.05), -9.53, 1.5, .24);
+  for (const g of grills) place(model('hoodLarge', 3.08, 1.59, 1.55), g.x, 3.98, -.02);
   hide(box('trash-can', 'Discard batch', 9.9, 0.55, -0.35, 0.75, 1.1, 0.73, 0x394857));
-  place(trashCan(), 9.9, 0, -0.35);
+  place(model('trashcan', .75, 1.1, .73), 9.9, .55, -.35);
 
   for (const side of [-1, 1]) {
     detail(10.82 * side, 1.15, 13.43, 0.04, 0.18, 6.84, teal);
@@ -370,8 +377,8 @@ export function buildWorld(
       side > 0 ? 'NO REFUNDS' : 'CHEW AT OWN RISK',
       10.76 * side,
       2.7,
-      13.6,
-      4.2,
+      side > 0 ? 14.93 : 13.6,
+      side > 0 ? 3.24 : 4.2,
       red,
       (-side * Math.PI) / 2,
     );
@@ -435,16 +442,16 @@ export function buildWorld(
   };
   wallPoster('poster-kitchen-safety', -10.82, 2.45, 4.5, Math.PI / 2);
   wallPoster('poster-slop-pyramid', -10.82, 2.45, 6.8, Math.PI / 2);
-  wallPoster('poster-combo-promo', 10.82, 2.45, 10.1, -Math.PI / 2);
+  wallPoster('poster-combo-promo', 8.5, 2.12, 13.14, 0);
   wallPoster('poster-gregory-motivate', -2.45, 2.45, -0.82, 0, 0.99, 1.85);
   wallPoster('poster-health-grade', 2.45, 2.8, -0.82, 0, 0.99, 1.85);
 
-  hide(box('suggestion-box', 'Suggestion box', -2.3, 1.42, 16.75, 0.48, 0.56, 0.32, teal));
+  hide(box('suggestion-box', 'Suggestion box', 3.55, 1.42, 16.75, 0.48, 0.56, 0.32, teal));
   const sug = new Batch();
   sug.add(rbox(0.46, 0.52, 0.28, 0.03), std(teal, 0.45), 0, 0, 0);
   sug.add(rbox(0.32, 0.03, 0.06, 0.005), std(0x14191a), 0, 0.27, 0);
-  place(sug.build(), -2.3, 1.42, 16.74);
-  text('IDEAS', -2.3, 1.45, 16.58, 112, 0xffcf46, Math.PI, 0.42, 2);
+  place(sug.build(), 3.55, 1.42, 16.74);
+  text('IDEAS', 3.55, 1.45, 16.58, 112, 0xffcf46, Math.PI, 0.42, 2);
 
   hide(box('fire-extinguisher', 'Fire extinguisher', 2.35, 1.25, -0.76, 0.3, 0.76, 0.3, red));
   const ext = new Batch();
@@ -477,7 +484,7 @@ export function buildWorld(
   };
   box(
     'tray',
-    'Serving tray',
+    'Prep tray',
     -4.1,
     1.18,
     8.9,
@@ -503,6 +510,12 @@ export function buildWorld(
       color,
       true,
     );
+    const replacement = replacements[id];
+    if (replacement) {
+      (item.material as THREE.Material).visible = false;
+      item.add(model(replacement, w * scale, h * scale, d * scale));
+      continue;
+    }
     item.geometry.dispose();
     item.geometry = new RoundedBoxGeometry(w, h, d, 2, 0.028);
     item.scale.setScalar(scale);
@@ -805,14 +818,19 @@ export function buildWorld(
   markings.receiveShadow = true;
   scene.add(markings);
 
-  // Trees: tapered trunk with either stacked pine cones or a cluster of leaf clumps.
-  const leaves = [0x356744, 0x3f7a4c, 0x2d5a3b].map((color) => {
-    const material = mat(color);
-    material.flatShading = true;
-    material.side = THREE.DoubleSide;
-    return material;
-  });
-  const cone = pineTier();
+  // Curb parking leaves the pedestrian crossings, field objectives and drive lane clear.
+  for (const [asset, px, pz, length, height, turn] of [
+    ['cars/taxi', -19, 32.35, 4.3, 1.68, 1],
+    ['cars/sedan', -26, 32.35, 4.4, 1.5, 1],
+    ['cars/hatchback-sports', 25, 37.6, 3.96, 1.56, -1],
+    ['cars/van', -31, -15.44, 5.2, 2.25, -1],
+    ['cars/garbage-truck', 34, -20.6, 6.85, 3.1, 1],
+  ] as const) {
+    hide(box('parked-' + asset, 'Parked vehicle', px, height / 2 + .05, pz, length, height, 1.98, asphalt));
+    place(model(asset, length, height, 1.98, turn), px, height / 2 + .05, pz);
+    for (const end of [-1, 1]) detail(px + end * (length / 2 + .45), .066, pz, .08, .01, 2.4, white);
+  }
+
   const clump = leafClump();
   // Shrubs and flower clumps merge into one mesh and have no colliders, so the player walks through them.
   const shrubs = new Batch();
@@ -834,55 +852,25 @@ export function buildWorld(
     }
     const height = 2.4 + (i % 3) * 0.3;
     const trunk = box(`tree-trunk-${x}-${z}`, 'Tree trunk', x, height / 2, z, 0.64, height, 0.64, 0x62432e);
-    trunk.geometry.dispose();
-    trunk.geometry = treeTrunk(height).clone().translate(0, -height / 2, 0);
-    const foliage = (
-      geometry: THREE.BufferGeometry,
-      px: number,
-      py: number,
-      pz: number,
-      sx: number,
-      sy: number,
-    ) => {
-      const part = new THREE.Mesh(geometry, leaves[(i + Math.round(py * 2)) % 3]);
-      part.position.set(x + px, py, z + pz);
-      part.scale.set(sx, sy, sx);
-      part.castShadow = true;
-      scene.add(part);
-    };
-    if (i % 2) {
-      for (const [radius, tall, base] of [
-        [1.7, 2, -0.3],
-        [1.3, 1.8, 0.7],
-        [0.85, 1.6, 1.6],
-      ])
-        foliage(cone, 0, height + base + tall / 2, 0, radius, tall);
-    } else {
-      for (const [dx, dy, dz, radius] of [
-        [0, 0.9, 0, 1.5],
-        [0.9, 0.3, 0.4, 1.1],
-        [-0.8, 0.4, -0.5, 1.2],
-        [0.2, 1.7, -0.3, 1],
-        [-0.3, 0.2, 0.9, 1],
-      ])
-        foliage(clump, dx, height + dy, dz, radius, radius);
-    }
+    trunk.visible = false;
+    const treeHeight = height + 3;
+    place(model(i % 2 ? 'tree_pineDefaultA' : 'tree_oak', 3.8, treeHeight, 3.8), x, treeHeight / 2, z, i);
   };
   for (const [i, [x, z]] of [
-    [-17, -6],
+    [-18, -6],
     [-18, 4],
     [-17, 13],
-    [19, -6],
+    [20.3, -6],
     [19, 5],
     [19, 14],
     [-14, 21],
-    [17.5, 23],
-    [17.5, 27],
+    [17.5, 22.2],
+    [17.5, 26.4],
     [-22, 26.5],
     [22, 26.5],
     [0, -29.5],
-    [-15, -9],
-    [18, -9],
+    [-13.6, -9],
+    [16, -9],
   ].entries())
     tree(x, z, i);
 
@@ -958,6 +946,7 @@ export function buildWorld(
   const picket = std(0xffedc7);
   for (const x of [-40, -24, -8, 8, 24, 40]) tree(x, x === -8 ? 45.8 : 44, Math.abs(x) / 8);
   for (const [i, h] of plan.houses.entries()) {
+    streetFront(scene, h.x, h.z - 4, -1, 9, 5.2, i);
     const doorZ = h.z - h.side * 4.05;
     box('house-' + i, h.name, h.x, 2.6, h.z, 9, 5.2, 8, h.color, false, 'Somebody lives here. Allegedly.');
     place(houseDressing(h.color, [0x365466, 0x924136, 0x533955, 0x31584c, 0x315378][i], i), h.x, 0, h.z, h.side < 0 ? 0 : Math.PI);
@@ -967,7 +956,7 @@ export function buildWorld(
     const pathStart = doorZ - h.side * 1.35;
     detail(h.x, 0.03, (pathStart + roadEdge) / 2, 1.8, 0.02, Math.abs(roadEdge - pathStart), concrete);
     sign(h.name, h.x, 3.9, doorZ - h.side * 0.18, 3.1, teal, Math.PI);
-    lamp(h.x + 5.5, doorZ - h.side * 2);
+    lamp(h.x + 5.5, Math.max(42.65, doorZ - h.side * 2), doorZ - h.side * 2);
     for (const side of [-1, 1]) {
       const x = h.x + side * 4.1;
       hide(box('garden-' + i + '-' + side, 'Garden fence', x, 0.55, 42, 5.8, 1.1, 0.12, cream));
@@ -992,56 +981,39 @@ export function buildWorld(
       }
   }
   scene.add(shrubs.build());
-  // A continuous collider behind each timber fence keeps the rails from snagging the player.
+  // A continuous collider behind each boundary railing keeps the rails from snagging the player.
   const landscape = new Batch();
-  const timber = std(0x865337);
-  const ridge = new THREE.IcosahedronGeometry(1, 1);
-  const pine = new THREE.ConeGeometry(1, 1, 8);
-  function grove(x: number, z: number, seed: number) {
-    const height = 5 + 6 * Math.abs(Math.sin(seed * 13.41));
-    landscape.add(block, timber, x, 1.5, z, 0, 0, 0, 0.42, 3, 0.42);
-    for (let tier = 0; tier < 3; tier++) {
-      const radius = height * (0.32 - tier * 0.055);
-      landscape.add(pine, std([0x184b42, 0x26634b, 0x387356][tier]), x,
-        height * (0.37 + tier * 0.2), z, 0, seed, 0, radius, height * 0.55, radius);
-    }
-  }
+  const timber = std(0x374458);
+  cityBlocks(scene);
   for (const side of [-1, 1]) {
     const z = side < 0 ? plan.town.back : plan.town.front;
-    box('town-fence-' + side, 'Timber fence', 0, 1.45, z, 96, 2.9, 0.18, 0x855638);
+    box('town-fence-' + side, 'Boundary railing', 0, 1.45, z, 96, 2.9, 0.18, 0x485768).visible = false;
     for (let x = -48; x <= 48; x += 0.5)
-      landscape.add(block, std(x % 3 ? 0xab784f : 0x956543), x, 1.45, z, 0, 0, 0, 0.47, 2.9, 0.22);
+      landscape.add(block, timber, x, 1.45, z, 0, 0, 0, 0.055, 2.9, 0.07);
     for (let x = -48; x <= 48; x += 4)
       landscape.add(block, timber, x, 1.55, z, 0, 0, 0, 0.22, 3.1, 0.38);
     for (const y of [0.55, 2.42, 2.91])
       landscape.add(block, timber, 0, y, z, 0, 0, 0, 96, 0.14, 0.31);
-    for (let i = -10; i <= 10; i++) {
-      // Keep rear pine groves far enough behind the timber fence that branches never poke into the back-road shops.
-      const offset = (side < 0 ? 7.5 : 4) + 3 * Math.sin(i * 42);
-      grove(i * 5, z + side * offset, i + side);
-      const row = 10 + i * 5;
-      if (Math.abs(row + 18) > 6 && Math.abs(row - 35) > 6)
-        grove(side * (51 + offset), row, i - side);
-      if (i % 2) continue;
-      const hill = std(i % 4 ? 0x526d49 : 0x416559);
-      const height = 12 + 6 * Math.cos(i * 16);
-      landscape.add(ridge, hill, i * 6, -2, z + side * (19 + offset), 0, i, 0, 20, height, 17);
-      landscape.add(ridge, hill, side * (74 + offset), -2, 10 + i * 6, 0, i, 0, 17, height, 20);
-    }
     for (const x of [side * 39, side * 34]) tree(x, -28.5, 1);
     for (const z of [-18, 35]) {
       const x = side * 42;
       box('edge-post-' + x + '-' + z, 'Town limits', x, 1.45, z - 4.65, 0.14, 2.9, 0.14, 0x495348);
       sign('TRIP HAZARD', x - side * 0.16, 2.5, z - 4.65, 3.4, red, -side * Math.PI / 2);
       const stone = std(0x807d72);
-      const mouth = side * 54;
-      landscape.add(block, std(0x11151c), mouth, 2.7, z, 0, 0, 0, 0.5, 5.4, 9);
-      landscape.add(block, stone, mouth, 5.9, z, 0, 0, 0, 2, 1.2, 12);
-      landscape.add(ridge, std(0x587044), side * 68, -1, z, 0, 0, 0, 14, 14, 16);
+      const mouth = side * 51;
+      const liner = std(0x303443), glow = std(0xffdf99, .5, 0, 0xffc460, 1.3);
+      landscape.add(block, std(0x10121a), side * 65, 2.7, z, 0, 0, 0, .3, 5.4, 9);
+      landscape.add(block, stone, side * 58, 7.3, z, 0, 0, 0, 14, 3.8, 14);
+      landscape.add(block, std(0x3c474f), mouth, 8.86, z, 0, 0, 0, .6, .48, 14.6);
       for (const edge of [-1, 1]) {
-        landscape.add(block, stone, mouth, 2.7, z + edge * 5.2, 0, 0, 0, 2, 5.4, 1.6);
-        landscape.add(block, std(0xffd48c, 0.6, 0, 0xffc460, 1), mouth - side * 0.33, 4.95,
-          z + edge * 2.2, 0, 0, 0, 0.12, 0.18, 1.4);
+        landscape.add(block, stone, side * 58, 2.7, z + edge * 5.75, 0, 0, 0, 14, 5.4, 2.5);
+        for (let j = 0; j < 5; j++) {
+          const px = mouth + side * j * 3;
+          landscape.add(block, liner, px, 2.65, z + edge * 4.45, 0, 0, 0, .52, 5.3, .46);
+          landscape.add(block, liner, px, 5.22, z + edge * 2.2, 0, 0, 0, .52, .36, 4.4);
+          landscape.add(block, glow, px, 4.99, z + edge * 2.2, 0, 0, 0, .54, .12, 1.56);
+          landscape.add(block, glow, px - side * .29, .85, z + edge * 4.38, 0, 0, 0, .1, .52, .24);
+        }
       }
     }
   }
@@ -1077,12 +1049,7 @@ export function buildWorld(
   box('restroom-roof', 'Staff restroom roof', -7.2, 2.75, -7.6, 2.5, 0.18, 2.6, teal);
   sign('STAFF RESTROOM', -6.05, 2.48, -7.6, 2.2, red, Math.PI / 2);
   hide(box('staff-toilet', 'Executive toilet', -7.75, 0.45, -7.85, 0.65, 0.9, 0.56, 0xf7f5ef));
-  const loo = new Batch();
-  loo.add(rbox(0.24, 0.62, 0.48, 0.04), std(0xf7f5ef, 0.25), -0.18, 0.62, 0);
-  loo.add(cyl(0.22, 0.17, 0.42, 16), std(0xf7f5ef, 0.22), 0.12, 0.21, 0);
-  loo.add(new THREE.TorusGeometry(0.18, 0.035, 8, 18), std(0xece8dd, 0.3), 0.12, 0.43, 0, Math.PI / 2, 0, 0);
-  loo.add(rbox(0.06, 0.04, 0.12, 0.01), std(0xaab3ba, 0.25, 0.8), -0.18, 0.86, 0.28);
-  place(loo.build(), -7.75, 0, -7.85);
+  place(model('toilet', .65, .9, .56, 1), -7.75, .45, -7.85);
 
   hide(box('hand-dryer', 'Wall hand dryer', -7.1, 1.35, -6.68, 0.36, 0.42, 0.24, 0xcbd2d8));
   const dryer = new Batch();

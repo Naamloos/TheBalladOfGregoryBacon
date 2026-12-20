@@ -4,7 +4,7 @@ import { ingredients, recipe, dishes, missingParts } from './menu';
 import type { Prop } from './main';
 
 // Cooking time in seconds. The Overclocked grills upgrade (Bait & Bytes) shortens it.
-export const grillTuning = { cookTime: 2.4 };
+export const grillTuning = { cookTime: 1.6 };
 export function place(item: Prop) {
   const body = item.body!;
   body.setEnabled(true);
@@ -26,6 +26,7 @@ export function names(parts: string[]) {
 }
 
 export class Grill {
+  private readonly reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   readonly parts: string[] = [];
   readonly staged = new THREE.Group();
   readonly steam = new THREE.Group();
@@ -86,6 +87,8 @@ export class Grill {
     piece.scale.multiplyScalar(0.72);
     piece.position.set(0, 0, 0);
     piece.userData.base = -0.196 - new THREE.Box3().setFromObject(piece).min.y;
+    piece.userData.settle = 0;
+    piece.userData.size = piece.scale.clone();
     this.staged.add(piece);
     this.parts.push(item.id);
     this.arrange();
@@ -120,6 +123,17 @@ export class Grill {
     place(this.meal);
   }
   tick(dt: number, clock: number) {
+    for (const [i, piece] of this.staged.children.entries()) {
+      if (piece.userData.settle >= 1) continue;
+      const t = this.reduceMotion.matches ? 1 : Math.min(1, piece.userData.settle + dt / 0.34);
+      piece.userData.settle = t;
+      const squash = Math.cos(t * Math.PI * 4) * (1 - t) * 0.17;
+      piece.scale.copy(piece.userData.size);
+      piece.scale.y *= 1 - squash;
+      piece.scale.x *= 1 + squash;
+      piece.position.y = piece.userData.base + Math.floor(i / 8) * 0.42 +
+        Math.abs(Math.sin(t * Math.PI * 2)) * (1 - t) * 0.19;
+    }
     let changed = false;
     if (this.remaining > 0) {
       this.remaining = Math.max(0, this.remaining - dt);

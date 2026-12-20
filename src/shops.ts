@@ -1,3 +1,5 @@
+import { model, type Model } from './catalog';
+import { streetFront } from './city';
 import * as THREE from 'three';
 import { Batch, ball, cyl, rbox, slab, std } from './props3d';
 import { playMechanical } from './ambience';
@@ -33,8 +35,8 @@ export const shopkeepers: ShopkeeperSpec[] = [
     role: 'Head Baker · The Loaf',
     shop: 'THE LOAF',
     voice: 'male',
-    x: -9,
-    z: -30.5,
+    x: -10.6,
+    z: -30.46,
     age: '56',
     about: 'Reopened The Loaf three minutes after Brenda Loaf walked out with her sourdough. Treats dense bread as a municipal duty and inspects restaurant buns with grim disapproval.',
     likes: 'Heavy crusts, Mother #4 starter, silent kneading',
@@ -75,8 +77,8 @@ export const shopkeepers: ShopkeeperSpec[] = [
     role: 'Tech & Tackle · Bait & Bytes',
     shop: 'BAIT & BYTES',
     voice: 'male',
-    x: 9,
-    z: -30.5,
+    x: 10.45,
+    z: -30.66,
     age: '38',
     about: 'Runs the town’s only combined live-bait shop and vintage computer repair bench. Firmly believes every crashed PC just needs fresh thermal paste or two nightcrawlers.',
     likes: 'Floppy disks, glowing worm coolers, arcade high scores',
@@ -96,8 +98,8 @@ export const shopkeepers: ShopkeeperSpec[] = [
     role: 'Attendant · Suds Laundromat',
     shop: 'SUDS',
     voice: 'female',
-    x: 23,
-    z: -30.5,
+    x: 22.4,
+    z: -31.34,
     age: '49',
     about: 'Keeps Suds spotless twenty-four hours a day since Sidney Suds walked out on his drain hose. Maintains an exhaustive bulletin board of every orphaned sock in town.',
     likes: 'Balanced loads, industrial dish soap, clean lint traps',
@@ -200,6 +202,20 @@ export function buildShops(
     const zBack = -32.4;
     const zFront = -25.5;
     const zMid = -29;
+    streetFront(scene, cx, zFront, 1, 12, h, 10 + shopDefs.indexOf(s));
+    let serial = 0;
+    function fit(asset: Model, x: number, z: number, w: number, height: number, d: number,
+      turns = 0, bottom = .07) {
+      const obj = model(asset, w, height, d, turns);
+      obj.position.set(cx + x, bottom + height / 2, z);
+      scene.add(obj);
+      if (bottom < .1) hide(box('shop-' + s.id + '-fit-' + serial++, s.title, cx + x,
+        bottom + height / 2, z, w, height, d, cream));
+    }
+    function divider(x: number, z: number, w: number, d: number, height = 3) {
+      box('shop-' + s.id + '-partition-' + serial++, s.title, cx + x, height / 2, z, w, height, d, s.accent);
+      detail(cx + x, height, z, w + .06, .09, d + .06, cream);
+    }
 
     // Exterior shell with open 2.6 m wide front doorway at x in [cx - 1.3, cx + 1.3].
     box(`shop-${s.id}-rear`, `${s.title} back wall`, cx, h / 2, zBack, 12, h, 0.28, s.brick);
@@ -219,7 +235,7 @@ export function buildShops(
     }
 
     // Interior floor slab, entrance walkway apron & bright ceiling fluorescent fixture.
-    detail(cx, 0.04, zMid, 11.5, 0.05, 6.7, s.floor);
+    box(`shop-${s.id}-floor`, s.title, cx, 0.04, zMid, 11.5, 0.05, 6.7, s.floor);
     detail(cx, 0.06, zFront + 0.55, 3.0, 0.1, 1.1, 0xb9b4a6);
     const tube = detail(cx, h - 0.36, zMid, 5.8, 0.12, 0.52, 0xfff8d5);
     tube.material = new THREE.MeshBasicMaterial({ color: 0xfff8d5 });
@@ -269,46 +285,65 @@ export function buildShops(
 
     // --- Bespoke interior builds ---
     if (s.id === 'loaf') {
-      // Bakery glass display counter with golden loaves.
-      hide(box('loaf-counter', 'Bakery display case', cx, 0.55, -29.2, 4.4, 1.1, 1.1, cream));
+      // Pastry case and short return form the till.
+      hide(box('loaf-counter', 'Bakery display case', cx - 2.45, .55, -29.12, 5.94, 1.1, 1.04, cream));
       const caseBatch = new Batch();
-      caseBatch.add(rbox(4.4, 0.62, 1.1, 0.04), wood, 0, 0.31, 0);
-      caseBatch.add(rbox(4.44, 0.06, 1.14, 0.02), std(cream), 0, 0.64, 0);
-      for (let i = -1.5; i <= 1.5; i += 0.75) {
-        caseBatch.add(rbox(0.54, 0.24, 0.34, 0.09), std(0xc9823c, 0.7), i, 0.79, 0.05);
-      }
-      caseBatch.add(rbox(4.36, 0.44, 1.02, 0.02), glassMat, 0, 0.88, 0);
-      place(caseBatch.build(), cx, 0, -29.2);
-
-      // Brick Deck Oven on west wall.
-      hide(box('loaf-oven', 'Deck oven', cx - 4.7, 1.25, -29.8, 1.8, 2.5, 2.2, 0x8f3a2a));
+      caseBatch.add(rbox(5.94, .62, 1.04, .04), wood, 0, .31, 0);
+      caseBatch.add(rbox(6, .06, 1.08, .02), std(cream), 0, .64, 0);
+      for (let j = 0; j < 8; j++)
+        fit(j % 2 ? 'croissant' : 'loaf-round', -5 + j * .72, -29.13, .57, .25, .48, 0, .67);
+      caseBatch.add(rbox(5.93, .44, 1.02, .02), glassMat, 0, .9, 0);
+      place(caseBatch.build(), cx - 2.45, 0, -29.12);
+      fit('kitchenCabinet', 1, -29.55, .91, 1.04, 2, 1);
+      fit('kitchenBar', -3.27, -26.17, 3.75, 1.04, .75, 2);
+      fit('kitchenCoffeeMachine', -4.55, -26.18, .64, .75, .58, 2, 1.11);
+      fit('kitchenCabinet', -.5, -31.78, 2.35, .97, .81);
+      fit('bookcaseOpenLow', 5.12, -28, .9, 1.42, 2.8, -1);
+      for (const dz of [-.88, 0, .88]) fit('loaf-baguette', 5.12, -28 + dz, .72, .24, .26, 0, 1.49);
+      for (let j = 0; j < 3; j++) fit('loaf', -1.2 + j * .7, -31.78, .62, .32, .44, 0, 1.04);
+      fit('kitchenMicrowave', -2.54, -31.56, 1.1, .69, .8, 0, 1.04);
+      fit('kitchenCabinetDrawer', -2.54, -31.56, 1.18, .97, .87);
+      fit('bowl', -2.5, -26.14, .51, .28, .51, 0, 1.11);
+      divider(2, -31.5, .15, 1.8);
+      // Rear deck oven.
+      hide(box('loaf-oven', 'Deck oven', cx - 4.7, 1.25, -31.08, 1.8, 2.5, 2.2, 0x8f3a2a));
       const oven = new Batch();
       oven.add(rbox(1.8, 2.5, 2.2, 0.06), std(0x964030, 0.85), 0, 1.25, 0);
       oven.add(rbox(0.1, 0.55, 1.4, 0.02), std(0xff8e36, 0.3, 0, 0xff6218, 1.4), 0.9, 1.35, 0);
       oven.add(rbox(0.14, 0.12, 1.5, 0.02), dark, 0.92, 1.0, 0);
-      place(oven.build(), cx - 4.7, 0, -29.8);
+      place(oven.build(), cx - 4.7, 0, -31.08);
 
       // Mother #4 Sourdough Starter Vat on east wall.
-      hide(box('loaf-vat', 'Mother #4 Sourdough Vat', cx + 4.4, 0.65, -29.4, 1.15, 1.3, 1.15, 0x9b6d43));
+      hide(box('loaf-vat', 'Mother #4 Sourdough Vat', cx + 3.25, 0.65, -28.35, 1.15, 1.3, 1.15, 0x9b6d43));
       const vat = new Batch();
       vat.add(cyl(0.56, 0.52, 1.25, 20), wood, 0, 0.625, 0);
       vat.add(cyl(0.57, 0.57, 0.07, 20), steel, 0, 0.35, 0);
       vat.add(cyl(0.57, 0.57, 0.07, 20), steel, 0, 0.92, 0);
       vat.add(cyl(0.49, 0.49, 0.06, 18), std(0xf5e8c2, 0.4), 0, 1.24, 0);
-      place(vat.build(), cx + 4.4, 0, -29.4);
+      place(vat.build(), cx + 3.25, 0, -28.35);
 
-      // Industrial Bread Slicer on east-front counter.
-      hide(box('loaf-slicer', 'Industrial bread slicer', cx + 4.4, 0.58, -27.2, 1.0, 1.16, 0.95, 0xaab3ba));
+      // Industrial Bread Slicer on the rear counter.
+      hide(box('loaf-slicer', 'Industrial bread slicer', cx + 4.4, 0.58, -31.36, 1.0, 1.16, 0.95, 0xaab3ba));
       const slicer = new Batch();
       slicer.add(rbox(1.0, 0.82, 0.95, 0.04), std(cream), 0, 0.41, 0);
       slicer.add(rbox(0.84, 0.36, 0.72, 0.03), steel, 0, 0.98, 0);
-      place(slicer.build(), cx + 4.4, 0, -27.2);
+      place(slicer.build(), cx + 4.4, 0, -31.36);
 
       sign('TODAY: DENSE BREAD', cx, 3.1, zBack + 0.25, 4.4, 0x192f3c);
-      shopPoster('poster-shop-loaf', cx + 3.9, 2.15, zBack + 0.2);
+      shopPoster('poster-shop-loaf', cx + 3.9, 2.33, zBack + 0.2);
     } else if (s.id === 'bank') {
       // Mahogany teller counter with brass bars.
-      hide(box('bank-counter', 'Teller counter', cx, 0.62, -29.2, 4.8, 1.24, 1.1, 0x5c3622));
+      divider(-4.2, -29.45, 3.5, .16);
+      divider(-2.51, -29.92, .16, 1);
+      divider(-2.51, -32, .16, .8);
+      divider(3, -26.16, .16, 1.32);
+      divider(4.5, -28.4, 3, .16);
+      fit('desk', 4.48, -27.62, 2.22, 1, .95);
+      fit('chairCushion', 4.72, -26.35, .86, 1.24, .81, 2);
+      fit('table', -2.35, -27.4, 1.54, .95, .7);
+      fit('books', -2.3, -27.42, .61, .22, .45, 0, 1.02);
+      fit('bookcaseClosedWide', 1.24, -31.75, 2.74, 2.35, .81);
+      hide(box('bank-counter', 'Teller counter', cx, 0.57, -29.2, 4.8, 1.14, 1.1, 0x5c3622));
       const teller = new Batch();
       teller.add(rbox(4.8, 1.05, 1.1, 0.04), std(0x5c3622, 0.55), 0, 0.525, 0);
       teller.add(slab(4.92, 1.24, 0.09, 0.06), std(0x284e40, 0.25), 0, 1.05, 0);
@@ -320,18 +355,18 @@ export function buildShops(
       place(teller.build(), cx, 0, -29.2);
 
       // Tethered bank pen on the teller counter.
-      hide(box('bank-pen', 'Tethered bank pen', cx + 1.15, 1.22, -28.72, 0.34, 0.26, 0.34, 0xd4a62a));
+      hide(box('bank-pen', 'Tethered bank pen', cx + 1.15, 1.27, -28.72, 0.34, 0.26, 0.34, 0xd4a62a));
       const pen = new Batch();
       pen.add(cyl(0.08, 0.1, 0.05, 14), brass, 0, 0.025, 0);
       pen.add(cyl(0.014, 0.012, 0.22, 10), std(0x162426), 0.03, 0.12, 0, 0, 0, -0.35);
       place(pen.build(), cx + 1.15, 1.14, -28.72);
 
       // Giant steel Gravy Vault door on west wall.
-      hide(box('bank-vault', 'Municipal Gravy Vault', cx - 5.3, 1.45, -29.6, 0.85, 2.7, 2.6, 0x6f7a85));
+      hide(box('bank-vault', 'Municipal Gravy Vault', cx - 5.3, 1.45, -30.95, 0.85, 2.7, 2.6, 0x6f7a85));
       const vaultFrame = new Batch();
       vaultFrame.add(rbox(0.45, 2.7, 2.6, 0.06), std(0x59626c, 0.4, 0.7), 0, 1.35, 0);
       vaultFrame.add(cyl(0.95, 0.95, 0.28, 28), steel, 0.28, 1.35, 0, 0, 0, Math.PI / 2);
-      place(vaultFrame.build(), cx - 5.45, 0, -29.6);
+      place(vaultFrame.build(), cx - 5.45, 0, -30.95);
 
       // Spinning vault wheel (animated when examined!).
       const wheelGroup = new THREE.Group();
@@ -341,47 +376,52 @@ export function buildShops(
         wheelBatch.add(cyl(0.025, 0.025, 0.82, 8), brass, 0, 0, 0, (i * Math.PI) / 4, 0, 0);
       }
       wheelGroup.add(wheelBatch.build());
-      wheelGroup.position.set(cx - 4.96, 1.35, -29.6);
+      wheelGroup.position.set(cx - 4.96, 1.35, -30.95);
       scene.add(wheelGroup);
       vaultWheel = wheelGroup;
 
-      // Gravy Bank ATM / Dividend Kiosk on east wall.
-      hide(box('bank-atm', 'Gravy Bank ATM', cx + 4.95, 1.05, -28.4, 1.1, 2.1, 1.1, 0x205446));
+      // Gravy Bank ATM / Dividend Kiosk by the window.
+      hide(box('bank-atm', 'Gravy Bank ATM', cx - 4.95, 1.05, -26.7, 1.1, 2.1, 1.1, 0x205446));
       const atm = new Batch();
       atm.add(rbox(1.05, 2.05, 1.05, 0.05), std(0x205446, 0.4), 0, 1.025, 0);
       atm.add(rbox(0.06, 0.58, 0.68, 0.02), std(0x2ce89d, 0.2, 0, 0x18b578, 0.9), -0.52, 1.44, 0);
       atm.add(rbox(0.18, 0.22, 0.62, 0.02), steel, -0.5, 0.95, 0);
-      place(atm.build(), cx + 4.95, 0, -28.4);
+      place(atm.build(), cx - 4.95, 0, -26.7, Math.PI);
 
       sign('INSURED BY GRAVY', cx, 3.0, zBack + 0.25, 4.4, 0x192f3c);
-      shopPoster('poster-shop-bank', cx + 3.9, 2.15, zBack + 0.2);
+      shopPoster('poster-shop-bank', cx + 3.9, 2.33, zBack + 0.2);
     } else if (s.id === 'bytes') {
-      // Tech & tackle counter.
-      hide(box('bytes-counter', 'Repair counter', cx, 0.52, -29.2, 4.4, 1.04, 1.05, 0x354d66));
-      const desk = new Batch();
-      desk.add(rbox(4.4, 0.96, 1.02, 0.04), std(0x354d66, 0.55), 0, 0.48, 0);
-      desk.add(slab(4.5, 1.12, 0.08, 0.05), std(0x232d3a, 0.4), 0, 0.96, 0);
-      place(desk.build(), cx, 0, -29.2);
-
+      // A low aquarium keeps the repair clerk visible over the fish.
+      hide(box('bytes-counter', 'Checkout', cx - 3.62, .59, -26.45, 3.15, 1.04, .84, cream));
+      fit('kitchenBar', -3.62, -26.45, 3.15, 1.04, .84, 2, .1);
+      fit('coatRackStanding', -5, -28.54, .8, 2.4, .84);
+      fit('laptop', -3.62, -26.48, .82, .5, .55, 2, 1.14);
+      divider(2.5, -26.66, .16, 2.3, 2.1);
+      hide(box('shop-bytes-tank', 'Aquarium', cx - .2, .72, -29, 3.68, 1.44, 1.05, 0x354d66));
+      detail(cx - .2, .33, -29, 3.68, .64, 1.05, 0x194358);
+      detail(cx - .2, 1.4, -29, 3.68, .1, 1.05, 0x283244);
+      const tank = detail(cx - .2, 1, -29, 3.64, .72, 1.02, 0x66e9ea);
+      tank.material = new THREE.MeshPhysicalMaterial({color: 0x3cdee1, transparent: true, opacity: .31});
+      for (let j = 0; j < 4; j++)
+        fit('fish', -1.5 + j * .85, -29, .71, .31, .26, j % 2 ? 1 : -1, .78 + j % 2 * .18);
+      fit('desk', 1.4, -31.78, 3, .85, .74);
       // CRT Repair Bench on east wall.
-      hide(box('bytes-pc', 'Vintage PC repair bench', cx + 4.5, 0.72, -29.5, 1.6, 1.44, 2.2, 0xd8ceb8));
-      const bench = new Batch();
-      bench.add(rbox(1.5, 0.84, 2.1, 0.03), wood, 0, 0.42, 0);
-      bench.add(rbox(0.62, 0.56, 0.64, 0.05), std(0xd8ceb8, 0.5), -0.1, 1.14, -0.42);
-      bench.add(rbox(0.05, 0.38, 0.46, 0.02), std(0x28a4ff, 0.2, 0, 0x1d7ed6, 0.9), -0.4, 1.16, -0.42);
-      bench.add(rbox(0.55, 0.66, 0.26, 0.03), std(0xd0c6b0, 0.55), 0.12, 1.18, 0.45);
-      place(bench.build(), cx + 4.5, 0, -29.5);
+      hide(box('bytes-pc', 'Vintage PC repair bench', cx + 4.5, 0.72, -30.98, 1.6, 1.44, 2.2, 0xd8ceb8));
+      fit('desk', 4.52, -30.98, 1.45, .78, 2.12, -1, .1);
+      fit('computerScreen', 4.82, -30.92, .4, .7, 1.07, -1, .88);
+      fit('computerKeyboard', 4.18, -30.9, .36, .08, .86, -1, .88);
+      fit('computerMouse', 4.15, -30.22, .21, .08, .15, -1, .88);
+      fit('chairRounded', 3.36, -29.95, .71, 1.03, .71, 1);
 
-      // Glowing Live Worm Cooler on west wall.
-      hide(box('bytes-worms', 'Live worm cooler', cx - 4.5, 0.56, -29.6, 1.5, 1.12, 1.9, 0x2f8c8a));
+      hide(box('bytes-worms', 'Live worm cooler', cx - 4.5, 0.56, -31.08, 1.5, 1.12, 1.9, 0x2f8c8a));
       const cooler = new Batch();
       cooler.add(rbox(1.45, 0.96, 1.85, 0.06), std(0x2f8c8a, 0.35), 0, 0.48, 0);
       cooler.add(rbox(1.5, 0.14, 1.9, 0.05), std(cream, 0.4), 0, 1.01, 0);
       cooler.add(rbox(0.08, 0.28, 1.2, 0.02), std(0x98ffe8, 0.2, 0, 0x3edec0, 1.0), 0.72, 0.62, 0);
-      place(cooler.build(), cx - 4.5, 0, -29.6);
+      place(cooler.build(), cx - 4.5, 0, -31.08);
 
-      // Playable Slop-Man Arcade Cabinet by the front-west wall.
-      hide(box('bytes-arcade', 'Slop-Man Arcade Cabinet', cx - 4.5, 1.02, -27.1, 1.05, 2.04, 1.0, 0x2b2152));
+      // Playable Slop-Man Arcade Cabinet by the front-east wall.
+      hide(box('bytes-arcade', 'Slop-Man Arcade Cabinet', cx + 4.75, 1.02, -27.1, 1.05, 2.04, 1.0, 0x2b2152));
       const cab = new Batch();
       cab.add(rbox(1.0, 2.0, 0.95, 0.05), std(0x2b2152, 0.4), 0, 1.0, 0);
       cab.add(rbox(0.08, 0.28, 0.84, 0.02), std(0xffcf46, 0.2, 0, 0xffa629, 1.2), 0.49, 1.82, 0);
@@ -389,17 +429,19 @@ export function buildShops(
       cab.add(rbox(0.32, 0.12, 0.88, 0.02), std(0xc93632, 0.4), 0.56, 0.96, 0);
       cab.add(cyl(0.02, 0.02, 0.12, 8), dark, 0.62, 1.06, -0.18);
       cab.add(new THREE.SphereGeometry(0.045, 10, 8), std(0xffcf46), 0.62, 1.13, -0.18);
-      place(cab.build(), cx - 4.5, 0, -27.1);
+      place(cab.build(), cx + 4.75, 0, -27.1, Math.PI);
 
       sign('WORMS · RAM · NO REFUNDS', cx, 3.1, zBack + 0.25, 4.8, 0x192f3c);
-      shopPoster('poster-shop-bytes', cx + 3.9, 2.15, zBack + 0.2);
+      shopPoster('poster-shop-bytes', cx + 3.9, 2.33, zBack + 0.2);
     } else if (s.id === 'suds') {
       // Attendant counter.
-      hide(box('suds-counter', 'Laundromat desk', cx, 0.52, -29.2, 3.8, 1.04, 0.95, 0x357b84));
-      const desk = new Batch();
-      desk.add(rbox(3.8, 0.96, 0.92, 0.04), std(0x357b84, 0.45), 0, 0.48, 0);
-      desk.add(slab(3.9, 1.02, 0.08, 0.05), std(cream, 0.35), 0, 0.96, 0);
-      place(desk.build(), cx, 0, -29.2);
+      divider(-4.25, -28, 3.5, .15, 1.42);
+      fit('benchCushion', -4, -26.43, 3, .94, .87, 2);
+      fit('table', -.25, -29.54, 4.5, .95, 1.06);
+      fit('bag', -1.65, -29.54, .48, .59, .42, 0, 1.02);
+      for (const z of [-31.42, -30.26, -29.1]) fit('dryer', -4.96, z, 1.18, 1.32, 1.1, 1);
+      hide(box('suds-counter', 'Laundromat desk', cx - 2.13, .52, -31.16, 2.12, 1.04, .85, 0x357b84));
+      fit('kitchenBar', -2.13, -31.16, 2.12, 1, .85, 0, .1);
 
       // Row of 4 front-load washers along the east wall (Washer #3 visibly spins!).
       for (let i = 0; i < 4; i++) {
@@ -407,6 +449,10 @@ export function buildShops(
         const id = i === 2 ? 'suds-washer-spin' : `suds-washer-${i}`;
         const label = i === 2 ? 'Washer #3 (Unbalanced)' : `Washing machine #${i + 1}`;
         hide(box(id, label, cx + 4.9, 0.62, wz, 1.05, 1.24, 1.05, 0xeef3f5));
+        if (i !== 2) {
+          fit('washer', 4.9, wz, 1.04, 1.16, 1.04, -1, .1);
+          continue;
+        }
         const w = new Batch();
         w.add(rbox(1.0, 1.2, 1.0, 0.05), std(0xeef3f5, 0.35), 0, 0.6, 0);
         w.add(new THREE.TorusGeometry(0.32, 0.045, 8, 22), steel, -0.5, 0.58, 0, 0, Math.PI / 2, 0);
@@ -427,16 +473,16 @@ export function buildShops(
         }
       }
 
-      // Quarter Change Machine on west-front wall.
-      hide(box('suds-changer', 'Quarter change machine', cx - 5.1, 1.15, -27.2, 0.85, 1.65, 0.9, 0x265c6b));
+      // Change machine by the entrance.
+      hide(box('suds-changer', 'Quarter change machine', cx + 2.4, 1.15, -26.54, 0.85, 1.65, 0.9, 0x265c6b));
       const ch = new Batch();
       ch.add(rbox(0.8, 1.6, 0.85, 0.05), std(0x265c6b, 0.4), 0, 0.8, 0);
       ch.add(rbox(0.06, 0.34, 0.58, 0.02), std(0xffcf46, 0.3), 0.41, 1.24, 0);
       ch.add(rbox(0.12, 0.24, 0.42, 0.02), dark, 0.39, 0.62, 0);
-      place(ch.build(), cx - 5.1, 0, -27.2);
+      place(ch.build(), cx + 2.4, 0, -26.54, Math.PI);
 
-      // Lost Sock Bulletin Board & Folding Table on west-rear wall.
-      hide(box('suds-socks', 'Lost sock notice board', cx - 4.8, 0.85, -30.2, 1.2, 1.7, 2.1, 0x9c7248));
+      // Lost sock board behind the folding island.
+      hide(box('suds-socks', 'Lost sock notice board', cx + 2, 0.85, -31.57, 2.1, 1.7, 1.2, 0x9c7248));
       const board = new Batch();
       board.add(rbox(1.1, 0.84, 2.0, 0.04), std(cream, 0.4), 0, 0.42, 0);
       board.add(rbox(0.12, 1.0, 1.75, 0.03), std(0x9c7248, 0.8), -0.5, 1.48, 0);
@@ -448,10 +494,10 @@ export function buildShops(
       ] as const) {
         board.add(rbox(0.06, 0.24, 0.14, 0.02), std(col), -0.43, 1.52, dz, 0, 0, 0.12);
       }
-      place(board.build(), cx - 4.8, 0, -30.2);
+      place(board.build(), cx + 2, 0, -31.57, Math.PI / 2);
 
       sign('NO CAR BATTERIES IN DELICATE', cx, 3.0, zBack + 0.25, 5.2, 0x192f3c);
-      shopPoster('poster-shop-suds', cx - 3.9, 2.15, zBack + 0.2);
+      shopPoster('poster-shop-suds', cx - 3.9, 2.46, zBack + 0.2);
     }
   }
 

@@ -56,6 +56,9 @@
   padding: 12px 18px 0;
 }
 .cast-member h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 0 0 4px;
   color: #f6ba41;
   font:
@@ -64,6 +67,22 @@
     sans-serif;
   letter-spacing: 0.02em;
   text-shadow: 0 2px 0 #000a;
+}
+.cast-member .cast-preview {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #f6ba41;
+  color: #070d18;
+  font: 16px Arial, sans-serif;
+  cursor: pointer;
+}
+.cast-preview:hover,
+.cast-preview:focus-visible {
+  background: #fff2cf;
 }
 .cast-member small {
   display: inline-block;

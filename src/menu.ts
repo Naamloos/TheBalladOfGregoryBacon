@@ -75,6 +75,17 @@ const classic = [
 // Single-ingredient orders are served raw. Appended so saved request indices stay valid.
 const singles = [['soda-cup'], ['pickle-jar'], ['cheese'], ['eyeball'], ['bun'], ['sponge']];
 export const requests = [...classic, ...specials, ...singles];
+// Append to preserve saved recipe indices.
+const oddities = [
+  { title: 'Breakfast at 3 AM', items: ['clock', 'beans', 'soda-cup'] },
+  { title: 'Boneless Car', items: ['tire', 'battery'] },
+  { title: 'Witness Protection', items: ['eyeball', 'void'] },
+  { title: 'Deep Clean Deluxe', items: ['soap', 'sponge', 'paste'] },
+];
+const firstOddity = requests.length;
+requests.push(...oddities.map((dish) => dish.items));
+export const oddityName = (index: number) => oddities[index - firstOddity]?.title;
+export const oddityBonus = 8;
 const exotic = new Set(Object.keys(additions));
 export const dishes = [
   'Traffic Jam',

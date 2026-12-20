@@ -104,6 +104,40 @@ Unmodified MP3s by [Kevin MacLeod](https://incompetech.com/music/royalty-free/li
 | Cinematics | public/darkest-child.mp3 | [Darkest Child](https://incompetech.com/music/royalty-free/mp3-royaltyfree/Darkest%20Child.mp3) | USUAN1100783 |
 | Combat | public/the-complex.mp3 | [The Complex](https://incompetech.com/music/royalty-free/mp3-royaltyfree/The%20Complex.mp3) | USUAN1300025 |
 
+## 2026-12-20 soundtrack swap
+
+Developer-picked replacements, downloaded 2026-12-20 from incompetech.com, unmodified, by [Kevin MacLeod](https://incompetech.com/music/royalty-free/licenses/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). They supersede the 2026-12-18 cues above, whose files stay on disk for provenance. Story was changed later the same day, first to Life of Riley (public/life-of-riley.mp3, since unused) and then to Evening, because Ethernight Club felt too dark. src/jukebox.ts credits each track once.
+
+| Cue | File | Original | ISRC |
+| --- | --- | --- | --- |
+| Title | public/scp-x7x.mp3 | [SCP-x7x (6th Floor)](https://incompetech.com/music/royalty-free/mp3-royaltyfree/SCP-x7x.mp3) | USUAN2000013 |
+| Day service | public/bummin-on-tremelo.mp3 | [Bummin on Tremelo](https://incompetech.com/music/royalty-free/mp3-royaltyfree/Bummin%20on%20Tremelo.mp3) | USUAN1700032 |
+| Night | public/miami-viceroy.mp3 | [Miami Viceroy](https://incompetech.com/music/royalty-free/mp3-royaltyfree/Miami%20Viceroy.mp3) | USUAN1700019 |
+| Story | public/evening.mp3 | [Evening](https://incompetech.com/music/royalty-free/mp3-royaltyfree/Evening.mp3) | USUAN2300002 |
+| Cinematics | public/ethernight-club.mp3 | [Ethernight Club](https://incompetech.com/music/royalty-free/mp3-royaltyfree/Ethernight%20Club.mp3) | USUAN2100002 |
+| Combat | public/mistake-the-getaway.mp3 | [Mistake the Getaway](https://incompetech.com/music/royalty-free/mp3-royaltyfree/Mistake%20the%20Getaway.mp3) | USUAN1100699 |
+
 Shop wares (src/wares.ts): 24 original procedural Three.js props (breads, safes, monitors, laundry gear, furniture) sold by the four back-road keepers. No external media.
 
 NPC voice clips (public/voices/*.ogg, index.json): generated locally by `npm run voices` with Qwen3-TTS (Apache-2.0): one VoiceDesign reference take per character (tools/voices/refs, from tools/voices/voices.json) cloned by the Base model for every line. Mono 16 kbps Opus, one file per line named by content hash. Not yet generated in this repository until the command is run and the output committed.
+
+## 2026-12-20 restaurant feedback
+
+Original procedural banknotes, Employee of the Day sign and gold ingredient rings in src/serviceFeedback.ts. Tray contents reuse pantry meshes. Web Audio sale chords and pickup pops in src/ambience.ts use the effects slider. Booth chatter reuses existing NPC lines. No new external media.
+
+## 2026-12-20 city and props
+
+61 Kenney GLBs (about 2 MB total) under public/models, catalogued in src/catalog.ts. All four kits ship their original Creative Commons Zero notices alongside the models. Runtime uses local files only. No character meshes were imported.
+
+- [Furniture Kit 2.0](https://kenney.nl/assets/furniture-kit) supplies furnishings, appliances, lamps, stairs, chairs and props.
+- [Food Kit 2.0](https://kenney.nl/assets/food-kit) supplies baked goods, condiments, dishes, fish and wares. Keep Textures/colormap.png relative to these files.
+- [Nature Kit 2.1](https://kenney.nl/assets/nature-kit) supplies oak, pine, cactus and rock. The first three archives came from [atelier-packs, packs-2](https://github.com/WaviestSun/atelier-packs/releases/tag/packs-2) and matched its published SHA-256 values.
+- [Car Kit 3.1](https://kenney.nl/assets/car-kit) supplies five curbside vehicles from [this mirror](https://github.com/Arslan12216775/kenney_car-kit/tree/153591d606970058a4d0e44aeadf435c2d3f89ed). Drive-through service alternates the sedan, hatchback and taxi with the custom car. Drivers remain 2D.
+
+## 2026-12-20 — Staircases, tunnel clearance and Kenney replacements
+
+Added 30 more CC0 GLBs from the same Furniture Kit and Food Kit archives for appliances, electronics, seating, lighting, pantry items, wares, cookware and table settings. The original stair asset stays on disk but is no longer loaded. The catalog now loads 90 GLBs.
+
+## 2026-12-20 voice references
+
+Regenerated local Qwen VoiceDesign FLACs in tools/voices/refs for Glen Ribbit, Chad Chomp, Sean Prawn, Elliott Eel, Paul Paperjam, Neil Moon, Terry Toast, Gail Mail and Marge Hedge using revised descriptions in tools/voices/voices.json.

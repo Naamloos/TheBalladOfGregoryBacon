@@ -125,7 +125,7 @@ input:focus-visible {
   animation: receipt-in 420ms var(--ui-ease) both;
 }
 #receipt .receipt.urgent {
-  animation: receipt-urgent 700ms ease-in-out infinite;
+  animation: receipt-urgent 700ms ease-in-out 2;
 }
 #receipt .receipt.leave {
   animation: receipt-out 260ms ease-in forwards;
@@ -500,5 +500,37 @@ body.story-time #money {
     min-height: 38px;
     padding: 6px 10px;
     font-size: 13px;
+  }
+}
+
+.service-pay, .service-report {
+  position: absolute;
+  pointer-events: none;
+  left: 50%;
+  translate: -50% 0;
+  top: 57%;
+  width: max-content;
+  max-width: 90vw;
+  text-align: center;
+  font: bold clamp(14px, 2vw, 23px)/1.35 'Courier Prime', monospace;
+  color: #ffdf63;
+  text-shadow: 1px 2px 2px #15190f, -1px -1px 2px #15190f;
+}
+.service-report {
+  white-space: pre-line;
+  top: 28%;
+  padding: 8px 14px;
+  background: #193832ed;
+  border-block: 2px solid #ffdf63;
+  color: #fff5cd;
+  font-size: clamp(12px, 1.4vw, 18px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .service-pay { animation: pay-out 2.1s ease-out forwards; }
+  @keyframes pay-out {
+    from { scale: .7; }
+    12% { scale: 1.12; }
+    28%, 75% { scale: 1; opacity: 1; }
+    to { translate: -50% -18px; opacity: 0; }
   }
 }

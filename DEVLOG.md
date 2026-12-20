@@ -773,3 +773,54 @@ generate.py now designs one reference take per character with VoiceDesign (saved
 ## 2026-12-18 — Speed: 0.6B cloning, batch 4
 
 Generation with the 1.7B Base model ran about 4 s per clip on the shortest lines, so the clone step now uses Qwen3-TTS-12Hz-0.6B-Base (references are still designed with the 1.7B VoiceDesign model). Batches mix speakers and default to 4 (6 to 24 were slower on an 8 GB card). generate.py uses flash-attn when importable; the prebuilt community wheel (mjun0812/flash-attention-prebuild-wheels v0.9.6, torch 2.11 cu128) was installed into tools/voices/.venv only and gave no clear speedup. About 200 clips were made with the 1.7B Base model before the switch; delete them from public/voices and re-run for a uniform set. Validation: not run to completion.
+## 2026-12-20 — Single-character voice reset
+
+Added standalone --reset-voice to tools/voices/voices.mjs and generate.py. Updated README.md, ARCHITECTURE.md and ROADMAP.md. No new dependencies or blockers. Diff reviewed only. No generation or tests run. Next, stop any active generation, run npm run voices -- --reset-voice "Gregory Bacon", audition the FLAC and run npm run voices -- --speaker "Gregory Bacon".
+
+## 2026-12-20 — Restaurant pacing and feedback
+
+Changed service, customers, shift, menu, tickets, main, grills, wares, world, save, ambience, tts, shift.css and ui.css. Added tray.ts and serviceFeedback.ts. Updated README, SPEC, ARCHITECTURE, ASSETS and ROADMAP. Added shorter daytime shifts, calmer arrivals, bell invitations, early closing after five sales, higher payouts, four bonus requests, tray prep, editable meals, ingredient guidance, throw bonuses, diner conversation, animated feedback, awards and persistent records. Preserved Classic Career clock rates and existing actor and recipe indices. No new packages or external assets. Voice generation files untouched.
+
+Diff reviewed only. No builds, tests, type checks, linting or browser checks run. No known blockers. With Node 24 run npm ci and npm run dev. Append ?testing=1 to the local Vite URL for drag-to-look. Next proposed pass is to tune stock, earnings and rush windows using desktop and touch playtest feedback.
+
+## 2026-12-20 — Cast voice previews
+
+Added play/stop buttons in src/cast.ts and src/cast.css. Controls in src/controls.ts stop playback on exit and preserve button clicks during rail interaction. src/tts.ts exposes the Speech setting. Updated ROADMAP.md. Vite includes existing FLAC references from tools/voices/refs as asset URLs. No new media, packages or known blockers.
+
+Diff reviewed only. No automated or browser checks run. With Node 24 run npm ci and npm run dev. Use ?testing=1 on the local Vite URL. Next pass is to check preview switching, volume and exit behavior on desktop and touch.
+
+## 2026-12-20 — City, nineteen floor plans and CC0 scenery
+
+Implemented the approved layouts in src/world.ts, shops.ts, district.ts and interiors.ts. Added street fronts, a skyline and elevated line in city.ts. Added 61 local CC0 models and licenses under public/models. Updated catalog.ts, surfaces.ts, fieldwork.ts, filmProps.ts, main.ts, service.ts, customers.ts, campaign.ts, cinema.ts and favors.ts for model loading, placements, floor travel, service paths and dialogue framing. Updated SPEC, ARCHITECTURE, ASSETS and ROADMAP. No new packages or save format changes.
+
+Read-only diff and asset metadata review only. No builds, tests, type checks, lint or browser validation. No known setup blocker. With Node 24 run npm ci and npm run dev. Use the local URL with ?testing=1. Next pass should address any developer-reported clipping, upstairs saves, camera framing, interaction reach and mobile performance after a full walkthrough.
+
+## 2026-12-20 — Staircases, tunnel clearance and Kenney replacements
+
+Updated src/interiors.ts, district.ts and main.ts for walkable switchback stairs, pitched collision and save restoration. Updated city.ts and world.ts for four illuminated tunnels. Adjusted furnishings, vehicle variants and collision clearances across world.ts, shops.ts, customers.ts and catalog.ts. Added 30 CC0 models under public/models. Updated SPEC, ARCHITECTURE, ROADMAP and ASSETS. No new packages.
+
+Browser inspection with ?testing=1 covered all floor layouts and tunnel approaches. Walked both directions using the game movement controller through four tower transitions and the apartment transition. Temporary inspection code removed. No builds, lint, type checks or automated test suite. No known blockers. Node 24, npm ci, npm run dev. Next check touch controls, carrying items on stairs, save restoration and driver alignment.
+
+## 2026-12-20 — Placement, carrying and vehicles
+
+Adjusted lights, furniture, ground collision and landscaping in interiors.ts, shops.ts and world.ts. Updated district.ts and main.ts to shorten reach on stairs and sweep held shapes. Aligned driver planes, car colliders and queue spacing in customers.ts. Updated ROADMAP and ARCHITECTURE. No dependencies or new media.
+
+Used a temporary local Vite inspection overlay with ?testing=1 to review model bounds throughout town and four vehicle profiles. Reproduced a dropped tray on tower descent, then completed 30 loaded floor transitions with the tray, beans and cup. Bounds checks exclude hidden inventory and cannot establish every viewing angle. No builds, lint, type checks or automated suite. No blockers. Run with Node 24, npm ci and npm run dev. Next inspect busy queues, touch carrying and saves on landings.
+
+## 2026-12-20 — Nine voice resets
+
+Updated tools/voices/voices.json and regenerated nine FLACs in tools/voices/refs with generate.py --reset-voice. Removed 542 matching OGGs from public/voices and refreshed index.json. Updated ASSETS and ROADMAP. Inventory comparison confirmed 2,514 remaining clips match the index and all other references were preserved. No new dependencies or blockers. No listening checks or tests. Next, audition the references and resume with `npm run voices`.
+
+## 2026-12-20 — Soundtrack swap
+
+Downloaded five Kevin MacLeod tracks (scp-x7x, bummin-on-tremelo, miami-viceroy, ethernight-club, mistake-the-getaway) into public/ and repointed all six cues in src/jukebox.ts. Story and cinematics share Ethernight Club, and the credits line now lists each track once. Updated ASSETS.md. No new dependencies. Old tracks remain on disk.
+
+Downloads checked for MP3 headers and sizes only. No builds, tests, type checks, lint or browser checks run, so playback is unconfirmed. Night still plays at 0.94x speed in jukebox.ts; Miami Viceroy may sound better at 1x. Next proposed scope: confirm the cues by ear, then decide on the night playback rate and whether to delete the unused old MP3s.
+
+## 2026-12-20 — Story cue change
+
+Story cue now plays Life of Riley (public/life-of-riley.mp3, downloaded unmodified from incompetech.com, CC BY 4.0) because Ethernight Club felt too dark. Ethernight Club stays on the cinematics cue. Updated src/jukebox.ts and ASSETS.md. No dependencies added. File checked for an MP3 header only; no builds, tests or playback checks run. Next proposed scope: confirm the story cue by ear.
+
+## 2026-12-20 — Story cue: Evening
+
+Story cue now plays Evening by Kevin MacLeod (public/evening.mp3, unmodified from incompetech.com, CC BY 4.0), replacing Life of Riley, which stays on disk unused. Updated src/jukebox.ts and ASSETS.md. No dependencies added. File checked for an MP3 header only; no builds, tests or playback checks run. Next proposed scope: confirm the story cue by ear.

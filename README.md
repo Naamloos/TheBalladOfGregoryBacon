@@ -31,7 +31,9 @@ Characters speak through pre-generated Qwen3-TTS clips stored in `public/voices`
 npm run voices
 ```
 
-The first run creates `tools/voices/.venv`, installs PyTorch and `qwen-tts`, downloads the VoiceDesign (1.7B) and Base (0.6B) models (about 6 GB) and voices every missing line. It can be interrupted and resumed. Useful flags: `-- --limit 12` for a quick test, `-- --speaker "Gregory Bacon"`, `-- --lines-only` to refresh `tools/voices/lines.json` only. Each character's voice is one VoiceDesign take (`tools/voices/refs`, delete a file to redo it) that the Base model clones for all their lines. Descriptions live in `tools/voices/voices.json`; lines the extractor cannot see go in `tools/voices/extra-lines.json` (in dev the console lists them as `[voice] no clip`, and `voiceMisses()` prints them as JSON). Commit the resulting `public/voices` folder.
+The first run creates `tools/voices/.venv`, installs PyTorch and `qwen-tts`, downloads the VoiceDesign (1.7B) and Base (0.6B) models (about 6 GB) and voices every missing line. It can be interrupted and resumed. Useful flags: `-- --limit 12` for a quick test, `-- --speaker "Gregory Bacon"`, `-- --lines-only` to refresh `tools/voices/lines.json` only. Each character's voice is one VoiceDesign take (`tools/voices/refs`) that the Base model clones for all their lines. Descriptions live in `tools/voices/voices.json`; lines the extractor cannot see go in `tools/voices/extra-lines.json` (in dev the console lists them as `[voice] no clip`, and `voiceMisses()` prints them as JSON). Commit the resulting `public/voices` folder.
+
+Stop any running voice generation before resetting a character. Run `npm run voices -- --reset-voice "Gregory Bacon"` with the exact speaker name. Once the new reference is saved, the command deletes that speaker's clips listed in the current dialogue manifest and refreshes the index. Listen to the printed FLAC path. Repeat the reset for another take or run `npm run voices -- --speaker "Gregory Bacon"` to regenerate just that character's lines.
 
 ## Campaign
 
@@ -48,11 +50,15 @@ Choose **Tutorial** to practice. **Tutorial and New Game replace an existing sav
 3. Serve at the teal pickup counter or teal drive-through window. Restock at the fridge. The clock keeps running while you shop or review the shift.
 4. At night, put finished meals on the red packing bench between the pantry islands. Carry each bag and follow the compass to the door. Sleep behind the restaurant to start tomorrow.
 
+Gold rings mark missing ingredients. The prep tray beside the Employee of the Day board holds three items. Hold it and use E or USE on each ingredient, then on a grill. The bin returns tray contents to stock. The fridge recalls a lost tray. To edit a cooked meal, use it on its original grill.
+
+Ring the pickup bell to invite an extra customer. Throw an order from a few steps away for $5 extra. After five sales, choose Close early in the shift report (M or SHIFT) and finish the remaining tickets.
+
 ## Rush bonuses
 
 From 12:00 to 14:00, each starred order pays $5 extra for the featured ingredient. Adding it to an order that didn't request it earns no bonus.
 
-From 18:00 to 20:00, every three consecutive correct orders earn $10 extra. Counter and drive-through orders count toward the same streak. A rejection or expired ticket resets progress. Both bonuses depend on when you serve the order.
+From 18:00 to 20:00, every three consecutive correct orders earn $10 extra. Counter and drive-through orders count toward the same streak. A wrong raw handoff or expired ticket resets progress. Correcting a cooked meal keeps the streak. Both bonuses depend on when you serve the order.
 
 ## Controls
 

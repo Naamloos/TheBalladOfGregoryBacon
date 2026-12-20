@@ -14,7 +14,7 @@ Next, prioritize any progression blockers from the playthrough, then tune timing
 
 ## Earlier milestones
 
-Priorities 1 and 2 are written and awaiting developer review. Priority 3 has concurrent tickets, drive-through cars, a stock cart and credit purchases. Automatic timed ordering with up to six tickets, rushes and combos, two separated grills, booth dining, pricing, supply expenses, shift clock and daily accounting are implemented. Local shift autosave is implemented. Payphone purchases and on-foot deliveries are implemented. Reorder based on developer feedback and dependencies. Combine work when practical. These are observable outcomes for developer review, not mandatory release gates. Track implementation separately from validation.
+Priorities 1 and 2 are written and awaiting developer review. Priority 3 has concurrent tickets, drive-through cars, a stock cart and credit purchases. Automatic timed ordering with two tickets and a third during rushes or on demand, rushes and combos, two separated grills, booth dining, pricing, supply expenses, shift clock and daily accounting are implemented. Local shift autosave is implemented. Payphone purchases and on-foot deliveries are implemented. Reorder based on developer feedback and dependencies. Combine work when practical. These are observable outcomes for developer review, not mandatory release gates. Track implementation separately from validation.
 
 1. **Explore and cause trouble.** Wake behind the signed branch, walk inside, jump on a table, crouch, drag, stack and throw props. Use desktop and touch controls. Annotate two identical chairs separately, reload and export both notes. Keep TTS limited to NPC lines.
 2. **Serve one ridiculous meal.** A cutout customer enters, orders ingredients, reacts to antics and accepts a physically prepared meal. Reversing ingredient order produces the same image. Wrong orders get a reaction. Payment happens once. Introduce sourced meme effects and stock consumption.
@@ -88,4 +88,26 @@ Quest interaction fix written. Verify desktop and touch prop handling, contacts 
 
 Shopkeeper counters with daily goods and permanent upgrades are written, awaiting playtest on desktop and touch. Check buying, redelivery, each upgrade's effect, and saves from before this change.
 
-NPC voice pipeline written, awaiting a first run: `npm run voices` extracts lines, generates Qwen3-TTS VoiceDesign clips into public/voices and src/tts.ts plays them with browser speech as the fallback. Clips are not generated or listened to yet.
+NPC voice generation is underway. The single-character `--reset-voice` command is written and awaits developer validation. Audition a fresh reference, regenerate that speaker with `--speaker` and check playback alongside an unchanged character.
+
+## 2026-12-20 restaurant pacing
+
+Shorter daytime shifts, capped arrivals, early closing, tray prep, meal editing, oddball bonuses, trick shots, guidance, reactions and shift records are written. Awaiting desktop and touch playtests. Compare cash after five orders against restocking costs and check afternoon pressure, conversation pauses, saved trays and pending early closes.
+
+Cast voice previews are implemented and awaiting desktop and touch playtesting.
+
+## 2026-12-20 city pass
+
+Written, awaiting developer validation. The 14 buildings now have 19 layouts, including the two-storey flat and five-storey tower. Added district glazing, street details, distant blocks, elevated rail and a local CC0 model catalog. Next review the walk from the branch to each address, test stair and lift returns, check save restoration upstairs, and inspect customer routes, mission staging and mobile frame times.
+
+## 2026-12-20 — Staircases, tunnel clearance and Kenney replacements
+
+Rebuilt four road tunnels, cleared adjacent skyline geometry and added walkable stairs in the flat and tower. Inspected 19 floor layouts and four tunnel approaches with ?testing=1. Next pass should focus on carried objects on stairs, touch play and drive-through service.
+
+## 2026-12-20 — Clearance pass
+
+Checked placement across 19 floors. Corrected lighting, furniture, landscaping, floor collision, loaded stair turns and drive-through spacing. Next inspect live rush-hour queues, touch carrying and saves on stair landings.
+
+## 2026-12-20 voice reset
+
+Nine character references refreshed. Developer to audition the takes and resume missing clips with `npm run voices`.

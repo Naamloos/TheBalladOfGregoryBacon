@@ -1,3 +1,4 @@
+import { model } from './catalog';
 import * as THREE from 'three';
 import type { FilmProp } from './chapters';
 
@@ -30,19 +31,9 @@ export function filmProp(kind: FilmProp) {
       block(gold, 0, 0.07, 0.04, 0.27, 0.04);
     }
   } else if (kind === 'chair') {
-    for (const x of [-0.29, 0.29]) {
-      block(ink, x, 0, -0.25, 0.06, 1.12, 0.06);
-      block(ink, x, -0.29, 0.25, 0.06, 0.55, 0.06);
-    }
-    block(red, 0, 0.37, -0.25, 0.65, 0.26, 0.08);
-    block(red, 0, -0.04, 0, 0.68, 0.1, 0.62);
+    prop.add(model('chair', .68, 1.12, .62));
   } else if (kind === 'radio') {
-    block(ink, 0, 0, 0, 0.76, 0.45, 0.21);
-    block(cream, 0.2, 0.1, 0.12, 0.25, 0.08);
-    block(red, 0.18, 0.1, 0.14, 0.03, 0.09);
-    disc(gold, 0.23, -0.08, 0.12, 0.07);
-    for (let j = -3; j <= 3; j++) block(cream, -0.16, j * 0.045, 0.12, 0.29, 0.018);
-    block(ink, -0.35, 0.46, 0, 0.025, 0.54).rotation.z = 0.34;
+    prop.add(model('radio', .76, .45, .21));
   } else if (kind === 'ballot') {
     block(ink, 0, 0, 0, 0.84, 0.64, 0.53);
     block(red, 0, 0.33, 0, 0.9, 0.08, 0.57);

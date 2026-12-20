@@ -1,10 +1,10 @@
 const tracks = {
-  title: ['impact-prelude', 'Impact Prelude', 'USUAN1100617'],
-  shift: ['backbay-lounge', 'Backbay Lounge', 'USUAN1700068'],
-  night: ['i-knew-a-guy', 'I Knew a Guy', 'USUAN1100199'],
-  story: ['long-note-one', 'Long Note One', 'USUAN1100418'],
-  film: ['darkest-child', 'Darkest Child', 'USUAN1100783'],
-  fight: ['the-complex', 'The Complex', 'USUAN1300025'],
+  title: ['scp-x7x', 'SCP-x7x (6th Floor)', 'USUAN2000013'],
+  shift: ['bummin-on-tremelo', 'Bummin on Tremelo', 'USUAN1700032'],
+  night: ['miami-viceroy', 'Miami Viceroy', 'USUAN1700019'],
+  story: ['evening', 'Evening', 'USUAN2300002'],
+  film: ['ethernight-club', 'Ethernight Club', 'USUAN2100002'],
+  fight: ['mistake-the-getaway', 'Mistake the Getaway', 'USUAN1100699'],
 };
 type Cue = keyof typeof tracks;
 export const musicFile = (cue: Cue) => '/' + tracks[cue][0] + '.mp3';
@@ -23,7 +23,7 @@ export function jukebox() {
   const credits = document.querySelector('.songs')!;
   credits.innerHTML =
     'Music by Kevin MacLeod · ' +
-    Object.values(tracks)
+    [...new Map(Object.values(tracks).map((track) => [track[2], track])).values()]
       .map(
         ([, title, id]) =>
           '<a target="_blank" rel="noopener" href="https://incompetech.com/music/royalty-free/index.html?isrc=' +

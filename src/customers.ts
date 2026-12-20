@@ -1,3 +1,4 @@
+import { model } from './catalog';
 import { plan } from './layout';
 import * as THREE from 'three';
 import { pantry, requests, texture, quadrants } from './menu';
@@ -274,7 +275,7 @@ export class Ticket {
     return requests[this.orderIndex];
   }
   get budget() {
-    return this.items.length === 3 ? 150 : this.items.length === 1 ? 60 : 120;
+    return this.items.length === 3 ? 180 : this.items.length === 1 ? 100 : 150;
   }
   get accepted() {
     return this.phase === 'moving' || this.phase === 'waiting';
@@ -314,7 +315,7 @@ export class Ticket {
   advance(dt: number, markup: number) {
     this.elapsed += dt;
     if (this.phase === 'arriving' && this.elapsed >= Ticket.walk + Ticket.linger / 2) {
-      const base = this.items.reduce((cost, id) => cost + pantry[id][1] + 2, 4);
+      const base = this.items.reduce((cost, id) => cost + pantry[id][1] + 3, 7);
       this.price = Math.round(base * (1 + markup / 100));
       this.patience = this.budget;
       this.elapsed = 0;
@@ -367,31 +368,46 @@ export class Orders {
     if (idx >= 0) pool.splice(idx, 1);
     return pick;
   }
-  schedule(dt: number, markup: number, rush: boolean, featured: string) {
+  schedule(dt: number, markup: number, rush: boolean, featured: string, invited = false) {
     this.next -= dt;
-    if (this.next > 0) return;
+    const busy = this.slots.filter((t) => t.accepted || t.phase === 'arriving').length;
+    if (busy >= (rush || invited ? 3 : 2)) return false;
+    if (!invited && this.next > 0 && busy) return false;
     const free = this.slots.filter((t) => t.phase === 'idle');
     const slot = free.find((t) => t.lane === (this.serial % 2 ? 'drive' : 'counter')) ?? free[0];
-    if (!slot) return;
+    if (!slot) return false;
     const person = this.draw(this.persons, people.length, 'personIndex');
     slot.start(
       ++this.serial,
       person,
       this.draw(this.recipes, requests.length, 'orderIndex', featured, people[person].name === 'Mousebert'),
     );
-    this.next = (rush ? 6 : 11) * Math.pow(2, markup / 50);
+    this.next = (rush ? 12 : 21) * Math.pow(2, markup / 50);
+    return true;
   }
 }
 
 function makeCar(scene: THREE.Object3D) {
   const { group, paint, taxi, exhaust } = buildCar();
-  scene.add(group);
+  const fleet = new THREE.Group();
+  fleet.add(group);
+  const variants = (['cars/sedan', 'cars/hatchback-sports', 'cars/taxi'] as const).map(asset => {
+    const vehicle = model(asset, 1.86, 1.44, 3.92);
+    vehicle.position.y = .72;
+    fleet.add(vehicle);
+    return vehicle;
+  });
+  scene.add(fleet);
   return {
-    group,
+    group: fleet,
     style(i: number) {
+      const variant = [0, 1, -1, 2, -1, 0][i % 6];
+      group.visible = variant < 0;
+      variants.forEach((car, index) => car.visible = index === variant);
       paint.color.setHex([0xee6540, 0x248686, 0xe7a622, 0x9693c5, 0x62993a, 0xe475ac][i % 6]);
-      taxi.visible = i === 3;
+      taxi.visible = false;
       exhaust.visible = i === 4;
+      return variant;
     },
   };
 }
@@ -429,6 +445,7 @@ const inbound = (stall: Point, goal: Point): Point[] => [
   doorway.walk,
   doorway.door,
   doorway.inside,
+  [goal[0] > 2 ? 1.35 : goal[0], 11.14],
   goal,
 ];
 
@@ -449,17 +466,30 @@ export function customers(scene: THREE.Object3D, byId: Map<string, Prop>, slots:
         side: THREE.DoubleSide,
       }),
     );
+    if (id.startsWith('driver')) {
+      // Only the upper half of the 2D portrait shows above the door.
+      const uv = mesh.geometry.getAttribute('uv');
+      for (let i = 0; i < uv.count; i++) uv.setY(i, .5 + uv.getY(i) * .5);
+    }
     scene.add(mesh);
     return (index: number, x: number, y: number, z: number, angle: number, scale: number, tilt = 0) => {
       mesh.material.map = maps[index];
       mesh.material.alphaTest = index >= 6 ? 0.91 : 0.32;
-      mesh.scale.set((index < 2 ? 0.66 : 1) * scale, scale, 1);
+      mesh.scale.set((index < 2 ? 0.66 : 1) * scale, id.startsWith('driver') ? scale / 2 : scale, 1);
       mesh.position.set(x, y, z);
       mesh.rotation.set(0, angle, tilt, 'YXZ');
       prop.name = people[index].name;
       prop.mesh.position.copy(mesh.position);
       prop.collider.setTranslation(mesh.position);
     };
+  }
+  function drawDriver(draw: ReturnType<typeof actor>, index: number, variant: number, y: number, z: number, cheer: number) {
+    // The custom car has transparent glass. The imported cars have opaque window panels.
+    const custom = variant < 0;
+    const windowY = custom ? 1.56 : [1.12, 1.18, .95][variant];
+    const front = custom ? .26 : [.13, .12, .21][variant];
+    draw(index, plan.carX - (custom ? .47 : .94), y + windowY + Math.abs(cheer) * .04,
+      z - front, -Math.PI / 2, custom ? 1.65 : .76, cheer * .12);
   }
   const actors = slots.map((t) => {
     const suffix = t.slot ? '-' + (t.slot + 1) : '';
@@ -468,7 +498,7 @@ export function customers(scene: THREE.Object3D, byId: Map<string, Prop>, slots:
     const draw = actor(id);
     const car = drive ? makeCar(scene) : undefined;
     if (car) car.group.rotation.y = Math.PI;
-    return { t, draw, prop: byId.get(id)!, car, vehicle: drive ? byId.get('car' + suffix) : undefined };
+    return { t, draw, lastVariant: -2, prop: byId.get(id)!, car, vehicle: drive ? byId.get('car' + suffix) : undefined };
   });
   const diners = plan.booths.map(({ x, z }, i) => {
     const draw = actor('diner-' + i);
@@ -484,6 +514,8 @@ export function customers(scene: THREE.Object3D, byId: Map<string, Prop>, slots:
     hide();
     return { x, z, draw, plate, prop, hide, age: -1, index: 0 };
   });
+  const sitDown = 6;
+  const leaveTable = 62;
   let seat = 0;
   function dine(map: THREE.Texture, front: Ticket) {
     const diner = diners.find((d, i) => i >= seat && d.age < 0) ?? diners.find((d) => d.age < 0);
@@ -501,24 +533,35 @@ export function customers(scene: THREE.Object3D, byId: Map<string, Prop>, slots:
     const line = slots
       .filter((t) => t.lane === 'drive' && t.phase !== 'idle' && t.phase !== 'leaving')
       .sort((a, b) => a.number - b.number);
-    for (const { t, draw, prop, car, vehicle } of actors) {
+    let nextStop = plan.pickupZ;
+    for (const ticket of line) {
+      const stop = ticket.phase === 'arriving' || ticket.ordering ? Math.max(plan.orderZ, nextStop) : nextStop;
+      ticket.carZ = Math.max(stop, ticket.carZ - dt * 4);
+      nextStop = ticket.carZ + 4.65;
+    }
+    for (const actor of actors) {
+      const { t, draw, prop, car, vehicle } = actor;
       const visible = t.phase !== 'idle';
       const exiting = t.phase === 'leaving';
       prop.collider.setEnabled(visible && !exiting);
       if (car && vehicle) {
         car.group.visible = visible;
         vehicle.collider.setEnabled(visible && !exiting);
-        const queueZ = plan.pickupZ + line.indexOf(t) * 4.65;
-        const goal = t.phase === 'arriving' || t.ordering ? Math.max(plan.orderZ, queueZ) : queueZ;
-        if (!exiting) t.carZ = Math.max(goal, t.carZ - dt * 4);
         const fly = exiting && t.exitZ > plan.pickupZ + 1;
-        const y = fly ? 35 * t.progress * t.progress : 0;
+        const y = .05 + (fly ? 35 * t.progress * t.progress : 0);
         const z = exiting && !fly ? lerp(t.exitZ, -16, t.progress) : t.carZ;
         car.group.position.set(plan.carX, y, z);
-        car.style(t.personIndex);
-        vehicle.mesh.position.set(plan.carX, y + 0.69, z);
+        const variant = car.style(t.personIndex);
+        const custom = variant < 0;
+        if (actor.lastVariant !== variant) {
+          vehicle.collider.setHalfExtents({ x: .93, y: custom ? 1.16 : .72, z: custom ? 2.1 : 1.96 });
+          prop.collider.setHalfExtents({ x: .12, y: custom ? .42 : .2, z: custom ? .8 : .38 });
+          actor.lastVariant = variant;
+        }
+        vehicle.mesh.position.set(plan.carX, y + (custom ? 1.16 : .72), z);
         vehicle.collider.setTranslation(vehicle.mesh.position);
-        draw(t.personIndex, plan.carX - 0.47, visible ? y + 1.27 : -12, z, -Math.PI / 2, 2.05);
+        const cheer = exiting && t.patience > 0 ? Math.max(0, 1 - t.elapsed) * Math.sin(t.elapsed * 16) : 0;
+        drawDriver(draw, t.personIndex, variant, visible ? y : -14, z, cheer);
       } else {
         const f = t.progress;
         const stall = stallPoint(t.number * 5 + t.slot);
@@ -531,7 +574,8 @@ export function customers(scene: THREE.Object3D, byId: Map<string, Prop>, slots:
               : exiting && t.patience <= 0
                 ? along([...inbound(stall, dest)].reverse(), f)
                 : dest;
-        const show = visible && (!exiting || t.patience <= 0);
+        const wave = exiting && t.patience > 0 && t.items.length === 1 && t.elapsed < 0.8;
+        const show = visible && (!exiting || t.patience <= 0 || wave);
         draw(
           t.personIndex,
           x,
@@ -539,7 +583,7 @@ export function customers(scene: THREE.Object3D, byId: Map<string, Prop>, slots:
           z,
           Math.atan2(p.x - x, p.z - z),
           2.04,
-          reaction > 0 ? 0.16 * Math.sin(clock * 21) : 0,
+          wave ? 0.24 * Math.sin(t.elapsed * 16) : reaction > 0 ? 0.16 * Math.sin(clock * 21) : 0,
         );
       }
     }
@@ -547,26 +591,27 @@ export function customers(scene: THREE.Object3D, byId: Map<string, Prop>, slots:
       if (d.age < 0) continue;
       d.age += dt;
       const a = d.age;
-      if (a >= 23) {
+      if (a >= leaveTable + 7) {
         d.hide();
         d.age = -1;
         continue;
       }
-      const aisle = d.x > 0 ? 6 : -4.6;
+      const aisle = d.x > 0 ? 5 : -4.6;
       const spot: Point = [d.x, d.z];
       const entry: Point = [aisle, d.z];
       // Pickup counter, along the aisle and into the booth; later back out through the front door.
       let [x, z] = spot;
-      if (a < 6) [x, z] = along([[plan.pickupX, 10.22], [aisle, 10.22], entry, spot], a / 6);
-      else if (a > 16) {
+      if (a < sitDown) [x, z] = along([[plan.pickupX, 10.22], [aisle, 10.22], entry, spot], a / sitDown);
+      else if (a > leaveTable) {
         const exit = stallPoint(d.index * 3 + diners.indexOf(d));
         [x, z] = along(
           [spot, entry, doorway.inside, doorway.door, doorway.walk, [exit[0], 19.7], exit],
-          (a - 16) / 7,
+          (a - leaveTable) / 7,
         );
       }
-      const eating = a >= 6 && a <= 16;
-      const height = eating ? 1.68 : 2.04;
+      const eating = a >= sitDown && a <= leaveTable;
+      const cheer = Math.max(0, 1 - a) * Math.sin(a * 14);
+      const height = eating ? 1.68 : 2.04 + Math.abs(cheer) * 0.23;
       d.draw(
         d.index,
         x,
@@ -574,16 +619,17 @@ export function customers(scene: THREE.Object3D, byId: Map<string, Prop>, slots:
         z,
         Math.atan2(p.x - x, p.z - z),
         height,
-        eating ? 0.045 * Math.sin(a * 6) : 0,
+        eating ? 0.045 * Math.sin(a * 6) : cheer * 0.28,
       );
-      d.plate.visible = a < 16;
+      d.plate.visible = a < leaveTable;
       d.plate.position.set(x, eating ? 1.02 : 1.27, eating ? d.z + 1 : z + 0.29);
-      d.plate.scale.setScalar(eating ? 0.46 - 0.03 * (a - 6) : 0.42);
+      d.plate.scale.setScalar(eating ? 0.46 - 0.3 * (a - sitDown) / (leaveTable - sitDown) : 0.42);
     }
   }
   return {
     tick,
     dine,
+    eating: () => diners.filter((d) => d.age >= sitDown && d.age <= leaveTable).map((d) => people[d.index]),
     seated: () => diners.filter((d) => d.age >= 0).map((d) => d.index),
     portrait: (index: number) => maps[index],
     snapshot(maps: THREE.Texture[]) {

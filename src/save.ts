@@ -65,6 +65,8 @@ function valid(value: Save, initial: Save) {
   const person = (n: number) => index(n, people.length);
   const recipe = (n: number) => index(n, requests.length);
   return (
+    s.tray.length <= 3 &&
+    s.tray.every((id) => typeof id === 'string' && Object.hasOwn(ingredients, id)) &&
     index(s.selected, s.slots.length) &&
     index(s.focus, s.batches.length) &&
     s.slots.every(
@@ -163,9 +165,14 @@ export function localShift(
           if (current.some((b) => !saved.has(b.id)))
             parsed.bodies = current.map((b) => saved.get(b.id) ?? b);
         }
+        if (parsed?.game && parsed.game.tray === undefined) parsed.game.tray = [];
         const savedShift = parsed?.game?.shift;
         if (savedShift && typeof savedShift === 'object') {
-          for (const field of ['bestCombo', 'lunchServed', 'lunchPay', 'dinnerStreaks', 'dinnerPay'] as const) {
+          savedShift.earlyClose ??= false;
+          savedShift.recordCombo ??= savedShift.bestCombo ?? 0;
+          const counts = savedShift.counts;
+          savedShift.recordServed ??= counts ? counts.counter + counts.drive + counts.delivery : 0;
+          for (const field of ['tricks', 'perfect', 'bestCombo', 'lunchServed', 'lunchPay', 'dinnerStreaks', 'dinnerPay'] as const) {
             if (savedShift[field] === undefined) savedShift[field] = 0;
           }
         }

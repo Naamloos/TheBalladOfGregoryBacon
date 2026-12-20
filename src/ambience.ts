@@ -13,6 +13,8 @@ export type AmbienceFrame = {
 };
 
 export type MechanicalCue =
+  | 'sale'
+  | 'pop'
   | 'ding'
   | 'switch'
   | 'flush'
@@ -242,7 +244,7 @@ export function updateAmbience(frame: AmbienceFrame) {
   }
 }
 
-export function playMechanical(cue: MechanicalCue) {
+export function playMechanical(cue: MechanicalCue, combo = 1, perfect = false) {
   if (effectsLevel <= 0.005) return;
   const audio = ensureAudio();
   if (!audio || !fxGain) return;
@@ -292,7 +294,14 @@ export function playMechanical(cue: MechanicalCue) {
     src.stop(t0 + dur + 0.03);
   };
 
-  if (cue === 'ding') {
+  if (cue === 'sale') {
+    const root = 523 * 2 ** (Math.min(8, combo - 1) / 12);
+    tone('triangle', root, root, 0.16, 0.14);
+    tone('sine', root * 1.5, root * 1.5, 0.23, 0.15, 0.07);
+    if (perfect) tone('sine', root * 2, root * 2, 0.34, 0.13, 0.14);
+  } else if (cue === 'pop') {
+    tone('sine', 210, 510, 0.09, 0.13);
+  } else if (cue === 'ding') {
     tone('sine', 1960, 1955, 0.75, 0.24);
     tone('triangle', 3920, 3910, 0.35, 0.09);
   } else if (cue === 'switch') {

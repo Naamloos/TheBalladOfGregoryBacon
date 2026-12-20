@@ -96,7 +96,7 @@ export const upgrades: Upgrade[] = [
   { id: 'up-bank-credit', shop: 'shopkeeper-bank', name: 'Wholesale credit line', price: 100,
     pitch: 'Bacon Wholesale deliveries cost 15% less.' },
   { id: 'up-bytes-grills', shop: 'shopkeeper-bytes', name: 'Overclocked grills', price: 120,
-    pitch: 'Chipper rewires both grills to cook in about 1.8 seconds.' },
+    pitch: 'Chipper rewires both grills to cook in one second.' },
   { id: 'up-bytes-bench', shop: 'shopkeeper-bytes', name: 'Parts bench account', price: 70,
     pitch: 'Daily battery or eyeball inspection pays $15 instead of $10.' },
   { id: 'up-suds-coins', shop: 'shopkeeper-suds', name: 'Coin-op rewiring', price: 60,

@@ -139,8 +139,8 @@ export function exhibitText(p: Progress) {
 
 export function favorStep(p: Progress, f: Favor) {
   if (p.chapter < f.start) return;
-  if (!p.seen.includes(f.key)) return { room: f.from, label: 'Visit the desk', offer: true };
-  if (!outcome(p, f)) return { room: f.to, label: f.object + ' • left of desk', offer: false };
+  if (!p.seen.includes(f.key)) return { room: f.from, label: f.from === 2 ? 'Visit the breakfast table' : 'Visit the desk', offer: true };
+  if (!outcome(p, f)) return { room: f.to, label: f.object + ' • on the entry wall', offer: false };
 }
 
 function outcome(p: Progress, f: Favor) {

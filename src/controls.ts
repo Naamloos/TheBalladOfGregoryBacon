@@ -109,6 +109,7 @@ export class Controls {
     this.overlay.classList.add("hidden");
   };
   private overlay: HTMLDivElement;
+  private readonly cast = castList();
   private locked = false;
   private touchStart = false;
 
@@ -124,7 +125,7 @@ export class Controls {
       <div class="slop-page" data-page="credits" hidden><h2>Credits</h2><p class="credits">Made by <a target="_blank" rel="noopener" href="https://github.com/naamloos">github.com/naamloos</a> · Source <a target="_blank" rel="noopener" href="https://github.com/naamloos/john-porks-slopperia">github.com/naamloos/john-porks-slopperia</a><br><span class="songs"></span><br>FX ·<a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Sad_Trombone-Joe_Lamb-665429450.ogg">Sad Trombone</a> by Joe Lamb · <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a></p><button type="button" data-open="main">BACK</button></div></section>
       <p class="slop-hint"><b>↑</b><b>↓</b> Move <b>ENTER</b> Select</p>`;
     // The cast is a card rail: the wheel scrolls it sideways and the arrow keys work once it is focused.
-    const rail = castList();
+    const rail = this.cast.list;
     rail.tabIndex = 0;
     rail.addEventListener(
       "wheel",
@@ -138,6 +139,7 @@ export class Controls {
     // Mouse drag scrolls the rail too; touch already swipes natively.
     let grab: { x: number; left: number } | undefined;
     rail.addEventListener("pointerdown", (e) => {
+      if (e.target instanceof Element && e.target.closest("button")) return;
       if (e.pointerType !== "mouse" || e.button !== 0) return;
       grab = { x: e.clientX, left: rail.scrollLeft };
       rail.setPointerCapture(e.pointerId);
@@ -431,6 +433,7 @@ export class Controls {
     label(".slop-new", "NEW", day === null);
   }
   private page(name: string) {
+    if (name !== "cast") this.cast.stopPreview();
     for (const node of this.overlay.querySelectorAll<HTMLElement>(
       "[data-page]",
     ))
@@ -441,6 +444,7 @@ export class Controls {
   }
   // The title screen becomes a sidebar pause menu once the shift has started.
   private resumed(): void {
+    this.cast.stopPreview();
     this.panel = false;
     this.releasing = false;
   }

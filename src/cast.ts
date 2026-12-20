@@ -1,5 +1,6 @@
 import './cast.css';
 import { shopkeepers } from './shops';
+import { getSpeechVolume } from './tts';
 
 // Menu cast page. Portraits are cropped from the same sprite sheets the game uses; a sheet is
 // [file, columns, rows, cell index], a lone image is [file].
@@ -462,7 +463,48 @@ function portrait(source: Portrait): HTMLElement {
   return box;
 }
 
-export function castList(): HTMLElement {
+const references = import.meta.glob<string>('../tools/voices/refs/*.flac', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+});
+
+export function castList() {
+  let active: { audio: HTMLAudioElement; button: HTMLButtonElement; name: string } | undefined;
+
+  function stopPreview() {
+    if (!active) return;
+    active.audio.pause();
+    active.button.textContent = '▶';
+    active.button.setAttribute('aria-label', 'Play voice of ' + active.name);
+    active = undefined;
+  }
+
+  function previewButton(name: string, url: string) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'cast-preview';
+    button.textContent = '▶';
+    button.setAttribute('aria-label', 'Play voice of ' + name);
+    button.onclick = () => {
+      const playing = active?.button === button;
+      stopPreview();
+      if (playing) return;
+      const audio = new Audio(url);
+      audio.volume = getSpeechVolume();
+      active = { audio, button, name };
+      button.textContent = '■';
+      button.setAttribute('aria-label', 'Stop voice of ' + name);
+      const finish = () => {
+        if (active?.audio === audio) stopPreview();
+      };
+      audio.onended = finish;
+      audio.onerror = finish;
+      void audio.play().catch(finish);
+    };
+    return button;
+  }
+
   const list = document.createElement('div');
   list.className = 'slop-cast';
   for (const member of cast) {
@@ -471,6 +513,9 @@ export function castList(): HTMLElement {
     const text = document.createElement('div');
     const heading = document.createElement('h3');
     heading.textContent = member.name;
+    const slug = member.name.toLowerCase().replaceAll(' ', '-');
+    const reference = references[`../tools/voices/refs/${slug}.flac`];
+    if (reference) heading.append(previewButton(member.name, reference));
     const age = document.createElement('small');
     age.textContent = 'Age ' + member.age;
     const role = document.createElement('small');
@@ -493,5 +538,5 @@ export function castList(): HTMLElement {
     card.append(portrait(member.portrait), text);
     list.append(card);
   }
-  return list;
+  return { list, stopPreview };
 }

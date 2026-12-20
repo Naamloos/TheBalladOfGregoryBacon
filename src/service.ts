@@ -1,14 +1,16 @@
 import * as THREE from 'three';
 import type { Prop } from './main';
-import { ingredients, texture, quadrants, missingParts, pantry, requests } from './menu';
+import { Tray } from './tray';
+import { serviceFeedback } from './serviceFeedback';
+import { oddityBonus, oddityName, ingredients, texture, quadrants, missingParts, pantry, requests } from './menu';
 import { TicketStrip } from './tickets';
 import { customers, people, Ticket, Orders } from './customers';
 import { effect, stopEffects } from './effects';
-import { cancelSpeech, type VoiceGender } from './tts';
+import { speaking, cancelSpeech, type VoiceGender } from './tts';
 import { purchase } from './supplies';
 import { plan } from './layout';
 import { hosts } from './chapters';
-import { Shift, dinnerBonus, dinnerGoal, lunchBonus } from './shift';
+import { closingTarget, trickBonus, Shift, dinnerBonus, dinnerGoal, lunchBonus } from './shift';
 import { Grill, place, hide, names, grillTuning } from './grills';
 import { jukebox } from './jukebox';
 import { phrase } from './phrases';
@@ -54,10 +56,12 @@ export function startService(
   const owned = new Set<string>();
   const upgrades = new Set<string>();
   function applyUpgrades() {
-    grillTuning.cookTime = upgrades.has('up-bytes-grills') ? 1.8 : 2.4;
+    grillTuning.cookTime = upgrades.has('up-bytes-grills') ? 1 : 1.6;
   }
   const stock = new Map(Object.keys(ingredients).map((id) => [id, 3]));
   const shift = new Shift();
+  const tray = new Tray(byId.get('tray')!, stock, byId);
+  const feedback = serviceFeedback(customersOnShift, byId, shift);
   let campaign: import('./campaign').Campaign | undefined;
   // Career objectives and story beats. Dormant in Endless and the tutorial.
   const story = new Story({
@@ -259,20 +263,32 @@ export function startService(
   }
   function ticket() {
     shift.render();
-    if (shift.night)
+    if (shift.night) {
       strip.deliveries(
         deliveries.map((d) => ({
           title: (special(d) && d.state < 2 ? '★ ' : '') + plan.houses[d.house].name,
           items: itemsOf(d), state: d.state,
         })),
       );
-    else strip.render(orders.live, active, focus.parts, shift.lunch);
+      feedback.guide([]);
+      return;
+    }
+    const parts = active.items.length === 1 ? [] :
+      canLoad(focus) ? [...focus.parts, ...tray.parts] : focus.parts;
+    let prep = '';
+    if (focus.ready) prep = focus.fits(active.items) ? 'Ready · ' + focus.label : 'Edit · ' + focus.label;
+    else if (focus.remaining) prep = 'Cooking · ' + focus.label;
+    else if (tray.parts.length) prep = 'Tray ' + tray.parts.length + '/3';
+    else if (focus.parts.length) prep = focus.label + (focus.fits(active.items) ? ' · Cook' : ' · Prep');
+    strip.render(orders.live, active, parts, shift.lunch, prep);
+    feedback.guide(active.accepted ? missingParts(active.items, parts) : []);
   }
   function choose(lane: Ticket) {
     active = lane;
-    if (lane.accepted) {
-      const best =
-        grills.find((g) => g.fits(lane.items)) ?? grills.find((g) => canLoad(g) && !g.parts.length);
+    if (lane.accepted && lane.items.length > 1) {
+      const best = grills.find((g) => g.fits(lane.items)) ??
+        grills.find((g) => canLoad(g) && g.parts.some((id) => lane.items.includes(id))) ??
+        grills.find((g) => canLoad(g) && !g.parts.length);
       if (best) focus = best;
     }
     ticket();
@@ -303,9 +319,23 @@ export function startService(
     }
     for (const g of grills) if (g.ready) place(g.meal);
   }
+  function openForOrders() {
+    return !tutorial && !campaign?.scripted && !story.waiting && !shift.late && !shift.night && !shift.earlyClose;
+  }
+  function schedule(dt: number, invited = false) {
+    if (!openForOrders()) return false;
+    const left = story.servesLeft;
+    if (left !== null && lanes.filter((t) => t.phase !== 'idle').length >= left) return false;
+    return orders.schedule(dt, shift.markup, shift.rush, shift.lunch, invited);
+  }
   function manage() {
     pause();
-    shift.manage();
+    shift.manage(openForOrders() ? () => {
+      if (!openForOrders() || shift.served < closingTarget) return;
+      shift.earlyClose = true;
+      shift.render();
+      say('Last call. Finish any remaining tickets.');
+    } : undefined);
   }
   // Morning: wake at the sleeping bag with a clean kitchen. Cash, stock and prices carry over.
   function sleep(message: string) {
@@ -314,6 +344,7 @@ export function startService(
       if (!tutorial.finished) return tutorial.notYet();
       tutorial.dispose();
       tutorial = undefined;
+      tray.restore([]);
       Object.assign(shift, new Shift());
       for (const id of stock.keys()) stock.set(id, 3);
       message = 'Day 1. The training wheels are off.';
@@ -321,6 +352,8 @@ export function startService(
       if (campaign && !campaign.closeDay()) return;
       shift.nextDay();
     }
+    if (tray.parts.length) tray.unload();
+    place(byId.get('tray')!);
     callers.plan();
     shops.resetDay();
     fixtures.resetDay();
@@ -354,15 +387,17 @@ export function startService(
     for (const lane of lanes) lane.phase = 'idle';
     orders.next = orders.serial = 0;
     guests.clear();
+    reply = undefined;
     for (const g of grills) g.clear();
     recall();
   }
   function startNight(count = 2 + shift.day) {
+    if (!tutorial) feedback.report();
     clearService();
     const homes = plan.houses.map((_, i) => i).sort(() => Math.random() - 0.5);
     deliveries = homes.slice(0, Math.min(homes.length, count)).map((house) => {
       // Deliveries are always cooked meals, never raw single ingredients.
-      const cooked = requests.flatMap((items, i) => (items.length > 1 ? [i] : []));
+      const cooked = requests.flatMap((items, i) => (items.length > 1 && !oddityName(i) ? [i] : []));
       const order = cooked[Math.floor(Math.random() * cooked.length)];
       const base = requests[order].reduce((cost, id) => cost + pantry[id][1] + 2, 10);
       return {
@@ -379,12 +414,21 @@ export function startService(
     ticket();
     say('Night shift. Cook each delivery, bag it at the red packing bench, then carry it to the address.');
   }
+  function reopen(g: Grill) {
+    // Restore paid ingredients for editing without touching pantry counts.
+    const parts = g.parts.slice();
+    g.clear();
+    for (const id of parts) g.add(byId.get(id)!);
+    focus = g;
+    playMechanical('pop');
+    ticket();
+    return true;
+  }
   function pack(g: Grill) {
     const d = deliveries.find((d) => !d.state && g.fits(itemsOf(d)));
     if (!d) {
-      effect('error');
-      say('Nobody ordered that tonight.');
-      return false;
+      say('No matching delivery. Edit the ingredients on ' + g.label + '.');
+      return reopen(g);
     }
     d.state = 1;
     g.clear();
@@ -427,16 +471,21 @@ export function startService(
       (last ? ' All delivered. Sleep behind the branch.' : ''));
     return true;
   }
-  function collectPayment(lane: Ticket) {
+  function collectPayment(lane: Ticket, exact: boolean, thrown: boolean) {
+    const perfect = exact && lane.patience >= lane.budget / 2;
+    if (perfect) shift.perfect++;
+    if (thrown) shift.tricks++;
     shift.combo = shift.dinner ? shift.combo + 1 : Math.min(5, shift.combo + 1);
     if (shift.combo > shift.bestCombo) shift.bestCombo = shift.combo;
     const tip = Math.floor((4 * lane.patience) / lane.budget) + Math.min(5, shift.combo) - 1;
     const streak = shift.dinner && shift.combo % dinnerGoal === 0;
-    const extra = streak ? dinnerBonus : lane.items.includes(shift.lunch) ? lunchBonus : 0;
+    const lunch = lane.items.includes(shift.lunch);
+    const extra = (streak ? dinnerBonus : lunch ? lunchBonus : 0) +
+      (oddityName(lane.orderIndex) ? oddityBonus : 0) + (thrown ? trickBonus : 0);
     if (streak) {
       shift.dinnerStreaks++;
       shift.dinnerPay += dinnerBonus;
-    } else if (extra) {
+    } else if (lunch) {
       shift.lunchServed++;
       shift.lunchPay += lunchBonus;
     }
@@ -445,11 +494,11 @@ export function startService(
     shift.pay(lane.lane, total);
     campaign?.served(lane.personIndex);
     story.note('served');
-    if (extra && !streak) story.note('lunch');
-    const reward = streak ? 'dinner streak' : 'lunch bonus';
-    return lane.person.name + '  +$' + total + (extra ? ' ($' + extra + ' ' + reward + ')' : '');
+    if (lunch) story.note('lunch');
+    feedback.sale(lane, total, tip, perfect, thrown);
+    return lane.person.name + (extra ? '  +$' + extra + ' bonus' : '');
   }
-  function serve(lane: Ticket, g: Grill) {
+  function serve(lane: Ticket, g: Grill, thrown = false) {
     if (shift.night) {
       say('Night orders get bagged at the red packing bench.');
       return false;
@@ -468,21 +517,12 @@ export function startService(
         say('Wrong station. Try ' + active.label + '.');
         return false;
       }
-      shift.combo = 0;
-      shift.rejected++;
-      effect(lane === front ? 'sad' : 'angry');
-      reaction = 2;
-      dialogue(
-        lane.person.name,
-        'Where is my ' + names(missing) + '? ' + phrase(lane.person.name, 'wrong'),
-        lane.person.voice,
-      );
-      g.clear();
-      choose(lane);
-      return true;
+      active = lane;
+      say(g.label + ' · Add ' + names(missing) + ' and cook again.');
+      return reopen(g);
     }
-    const receipt = collectPayment(lane);
-    effect(g.parts.length > lane.items.length ? 'rizz' : 'wow', true);
+    const receipt = collectPayment(lane, g.parts.length === lane.items.length, thrown);
+    if (g.parts.length > lane.items.length) effect('rizz', true);
     if (lane.lane === 'counter') guests.dine(g.food.material.map!, lane);
     lane.depart();
     g.clear();
@@ -496,7 +536,7 @@ export function startService(
       (t) => t.accepted && (!type || t.lane === type) && t.items.length === 1 && t.items[0] === item.id,
     );
   }
-  function serveRaw(item: Prop, type: Ticket['lane']) {
+  function serveRaw(item: Prop, type: Ticket['lane'], thrown = false) {
     const lane = shift.night ? undefined : rawOrder(item, type);
     const person = station(type).person;
     if (!lane) {
@@ -515,8 +555,7 @@ export function startService(
     if (n > 1) place(item);
     else hide(item);
     stock.set(item.id, Math.max(0, n - 1));
-    const receipt = collectPayment(lane);
-    effect('wow', true);
+    const receipt = collectPayment(lane, true, thrown);
     lane.depart();
     choose(active.accepted ? active : nextTicket());
     dialogue(receipt, phrase(lane.person.name, 'thanks'), lane.person.voice, lane.person.name);
@@ -525,8 +564,7 @@ export function startService(
   function add(g: Grill, item: Prop) {
     const n = stock.get(item.id);
     if (!n || !canLoad(g)) return false;
-    if (item.id === 'battery') effect('boom');
-    if (item.id === 'eyeball') effect('surprise');
+    playMechanical('pop');
     g.add(item);
     focus = g;
     stock.set(item.id, n - 1);
@@ -619,6 +657,34 @@ export function startService(
       g = grillAt(id),
       meal = batchOf(held),
       door = doorOf(id);
+    if (held?.id === 'tray' && !campaign?.scripted) {
+      if (target && ingredients[id]) {
+        if (!tray.collect(target)) say('Tray full or out of stock.');
+        ticket();
+        return false;
+      }
+      if (g || id === 'trash-can') {
+        if (g && !canLoad(g)) say('That grill is busy.');
+        else if (!tray.parts.length) say('Use the tray on ingredients first.');
+        else {
+          tray.unload(g);
+          if (g) focus = g;
+          place(held);
+          ticket();
+          return true;
+        }
+        return false;
+      }
+    }
+    if (id === 'daily-board') {
+      say('Employee of the Day · You · ' + shift.award);
+      return false;
+    }
+    if (id === 'pickup-bell' && openForOrders()) {
+      playMechanical('ding');
+      say(schedule(0, true) ? 'Extra customer on the way!' : 'Finish a ticket before calling more guests.');
+      return false;
+    }
     if (door >= 0) {
       if (!held || bagOf(held) >= 0) return deliver(door, bagOf(held));
       say('Bring the delivery bag, not that.');
@@ -659,6 +725,7 @@ export function startService(
           shift.expenses += paid;
           for (const [key, n] of cart) stock.set(key, stock.get(key)! + n);
           recall();
+          place(byId.get('tray')!);
           ticket();
           say(cost ? 'Delivery received. ' + paid + ' dollars charged' + (paid < cost ? ' (credit line discount).' : '.') : 'Everything is back on the bench.');
         },
@@ -683,6 +750,7 @@ export function startService(
       focus = g;
       if (g.remaining) say('Still cooking.');
       else if (g.ready) {
+        if (held === g.meal) return reopen(g);
         if (!held) {
           place(g.meal);
           say('Meal returned to ' + g.label + '.');
@@ -690,10 +758,7 @@ export function startService(
       } else if (held && ingredients[held.id]) return add(g, held);
       else if (held) say('Corporate prohibits furniture in the fryer.');
       else if (!g.parts.length) say('Throw ingredients at the striped grill.');
-      else {
-        g.cook();
-        say('Cooking. Legally speaking.');
-      }
+      else g.cook();
       ticket();
     } else if (lane) {
       if (id === 'cash-register' && !lane.accepted) {
@@ -714,6 +779,14 @@ export function startService(
   }
   function hint(id: string, held?: Prop) {
     if (pausedWork(id)) return 'Closed during assignment';
+    if (id === 'daily-board') return 'Employee of the Day';
+    if (id === 'pickup-bell' && openForOrders()) return 'Ring for an extra customer';
+    if (id === 'tray') return 'Prep tray · ' + tray.label;
+    if (held?.id === 'tray' && !campaign?.scripted) {
+      if (ingredients[id]) return 'Load ' + ingredients[id] + ' · ' + tray.parts.length + '/3';
+      if (grillAt(id)) return 'Unload tray · ' + tray.label;
+      if (id === 'trash-can') return 'Return tray ingredients to stock';
+    }
     if (callers.ids.includes(id)) return callers.hint(id, held);
     if (shops.ids.includes(id)) return shops.hint(id, held);
     if (fixtures.ids.includes(id)) return fixtures.hint(id, held);
@@ -726,7 +799,7 @@ export function startService(
         g.label +
         ' · ' +
         (g.ready
-          ? 'Recall meal'
+          ? held === g.meal ? 'Edit meal' : 'Recall meal'
           : g.remaining
             ? 'Cooking'
             : held
@@ -841,9 +914,26 @@ export function startService(
     }
     if (impressed === d) doorstep.position.y += 0.35 * Math.abs(Math.sin(clock * 5));
   }
+  let nextChat = 0;
+  let reply: (typeof people)[number] | undefined;
+  function tableChat() {
+    if (clock < nextChat || speaking() || reaction > 0) return;
+    const diners = guests.eating();
+    const answering = reply && diners.includes(reply);
+    const guest = answering ? reply : diners[0];
+    if (diners.length < 2 || !guest) {
+      reply = undefined;
+      nextChat = clock + 2;
+      return;
+    }
+    dialogue(guest.name, phrase(guest.name, 'chat'), guest.voice);
+    reply = answering ? undefined : diners[1];
+    nextChat = clock + (answering ? 45 : 6);
+  }
+  let previousHeld: Prop | undefined;
   function tick(dt: number, camera: THREE.Camera, held: Prop | undefined, onTable: boolean,
     crouching: boolean, rising: boolean) {
-    if (campaign?.scripted || (campaign && document.querySelector('.talk[open]'))) {
+    if (campaign?.scripted || document.querySelector('.talk[open]')) {
       shops.tick(dt);
       fixtures.tick(dt);
       viewer.position.copy(camera.position);
@@ -851,6 +941,7 @@ export function startService(
       pointCompass(-1);
       return;
     }
+    feedback.tick(dt, camera, held);
     clock += dt;
     reaction -= dt;
     // The tutorial freezes the clock and scripts its own orders until it finishes.
@@ -862,7 +953,9 @@ export function startService(
     shops.tick(dt);
     fixtures.tick(dt);
     if (!guided && !campaign) story.update(dt);
-    if (!frozen && shift.tick(campaign ? Math.min(dt * 3, Math.max(0, 1680 - shift.minutes)) : dt)) {
+    // Speed up daytime only. Keep the existing delivery and Classic Career windows.
+    const speed = shift.late ? (campaign ? 3 : 1) : campaign ? 4 : story.active ? 1 : 2;
+    if (!frozen && shift.tick(Math.min(dt * speed, Math.max(0, 1680 - shift.minutes)))) {
       shift.render();
       const minute = Math.floor(shift.minutes);
       if (minute === 720 || minute === 840) {
@@ -881,7 +974,9 @@ export function startService(
     // Passing out can start a story morning halfway through this tick.
     if (campaign?.scripted) return;
     // Night begins once closing time has passed and every customer is gone.
-    if (shift.late && !shift.night && lanes.every((t) => t.phase === 'idle')) {
+    if ((shift.late || shift.earlyClose) && !shift.night && lanes.every((t) => t.phase === 'idle')) {
+      shift.minutes = Math.max(1200, shift.minutes);
+      shift.earlyClose = false;
       shift.night = true;
       startNight();
     }
@@ -896,7 +991,7 @@ export function startService(
       washerActive: shops.washerActive,
     });
     const inside = Math.abs(p.x) < 11.2 && p.z > -1.3 && p.z < 17.3;
-    music.setEnvironment(inside, Math.hypot(p.x - 4.72, p.z - 16.26), shift.rush, shift.night);
+    music.setEnvironment(inside, Math.hypot(p.x + 2.55, p.z - 16.26), shift.rush, shift.night);
     pointCompass(bagOf(held));
     doorstepVisit(bagOf(held), crouching, rising);
     // Finished goals move the story on at once, as soon as the floor is clear.
@@ -904,15 +999,10 @@ export function startService(
       story.dayStart();
       say('Story time. Somebody wants a word. Follow the compass to the payphone.');
     }
-    // A Career serve goal caps orders: none arrive beyond what the story still needs.
-    const servesLeft = story.servesLeft;
-    const capped = servesLeft !== null && lanes.filter((t) => t.phase !== 'idle').length >= servesLeft;
-    if (!shift.late && !frozen && !capped) orders.schedule(dt, shift.markup, shift.rush, shift.lunch);
+    if (!frozen) schedule(dt);
     for (const lane of lanes) {
       const event = lane.advance(dt, shift.markup);
       if (event === 'order') {
-        if (lane.person.sound) effect(lane.person.sound, true);
-        else if (lane.lane === 'counter') effect('walk', true);
         if (!active.accepted || orders.live.length === 1) choose(lane);
         else ticket();
         dialogue(
@@ -932,6 +1022,7 @@ export function startService(
     }
     if (Math.floor(clock * 4) !== Math.floor((clock - dt) * 4)) strip.update();
     guests.tick(p, clock, reaction, dt);
+    if (inside && !frozen && !shift.night && !document.querySelector('dialog[open]')) tableChat();
     if (reaction <= 0 && onTable) {
       const index = plan.booths.findIndex((b) => Math.abs(p.x - b.x) < 1.2 && Math.abs(p.z - b.z - 1) < 0.9);
       const diner = byId.get('diner-' + index);
@@ -947,10 +1038,17 @@ export function startService(
     }
     for (const g of grills)
       if (g.tick(dt, clock)) {
-        ticket();
-        if (g.ready) say(g.meal.name + ' ready on ' + g.label + '.');
+        playMechanical('ding');
+        const match = matching(g);
+        if (match && !batchOf(held)) choose(match);
+        else ticket();
       }
     const meal = batchOf(held);
+    if (held !== previousHeld) {
+      previousHeld = held;
+      const match = meal?.ready ? matching(meal) : held && ingredients[held.id] ? rawOrder(held) : undefined;
+      if (match && match !== active) choose(match);
+    }
     tutorial?.update(
       {
         inside: p.z > plan.rear,
@@ -982,13 +1080,13 @@ export function startService(
       id: g.id,
       label: g.label,
       center: g.target,
-      half: new THREE.Vector3(1.59, 0.55, 1.08),
+      half: new THREE.Vector3(1.84, 0.74, 1.33),
     })),
     {
       id: 'customer',
       label: 'Counter pickup',
       center: new THREE.Vector3(plan.pickupX, 1.54, plan.counterZ + 0.9),
-      half: new THREE.Vector3(1.86, 0.9, 1.04),
+      half: new THREE.Vector3(2.12, 1, 1.22),
     },
     {
       id: 'bagging-table',
@@ -1000,7 +1098,7 @@ export function startService(
       id: 'driver',
       label: 'Drive-thru pickup',
       center: new THREE.Vector3(plan.wall, 1.68, plan.pickupZ),
-      half: new THREE.Vector3(0.82, 0.71, 1.32),
+      half: new THREE.Vector3(1, 0.86, 1.58),
     },
     {
       id: 'water-kiosk',
@@ -1010,7 +1108,7 @@ export function startService(
     },
   ];
   function aim(item: Prop, eye: THREE.Vector3, forward: THREE.Vector3) {
-    let best = 0.96,
+    let best = 0.94,
       selected: (typeof targets)[number] | undefined;
     for (const goal of targets) {
       if (campaign?.scripted && goal.id !== 'water-kiosk') continue;
@@ -1033,7 +1131,9 @@ export function startService(
     }
     return selected;
   }
-  function catchThrow(item: Prop) {
+  function catchThrow(item: Prop, flightTime: number) {
+    // A point-blank release inside the catch area is a normal handoff.
+    const trick = flightTime >= 0.1;
     const pos = item.body!.translation();
     for (const { id, center, half } of targets) {
       if (campaign?.scripted && id !== 'water-kiosk') continue;
@@ -1058,11 +1158,11 @@ export function startService(
         const meal = batchOf(item);
         const type = id === 'customer' ? 'counter' : 'drive';
         if (ingredients[item.id] && !meal) {
-          serveRaw(item, type);
+          serveRaw(item, type, trick);
           return true;
         }
         if (!meal?.ready) continue;
-        if (!serve(station(type), meal)) place(item);
+        if (!serve(station(type), meal, trick)) place(item);
         return true;
       }
     }
@@ -1070,6 +1170,7 @@ export function startService(
   }
   function snapshot() {
     return {
+      tray: tray.parts.slice(),
       shift: { ...shift },
       stock: Object.fromEntries(stock),
       slots: lanes.map((t) => ({ ...t })),
@@ -1095,6 +1196,7 @@ export function startService(
     orders.next = data.next;
     orders.persons = data.persons;
     orders.recipes = data.recipes;
+    tray.restore(data.tray);
     active = lanes[data.selected] ?? front;
     focus = grills[data.focus] ?? grills[0];
     recall();
@@ -1156,7 +1258,7 @@ export function startService(
     staged(origin: THREE.Vector3, direction: THREE.Vector3, limit: number) {
       const ray = new THREE.Ray(origin, direction);
       const point = new THREE.Vector3();
-      let best = 0.23;
+      let best = 0.29;
       let selected: { g: Grill; index: number; piece: THREE.Object3D } | undefined;
       for (const g of grills) {
         if (!canLoad(g)) continue;
@@ -1200,10 +1302,12 @@ export function startService(
     manage,
     acceptsDrop(id: string, item: Prop) {
       if (pausedWork(id)) return false;
+      if (item.id === 'tray' && !campaign?.scripted && (ingredients[id] || grillAt(id) || id === 'trash-can'))
+        return true;
       if (doorOf(id) >= 0) return bagOf(item) >= 0;
       if (id === 'bagging-table') return !!batchOf(item);
       if (callers.accepts(id, item) || shops.accepts(id, item) || fixtures.accepts(id, item)) return true;
-      return !!(grillAt(id) && ingredients[item.id]) || !!(pickup(id) && (batchOf(item) || rawOrder(item)));
+      return !!(grillAt(id) && (ingredients[item.id] || grillAt(id)?.meal === item)) || !!(pickup(id) && (batchOf(item) || rawOrder(item)));
     },
     get speedMultiplier() {
       return fixtures.speedMultiplier;
@@ -1222,7 +1326,7 @@ export function startService(
             ? 'story'
             : shift.night
               ? 'night'
-              : shift.late
+              : shift.late || shift.earlyClose
                 ? 'closing'
                 : shift.rush
                   ? 'rush'

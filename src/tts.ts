@@ -55,8 +55,10 @@ function loadClipIds() {
 void loadClipIds();
 
 // NPCs talk over each other on purpose. Only cancelSpeech (pause) silences everyone.
-const maxVoices = 4;
+const maxVoices = 2;
+export const speaking = () => voices.size > 0;
 let speechVolume = 1;
+export const getSpeechVolume = () => speechVolume;
 type Voice = { speaker: string; stop: () => void };
 const voices = new Set<Voice>();
 const audios = new Set<HTMLAudioElement>();

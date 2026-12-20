@@ -61,13 +61,13 @@ Players can throw ingredients toward the grill. Catch them physically within the
 
 Use the supplied floor plan with the front entrance centered between the seating areas, the jukebox just to its left and an open staff passage beside the counter. Drivers stop first at the order window and then at pickup on the same side of the building. In the kitchen, keep the center open. Put ingredient bins on the rear and right walls, two grills beside the rear door, and the restock fridge in the corner. Keep individual ingredient labels. Teach stations through the tutorial and contextual prompts.
 
-Orders arrive automatically when customers reach the red order counter or window, then move to the teal pickup area. Up to six tickets run at once across both lanes, each with a patience timer. Fast service earns tips and combos. Customers leave angrily when time runs out. Lunch and dinner rushes speed up arrivals. No game over. Each grill is independent and can serve either lane. Dine-in guests take their meals to booths. Keep the ticket strip compact along the top edge. Keep NPC speech separate from silent UI and start the rotating jukebox by default.
+Orders arrive automatically when customers reach the red order counter or window, then move to the teal pickup area. Allow two incoming or active tickets across both lanes, three during a rush or when ringing the bell. Single, double and triple orders get 100, 150 and 180 seconds respectively. Fast service earns tips and combos. Customers leave angrily when time runs out. Lunch and dinner rushes speed up arrivals. No game over. Each grill is independent and can serve either lane. Dine-in guests take their meals to booths. Keep the ticket strip compact along the top edge. Keep NPC speech separate from silent UI and start the rotating jukebox by default.
 
 Randomize customers and orders independently across service lanes. Give every guest a first name and a literal joke surname, such as William Meow or Randall Roo. Keep recipes deterministic. Show one active order, cash, time and contextual prompts. Shift sprints and C crouches. Touch uses a left-half floating stick (full deflection sprints), right-half drag-to-look, a 4-button contextual right thumb cluster (primary USE/GRAB/THROW/KARATE, conditional secondary DROP/USE/COOK/PAY, JUMP and toggle CROUCH), direct receipt taps to switch tickets, and a compact bottom-center utility bar (SHIFT, NOTE, Pause).
 
 ## Developer notes pass (2026-12-17)
 
-Days run on the clock: doors close at 20:00, open tickets finish or leave by 21:00, then night deliveries begin automatically. After delivering, the player may explore and sleeps in the sleeping bag to start the next day; staying up past 04:00 passes out to morning. There is no manual end-of-shift. Single-ingredient orders are served raw without cooking. NPCs draw every line from per-character phrase pools and may talk over each other. No guidance arrows; the world and tickets carry the information. Ticket cards list ingredient names, not icons, and highlight the orders a held meal satisfies. Gameplay panels (fridge, shift report) keep the world running. The game has a full title screen and a sidebar pause menu. The town has roads, sidewalks, a parking lot and a road-level sign. A hip-height swinging door separates the kitchen from the dining room.
+Days run on the clock: doors close at 20:00, open tickets finish or leave by 21:00, then night deliveries begin automatically. After delivering, the player may explore and sleeps in the sleeping bag to start the next day; staying up past 04:00 passes out to morning. Daytime service lasts six minutes in Endless and three in Campaign. After five sales the manager can close early, finishing outstanding orders before night. Single-ingredient orders are served raw without cooking. Limit overlap to two voices and suspend service during dialogue panels. Diners chat between orders. No guidance arrows; the world and tickets carry the information. Ticket cards list ingredient names, not icons, and highlight the orders a held meal satisfies. Gameplay panels (fridge, shift report) keep the world running. The game has a full title screen and a sidebar pause menu. The town has roads, sidewalks, a parking lot and a road-level sign. A hip-height swinging door separates the kitchen from the dining room.
 
 A guided tutorial, started from the title screen, walks through entering, reading tickets, grabbing, loading and cooking, serving, raw orders and the day cycle. It freezes the clock, scripts its own orders and never touches the saved game. Ticket cards are slightly larger for readability.
 
@@ -75,7 +75,7 @@ Kitchen follows the developer's drawing: trash, grill, staff door, grill and fri
 
 Deliveries are on foot; the scooter is removed. Finished delivery meals go on the red packing bench between the pantry islands, which produces a labelled physical bag to carry. While carrying a bag, a compass at the top of the screen points to its house with the distance. The tutorial brings Gregory Bacon and an IRS agent in for real and teaches bagging and the compass.
 
-All five delivery homes face the front street opposite the branch. Timber fences bound the town across the streets. Going too far along either road tips the camera forward, fades to black and wakes the player behind the restaurant with a trip notice.
+All five delivery homes face the front street opposite the branch. Metal railings bound the town across the streets. Going too far along either road tips the camera forward, fades to black and wakes the player behind the restaurant with a trip notice.
 
 ## Classic Career (existing saves only, 2026-12-17)
 
@@ -99,3 +99,13 @@ During campaign quests, ordinary props, fixtures, chats and unlocked interiors r
 ## Shop wares (2026-12-18)
 
 Each back-road keeper sells goods through a Browse the counter option in their conversation, in every mode: five rotating daily from a catalogue of novelty props, furniture and trinkets, plus permanent upgrades (Bun disposal contract, Gravy Gold account, Wholesale credit line, Overclocked grills, Parts bench account, Coin-op rewiring). Purchases count as personal spending. Owned goods can be redelivered free. Menus are silent; only the keeper's greeting is spoken.
+
+## Restaurant feel (2026-12-20)
+
+Mark missing ingredients, show prep progress and select matching tickets on pickup. Collect up to three ingredients on the counter tray. Keep explicit cooking and allow editing cooked meals without losing their ingredients. Grills take 1.6 seconds or one second upgraded. Reward airborne handoffs with $5 and four unusual requests with $8 each. Exact orders with half their patience remaining earn a perfect flourish. Show tips, combo sounds, flying bills, guest reactions, an Employee of the Day board and a closing summary with records.
+
+## City and interiors (2026-12-20)
+
+Use the approved 19 layouts across 14 addresses. The branch has a left staff passage in plan view, an indoor washroom and café table alongside the outdoor staff facilities. The four shops and five homes have distinct circulation and furnishings. Mercy General has triage and treatment bays. Union Print has a press floor. The flat has laundry below the upstairs home. Both the flat and the tower use walkable stairs with no interaction required. Keep all four tunnel mouths visible from the roads. Bacon Tower has reception, claims, a tenant apartment, a boardroom and an executive suite.
+
+Keep the surrounding blocks scenic. Characters stay on 2D planes. Use existing CC0 models throughout the game where they suit the object and its behavior.
