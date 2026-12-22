@@ -856,3 +856,10 @@ Checked in the browser with ?testing=1: matched screenshots, no console errors, 
 ### Proposed next plan awaiting approval
 
 Playtest the lift, stairs and doorways on desktop and touch, measure a phone, then replace the flat character billboards or give them contact shadows. Decide whether to delete the unused GLBs.
+
+## 2026-12-22: Foliage culling and mobile detail
+
+- Instanced planting is split into 24 m cells so frustum culling can skip it (`src/foliage.ts`).
+- Touch devices: sun shadows (1024 map), pixel ratio up to 1.5, more grass and bush cards, more contact-shading samples, longer view distance (`src/main.ts`, `src/shading.ts`, `src/foliage.ts`).
+- No new dependencies. Not built or tested; mobile frame rate needs checking on a real device.
+- Next: if phones run slow, lower shadow cost first.

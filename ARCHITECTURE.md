@@ -120,7 +120,7 @@ Carry targets sweep the held collider from hand height. District limits reach on
 ## Rendering (2026-12-22)
 
 - src/shading.ts renders to one target, adds a five-level bloom (desktop HDR only), then ambient occlusion and grading in a single pass.
-- Planting is instanced and sways from the shared `wind` uniform. Mobile draws fewer cards and tufts. Leaf cards do not cast shadows; their cores do.
+- Planting is instanced and sways from the shared `wind` uniform. Planting is split into 24 m cells for frustum culling. Touch devices draw somewhat fewer cards and tufts, with sun shadows from a 1024 map. Leaf cards do not cast shadows; their cores do.
 - Lawn tufts must be excluded from new building footprints (the `paved` test in src/world.ts).
 - World decoration created with `detail()` is merged after texturing (`mergeStill`), so it must never move or toggle. `trimShadows` stops small immovable meshes casting.
 - src/rooms.ts `Dresser` is the shared interior kit (finishes, frames, shelves, rugs, lamps), batched per room. Decoration is collider-free unless it could be walked through at floor level.

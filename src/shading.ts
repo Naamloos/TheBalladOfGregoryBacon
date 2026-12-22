@@ -41,7 +41,7 @@ export function createShading(renderer: THREE.WebGLRenderer, scene: THREE.Scene,
   };
   const pass = new THREE.ShaderMaterial({
     uniforms,
-    defines: { SAMPLES: mobile ? 6 : 14 },
+    defines: { SAMPLES: mobile ? 10 : 14 },
     depthTest: false,
     depthWrite: false,
     vertexShader: `

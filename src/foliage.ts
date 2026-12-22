@@ -215,6 +215,8 @@ function pine(variant: number) {
   return { wood: trunk, core: mergeGeometries(tiers), leaves: mergeGeometries(needles) };
 }
 
+const cellSize = 24;
+
 function instanced(
   scene: THREE.Scene,
   geometry: THREE.BufferGeometry,
@@ -223,18 +225,27 @@ function instanced(
   colors?: THREE.Color[],
   shadow = true,
 ) {
-  if (!matrices.length) return;
-  const mesh = new THREE.InstancedMesh(geometry, material, matrices.length);
+  // One mesh per map cell, so frustum culling can skip planting that is out of view.
+  const cells = new Map<string, number[]>();
   matrices.forEach((m, i) => {
-    mesh.setMatrixAt(i, m);
-    if (colors) mesh.setColorAt(i, colors[i]);
+    const key = Math.floor(m.elements[12] / cellSize) + ',' + Math.floor(m.elements[14] / cellSize);
+    const cell = cells.get(key);
+    if (cell) cell.push(i);
+    else cells.set(key, [i]);
   });
-  mesh.castShadow = shadow;
-  mesh.receiveShadow = true;
-  // Our own surfaces; textureScene must leave them alone.
-  mesh.userData.catalog = true;
-  mesh.computeBoundingSphere();
-  scene.add(mesh);
+  for (const cell of cells.values()) {
+    const mesh = new THREE.InstancedMesh(geometry, material, cell.length);
+    cell.forEach((source, i) => {
+      mesh.setMatrixAt(i, matrices[source]);
+      if (colors) mesh.setColorAt(i, colors[source]);
+    });
+    mesh.castShadow = shadow;
+    mesh.receiveShadow = true;
+    // Our own surfaces; textureScene must leave them alone.
+    mesh.userData.catalog = true;
+    mesh.computeBoundingSphere();
+    scene.add(mesh);
+  }
 }
 
 const compose = (x: number, y: number, z: number, sx: number, sy = sx, sz = sx, yaw = 0) =>
@@ -273,7 +284,7 @@ export class Planting {
 
   // Grass tufts with the odd daisy across a rectangle of lawn.
   lawn(x0: number, x1: number, z0: number, z1: number, density: number, clear: (x: number, z: number) => boolean) {
-    const count = Math.round((x1 - x0) * (z1 - z0) * density * (coarse ? 0.3 : 1));
+    const count = Math.round((x1 - x0) * (z1 - z0) * density * (coarse ? 0.6 : 1));
     for (let i = 0; i < count; i++) {
       const x = between(x0, x1);
       const z = between(z0, z1);
@@ -327,7 +338,7 @@ export class Planting {
         { at: [0.48, 0.4, 0.15], r: 0.5 },
         { at: [-0.42, 0.38, -0.22], r: 0.52 },
       ],
-      coarse ? 24 : 40,
+      coarse ? 32 : 40,
       0.42,
       0x28541f,
       0x82b63c,

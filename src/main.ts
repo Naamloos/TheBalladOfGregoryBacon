@@ -71,11 +71,11 @@ await Promise.all([
 const physics = new R.World({ x: 0, y: -16, z: 0 });
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x99d9ed);
-// Phones and tablets get a lighter renderer: no antialiasing or shadows, shorter view distance.
+// Phones and tablets get a lighter renderer: no antialiasing, smaller shadow map, shorter view distance.
 const mobile = matchMedia('(pointer:coarse)').matches;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-scene.fog = new THREE.Fog(0xffe2bf, mobile ? 26 : 38, mobile ? 86 : 112);
-const camera = new THREE.PerspectiveCamera(76, 1, 0.035, mobile ? 88 : 105);
+scene.fog = new THREE.Fog(0xffe2bf, mobile ? 32 : 38, mobile ? 98 : 112);
+const camera = new THREE.PerspectiveCamera(76, 1, 0.035, mobile ? 100 : 105);
 const titleCamera = new THREE.PerspectiveCamera(64, 1, 0.1, 105);
 // Title shot: a low camera in the parking lot looks up at Gregory with the lit roof sign behind him.
 // The camera drifts side to side and his figure turns to face it, so the shot keeps its depth.
@@ -120,21 +120,21 @@ connectEffects(document.querySelector<HTMLInputElement>('#effects')!);
 connectAmbience(document.querySelector<HTMLInputElement>('#ambience')!);
 const sun = new THREE.DirectionalLight(0xffe0b0, 2.25);
 sun.position.set(-12, 22, -9);
-sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.mapSize.setScalar(mobile ? 1024 : 2048);
 sun.shadow.radius = 2.5;
 sun.shadow.bias = -0.0003;
 Object.assign(sun.shadow.camera, { left: -25, right: 25, top: 25, bottom: -25, far: 75 });
 sun.shadow.camera.updateProjectionMatrix();
 sun.shadow.normalBias = 0.025;
-renderer.shadowMap.enabled = sun.castShadow = !mobile;
+renderer.shadowMap.enabled = sun.castShadow = true;
 // Shadows are redrawn every other frame; the sun moves slowly enough that nobody notices.
 renderer.shadowMap.autoUpdate = false;
 const updateSky = makeSky(scene, sun);
 const renderScene = createShading(renderer, scene, mobile);
 
 // Adaptive resolution: renderScale drops when frames run slow and creeps back up when there is headroom.
-const maxRatio = Math.min(devicePixelRatio, mobile ? 1 : 1.5);
-const minScale = mobile ? 0.5 : 0.7;
+const maxRatio = Math.min(devicePixelRatio, 1.5);
+const minScale = mobile ? 0.55 : 0.7;
 let renderScale = 1;
 function resize() {
   narrowTitle = innerWidth <= 700;
