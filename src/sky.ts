@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { nightness } from './glow';
 
 export function makeSky(scene: THREE.Scene, sun: THREE.DirectionalLight) {
   const ambient = new THREE.HemisphereLight(0xfff9ed, 0xffd5bd, 1.65);
@@ -35,16 +36,32 @@ export function makeSky(scene: THREE.Scene, sun: THREE.DirectionalLight) {
      f=f*f*(3.-2.*f);
      return mix(mix(hash(q),hash(q+vec2(1,0)),f.x),mix(hash(q+vec2(0,1)),hash(q+1.),f.x),f.y);
    }
+   float fbm(vec2 p){
+     return .52*noise(p)+.27*noise(p*2.3)+.14*noise(p*5.1)+.07*noise(p*11.3);
+   }
    void main(){
      vec3 d=normalize(vDir);
-     vec3 top=mix(vec3(.006,.009,.05),vec3(.055,.345,.87),daylight);
+     vec3 top=mix(vec3(.006,.009,.05),vec3(.045,.27,.78),daylight);
+     top=mix(top,vec3(.09,.08,.3),dusk*.7);
      vec3 col=mix(horizon,top,smoothstep(-.05,.73,d.y));
      float glow=max(0.,dot(d,lightDir));
      col+=vec3(1.,.72,.34)*(pow(glow,18.)*.56+smoothstep(.998,.9986,glow)*2.)*daylight;
      col+=smoothstep(.9992,.9995,dot(d,normalize(vec3(.5,.4,-.54))))*vec3(.8,.87,1.)*(1.-daylight);
-     vec2 p=d.xz/(max(d.y,0.)+.1)*3.+vec2(time*.013,0.);
-     float cloud=.61*noise(p)+.27*noise(p*2.35)+.12*noise(p*6.);
-     col=mix(col,mix(vec3(.05,.06,.12),vec3(1.,.97,.91),daylight)-dusk*vec3(0.,.19,.28),smoothstep(.5,.74,cloud)*smoothstep(.04,.27,d.y));
+     // Stars: one jittered point per cell of the dome, fading in after dusk.
+     vec2 sp=vec2(atan(d.z,d.x)*60.,d.y*90.);
+     vec2 cell=floor(sp);
+     vec2 offset=fract(sp)-.5-(vec2(hash(cell),hash(cell+17.))-.5)*.7;
+     float star=step(.93,hash(cell+41.))*smoothstep(.14,.0,length(offset));
+     col+=vec3(.75,.82,1.)*star*(1.-daylight)*smoothstep(.05,.3,d.y);
+     vec2 p=d.xz/(max(d.y,0.)+.1)*2.6+vec2(time*.013,0.);
+     float cloud=fbm(p);
+     float lit=clamp((cloud-fbm(p+lightDir.xz*.22))*2.6+.55,0.,1.);
+     vec3 shadeCloud=mix(vec3(.025,.03,.075),vec3(.62,.7,.86),daylight);
+     vec3 sunCloud=mix(vec3(.08,.095,.18),vec3(1.12,1.03,.92),daylight);
+     shadeCloud=mix(shadeCloud,vec3(.5,.24,.36),dusk*.75);
+     sunCloud=mix(sunCloud,vec3(1.2,.6,.32),dusk*.85);
+     float cover=smoothstep(.49,.71,cloud)*smoothstep(.02,.22,d.y);
+     col=mix(col,mix(shadeCloud,sunCloud,lit),cover*.94);
 
      for(int i=0;i<2;i++){
        vec2 q=d.xz*(5.+float(i)*4.);
@@ -60,8 +77,8 @@ export function makeSky(scene: THREE.Scene, sun: THREE.DirectionalLight) {
   sky.renderOrder = -100;
   scene.add(sky, sun, sun.target, ambient);
   const night = new THREE.Color(0x364164),
-    day = new THREE.Color(0xffe6c6),
-    sunset = new THREE.Color(0xff9871);
+    day = new THREE.Color(0xbcd3ea),
+    sunset = new THREE.Color(0xf2936f);
   const warm = new THREE.Color(0xffb066),
     white = new THREE.Color(0xfff4db);
   return (camera: THREE.Camera, minutes: number) => {
@@ -71,6 +88,7 @@ export function makeSky(scene: THREE.Scene, sun: THREE.DirectionalLight) {
     const light = THREE.MathUtils.smoothstep(elevation, -0.21, 0.38);
     const dusk = 1 - THREE.MathUtils.smoothstep(Math.abs(elevation), 0, 0.41);
     uniforms.daylight.value = light;
+    nightness.value = 1 - light;
     uniforms.dusk.value = dusk;
     uniforms.time.value = minutes;
     uniforms.horizon.value
@@ -88,8 +106,9 @@ export function makeSky(scene: THREE.Scene, sun: THREE.DirectionalLight) {
     sun.position.copy(uniforms.lightDir.value).multiplyScalar(34).add(sun.target.position);
     sun.position.y = Math.max(3, sun.position.y);
     sun.color.copy(warm).lerp(white, Math.max(0, elevation));
-    sun.intensity = 2.3 * light;
-    ambient.intensity = 0.52 + 0.69 * light;
+    sun.intensity = 2.45 * light;
+    ambient.intensity = 0.55 + 0.52 * light;
+    ambient.groundColor.setRGB(0.2 + 0.5 * light, 0.18 + 0.36 * light, 0.24 + 0.2 * light);
     ambient.color.setRGB(0.48 + 0.52 * light, 0.59 + 0.36 * light, 1 - 0.08 * light);
   };
 }

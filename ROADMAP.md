@@ -1,5 +1,9 @@
 # Priorities
 
+## 2026-12-22 visual pass
+
+Written; awaiting developer playthrough. Checked only with fixed-camera screenshots and a tutorial start. Verify frame rate on a real phone, ingredient grabbing, night deliveries and Campaign interiors.
+
 ## 2026-12-18 town and character pass
 
 Written for developer playthrough. Check voice consistency across encounters, optional Tasks from day 3 onward, saved decisions, room exhibits and storefront readability on desktop and touch.
@@ -111,3 +115,4 @@ Checked placement across 19 floors. Corrected lighting, furniture, landscaping, 
 ## 2026-12-20 voice reset
 
 Nine character references refreshed. Developer to audition the takes and resume missing clips with `npm run voices`.
+- 2026-12-22: interiors, ingredient, payphone, street lamp and drive-through marking pass written; awaiting developer playtest.

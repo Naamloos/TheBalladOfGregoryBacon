@@ -615,30 +615,46 @@ export function trashCan() {
   return b.build();
 }
 
-// Streetlamp: flared pole, curved glass lantern with cap. Origin at the base.
+// Streetlamp: stepped iron base, fluted column and two scrolled arms carrying six-sided lanterns.
+export const lampHeight = 4.75;
 export function streetLamp() {
   const b = new Batch();
-  const pole = std(0x383c40, 0.45, 0.5);
+  const iron = std(0x243038, 0.42, 0.65);
+  const gilt = std(0xc9a24a, 0.3, 0.8);
+  const light = new THREE.MeshBasicMaterial({ color: 0xffe2a0 });
   b.add(
-    lathe('lamp-pole', [
-      [0.001, 0],
-      [0.26, 0],
-      [0.26, 0.08],
-      [0.16, 0.2],
-      [0.1, 0.5],
-      [0.08, 0.9],
-      [0.06, 1.8],
-      [0.055, 7.25],
-      [0.001, 7.25],
-    ], 12),
-    pole,
+    lathe('lamp-base', [
+      [0.001, 0], [0.3, 0], [0.3, 0.1], [0.23, 0.14], [0.23, 0.22], [0.17, 0.3],
+      [0.14, 0.82], [0.18, 0.86], [0.18, 0.92], [0.09, 1.02], [0.001, 1.02],
+    ], 8),
+    iron,
   );
-  b.add(new THREE.TorusGeometry(0.1, 0.025, 6, 12), pole, 0, 0.55, 0, Math.PI / 2);
-  b.add(new THREE.TorusGeometry(0.075, 0.025, 6, 12), pole, 0, 6.9, 0, Math.PI / 2);
-  b.add(cyl(0.14, 0.2, 0.2, 12), pole, 0, 7.3, 0);
-  b.add(ball(0.34, 14), new THREE.MeshBasicMaterial({ color: 0xffe6a1 }), 0, 7.62, 0);
-  b.add(cyl(0.1, 0.36, 0.2, 12), pole, 0, 8.0, 0);
-  b.add(ball(0.06, 8), pole, 0, 8.13, 0);
+  b.add(cyl(0.055, 0.085, 3.9, 10), iron, 0, 2.97, 0);
+  for (let i = 0; i < 6; i++) {
+    const a = (i * Math.PI) / 3;
+    b.add(cyl(0.012, 0.016, 2.3, 5), iron, Math.cos(a) * 0.08, 2.15, Math.sin(a) * 0.08);
+  }
+  for (const y of [1.06, 3.3, 4.86]) b.add(new THREE.TorusGeometry(0.09, 0.028, 6, 16), gilt, 0, y, 0, Math.PI / 2);
+  b.add(ball(0.085, 10), gilt, 0, 4.98, 0);
+  b.add(cyl(0.001, 0.035, 0.28, 8), gilt, 0, 5.18, 0);
+  for (const side of [-1, 1]) {
+    const arm = new THREE.CatmullRomCurve3(
+      [[0, 4.6], [0.2, 4.98], [0.46, 5.12], [0.66, 5.02], [0.66, 4.86]].map(([x, y]) => new THREE.Vector3(side * x, y, 0)),
+    );
+    b.add(new THREE.TubeGeometry(arm, 24, 0.032, 6), iron);
+    b.add(new THREE.TorusGeometry(0.11, 0.018, 6, 16, Math.PI * 1.6), iron, side * 0.2, 4.72, 0);
+    const x = side * 0.66;
+    b.add(cyl(0.03, 0.24, 0.17, 6), iron, x, 4.82, 0);
+    b.add(ball(0.035, 8), gilt, x, 4.92, 0);
+    b.add(cyl(0.19, 0.12, 0.38, 6), light, x, lampHeight - 0.21, 0);
+    for (let i = 0; i < 6; i++) {
+      const a = (i * Math.PI) / 3 + Math.PI / 6;
+      const dx = Math.sin(a), dz = Math.cos(a);
+      b.beam([x + dx * 0.125, 4.35, dz * 0.125], [x + dx * 0.198, 4.74, dz * 0.198], 0.022, iron);
+    }
+    b.add(cyl(0.135, 0.07, 0.07, 6), iron, x, 4.32, 0);
+    b.add(ball(0.035, 8), gilt, x, 4.26, 0);
+  }
   return b.build(false);
 }
 
@@ -797,26 +813,135 @@ export const pineTier = () =>
     9,
   );
 
-// Pay phone: tall shell, canopy, handset and keypad. Local +Z is the front, origin on the floor.
+function printed(width: number, height: number, draw: (ctx: CanvasRenderingContext2D) => void, glow = false) {
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  draw(canvas.getContext('2d')!);
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 4;
+  return glow ? new THREE.MeshBasicMaterial({ map }) : new THREE.MeshStandardMaterial({ map, roughness: 0.5 });
+}
+
+// Kerbside pay phone: hooded booth on a post, chrome coin box, lettered keypad and a handset on a
+// coiled cord. Local +Z is the front, origin on the floor.
 export function payphone() {
   const b = new Batch();
-  const shell = std(0xc93632, 0.4, 0.2);
-  b.add(rbox(0.78, 2.3, 0.5, 0.08), shell, 0, 1.15, 0);
-  b.add(slab(0.9, 0.62, 0.1, 0.12), std(0x8e2225, 0.45), 0, 2.3, 0);
-  b.add(rbox(0.56, 0.5, 0.04, 0.03), std(0xf2e5c4, 0.4), 0, 1.9, 0.26);
-  b.add(rbox(0.5, 0.26, 0.02, 0.02), std(0x14201f, 0.2, 0, 0x1c4a44, 0.6), 0, 1.4, 0.26);
-  b.add(rbox(0.56, 0.62, 0.06, 0.05), steel(), 0, 0.95, 0.27);
-  const key = rbox(0.1, 0.07, 0.03, 0.012);
-  for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) b.add(key, std(0x15151f, 0.4), (i - 1) * 0.15, 1.12 - j * 0.12 - 0.12, 0.31);
-  b.add(rbox(0.11, 0.2, 0.03, 0.012), std(0x15151f, 0.4), 0.22, 0.5, 0.27);
-  // Handset on a cradle with a coiled cord.
-  b.add(rbox(0.5, 0.1, 0.08, 0.03), std(0x15151f, 0.45), 0, 1.62, 0.3);
-  for (const side of [-1, 1]) b.add(cyl(0.065, 0.075, 0.1, 12), std(0x15151f, 0.45), side * 0.23, 1.62, 0.3);
-  const coil = new THREE.CatmullRomCurve3(
-    Array.from({ length: 14 }, (_, i) => new THREE.Vector3(0.3 + (i % 2) * 0.05, 1.45 - i * 0.05, 0.3)),
+  const red = std(0xc02f2b, 0.34, 0.25);
+  const deep = std(0x6e1c1d, 0.45, 0.2);
+  const chrome = std(0xc9ced4, 0.18, 0.92);
+  const black = std(0x17181d, 0.35, 0.15);
+  // Plinth and post.
+  b.add(slab(0.62, 0.46, 0.08, 0.08), std(0x6b6e72, 0.85), 0, 0, 0);
+  b.add(rbox(0.16, 0.9, 0.12, 0.04), deep, 0, 0.5, -0.1);
+  // Booth: back panel, angled wings and a rounded hood.
+  b.add(rbox(0.86, 1.5, 0.08, 0.035), red, 0, 1.62, -0.2);
+  for (const side of [-1, 1]) {
+    b.add(rbox(0.07, 1.32, 0.42, 0.03), red, side * 0.44, 1.68, 0, 0, side * 0.12, 0);
+    b.add(rbox(0.025, 0.8, 0.2, 0.01), glass, side * 0.462, 1.82, 0.05, 0, side * 0.12, 0);
+    b.add(rbox(0.035, 1.36, 0.035, 0.012), chrome, side * 0.475, 1.68, 0.21);
+  }
+  b.add(rbox(1.04, 0.16, 0.6, 0.07), red, 0, 2.43, 0);
+  b.add(rbox(0.9, 0.26, 0.48, 0.1), deep, 0, 2.6, -0.02);
+  b.add(rbox(1.0, 0.035, 0.05, 0.015), chrome, 0, 2.35, 0.29);
+  b.add(rbox(0.6, 0.03, 0.2, 0.012), new THREE.MeshBasicMaterial({ color: 0xfff0c4 }), 0, 2.34, 0.1);
+  // Coin box.
+  b.add(rbox(0.54, 0.86, 0.17, 0.05), chrome, -0.05, 1.45, -0.09);
+  b.add(rbox(0.48, 0.2, 0.02, 0.008), black, -0.05, 1.77, 0.0);
+  b.add(rbox(0.11, 0.09, 0.035, 0.012), black, 0.13, 1.63, 0.005);
+  b.add(rbox(0.012, 0.055, 0.015, 0.004), chrome, 0.13, 1.63, 0.028);
+  b.add(rbox(0.3, 0.33, 0.02, 0.01), black, -0.1, 1.39, 0.0);
+  b.add(rbox(0.13, 0.1, 0.05, 0.02), black, 0.11, 1.12, 0.0);
+  b.add(rbox(0.09, 0.02, 0.055, 0.008), chrome, 0.11, 1.09, 0.012);
+  b.add(cyl(0.028, 0.028, 0.04, 14), chrome, -0.21, 1.13, 0.005, Math.PI / 2);
+  // Shelf and a well-thumbed directory.
+  b.add(rbox(0.72, 0.045, 0.27, 0.018), chrome, 0, 0.93, -0.04);
+  b.add(rbox(0.28, 0.07, 0.2, 0.01), std(0xf4c542, 0.7), -0.16, 0.99, -0.03, 0, 0.12, 0);
+  b.add(rbox(0.29, 0.012, 0.21, 0.005), std(0x2b2b2b, 0.6), -0.16, 1.03, -0.03, 0, 0.12, 0);
+  // Handset hanging on its hook at the right.
+  const hx = 0.285;
+  b.add(rbox(0.07, 0.04, 0.12, 0.015), chrome, hx - 0.03, 1.71, -0.02);
+  b.add(rbox(0.075, 0.42, 0.07, 0.032), black, hx + 0.01, 1.55, 0.06);
+  for (const end of [-1, 1]) {
+    b.add(cyl(0.072, 0.066, 0.085, 16), black, hx + 0.01, 1.55 + end * 0.2, 0.078, Math.PI / 2);
+    b.add(cyl(0.045, 0.045, 0.01, 16), std(0x33353d, 0.7), hx + 0.01, 1.55 + end * 0.2, 0.126, Math.PI / 2);
+  }
+  const cord: THREE.Vector3[] = [];
+  const from = new THREE.Vector3(hx + 0.01, 1.3, 0.07), to = new THREE.Vector3(-0.05, 1.04, 0.01);
+  for (let i = 0; i <= 160; i++) {
+    const t = i / 160, a = t * Math.PI * 30;
+    cord.push(
+      new THREE.Vector3().lerpVectors(from, to, t)
+        .add(new THREE.Vector3(Math.cos(a) * 0.022, -Math.sin(t * Math.PI) * 0.26, Math.sin(a) * 0.022)),
+    );
+  }
+  b.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(cord), 320, 0.008, 5), black);
+  const group = b.build();
+  const face = (material: THREE.Material, w: number, h: number, x: number, y: number, z: number) => {
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), material);
+    mesh.position.set(x, y, z);
+    mesh.userData.catalog = true;
+    group.add(mesh);
+  };
+  face(
+    printed(512, 112, (c) => {
+      c.fillStyle = '#fff1cd';
+      c.fillRect(0, 0, 512, 112);
+      c.fillStyle = '#8f2220';
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.font = "78px 'Luckiest Guy', Impact";
+      c.fillText('PHONE', 256, 62);
+    }, true),
+    0.72, 0.16, 0, 2.6, 0.224,
   );
-  b.add(new THREE.TubeGeometry(coil, 28, 0.012, 5), std(0x15151f, 0.6));
-  return b.build();
+  face(
+    printed(384, 160, (c) => {
+      c.fillStyle = '#10231f';
+      c.fillRect(0, 0, 384, 160);
+      c.fillStyle = '#7dffd0';
+      c.textAlign = 'center';
+      c.font = "bold 40px monospace";
+      c.fillText('INSERT 25¢', 192, 66);
+      c.fillText('OR AN APOLOGY', 192, 118);
+    }, true),
+    0.44, 0.17, -0.05, 1.77, 0.012,
+  );
+  face(
+    printed(256, 288, (c) => {
+      c.fillStyle = '#1d1f26';
+      c.fillRect(0, 0, 256, 288);
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      [...'123456789*0#'].forEach((key, i) => {
+        const x = 45 + (i % 3) * 83, y = 38 + Math.floor(i / 3) * 71;
+        c.fillStyle = '#d9dde2';
+        c.beginPath();
+        c.roundRect(x - 32, y - 28, 64, 56, 12);
+        c.fill();
+        c.fillStyle = '#17181d';
+        c.font = 'bold 38px sans-serif';
+        c.fillText(key, x, y + 2);
+      });
+    }),
+    0.28, 0.31, -0.1, 1.39, 0.012,
+  );
+  face(
+    printed(512, 200, (c) => {
+      c.fillStyle = '#fbf6e6';
+      c.fillRect(0, 0, 512, 200);
+      c.fillStyle = '#23303c';
+      c.textAlign = 'center';
+      c.font = "44px 'Luckiest Guy', Impact";
+      c.fillText('LOCAL CALLS 25¢', 256, 62);
+      c.font = 'bold 30px sans-serif';
+      c.fillText('Gregory records for quality', 256, 118);
+      c.fillText('and blackmail purposes.', 256, 160);
+    }),
+    0.6, 0.23, 0, 2.17, -0.155,
+  );
+  return group;
 }
 
 // Drive-through car. Paint is a private material so style() can retint it. Local +Z is the front.

@@ -1,7 +1,5 @@
-import { model, replacements } from './catalog';
+import { model } from './catalog';
 import { cityBlocks, streetFront } from './city';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { modelSpecial } from './models';
 import { plan, bins, pantryIslands } from './layout';
 import { ingredients } from './menu';
 import { checker } from './surfaces';
@@ -16,7 +14,6 @@ import {
   grillRig,
   houseDressing,
   jukebox,
-  leafClump,
   packingBench,
   pantryFittings,
   payphone,
@@ -26,16 +23,50 @@ import {
   register,
   slab,
   std,
+  lampHeight,
   streetLamp,
   urn,
 } from './props3d';
+import { Planting } from './foliage';
+import { ingredientModel } from './food3d';
+import { lampGlows } from './glow';
+import { facesBack, places } from './chapters';
+import { vehicle } from './vehicles';
+import { dressBranch } from './decor';
 import * as THREE from 'three';
 
 export type WorldRig = {
   ceilingLights: THREE.MeshBasicMaterial[];
   washerDrum: THREE.Object3D;
   vaultWheel: THREE.Object3D;
+  statics: THREE.Object3D[];
 };
+
+// Lettering painted flat on the road, stretched so a driver reads it from a low angle.
+function roadWords(scene: THREE.Scene, word: string, x: number, z: number, color: string) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d')!;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = color;
+  ctx.font = "96px 'Luckiest Guy', Impact";
+  ctx.setTransform(1, 0, 0, 2.3, 256, 128);
+  ctx.fillText(word, 0, 2, 490);
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 8;
+  const mesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.2, 1.9),
+    new THREE.MeshStandardMaterial({ map, transparent: true, depthWrite: false, roughness: 0.9 }),
+  );
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.position.set(x, 0.062, z);
+  mesh.receiveShadow = true;
+  mesh.userData.catalog = true;
+  scene.add(mesh);
+}
 
 // Where the payphone stands; the Career compass points here.
 export const payphoneSpot = { x: -10.5, z: -2 };
@@ -114,8 +145,11 @@ export function buildWorld(
     mesh.position.set(x, y, z);
     scene.add(mesh);
   };
+  const planting = new Planting();
+  const glows: { x: number; y: number; z: number; pool: number }[] = [];
   const lamp = (x: number, z: number, idZ = z) => {
-    hide(box('lamp-' + x + '-' + idZ, 'Parking lot lamp', x, 3.8, z, 0.2, 7.6, 0.2, 0x383c40));
+    glows.push({ x, y: lampHeight, z, pool: 11 });
+    hide(box('lamp-' + x + '-' + idZ, 'Parking lot lamp', x, 2.7, z, 0.2, 5.4, 0.2, 0x383c40));
     place(streetLamp(), x, 0, z);
   };
 
@@ -123,6 +157,7 @@ export function buildWorld(
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(color));
     mesh.position.set(x, y, z);
     mesh.receiveShadow = true;
+    mesh.userData.still = true;
     scene.add(mesh);
     return mesh;
   };
@@ -178,7 +213,7 @@ export function buildWorld(
   box('awning', 'Red diner awning', 0, 4.1, 17.7, 22.6, 0.5, 1.5, red);
   for (let i = -11; i <= 11; i++) detail(i, 3.86, 17.71, 0.49, 0.11, 1.55, cream);
   box('roofline', 'Diner roof trim', 0, 5.12, 8, 22.5, 0.25, 18.5, red);
-  box('interior-ceiling-trim', 'Cream ceiling trim', 0, 4.92, 8, 22, 0.16, 18, 0xd8c8a7);
+  box('interior-ceiling-trim', 'Cream ceiling trim', 0, 4.92, 8, 22, 0.16, 18, 0xf3efe2);
   const floor = new THREE.Mesh(
     new THREE.PlaneGeometry(22, 18),
     new THREE.MeshStandardMaterial({ map: checker }),
@@ -279,7 +314,7 @@ export function buildWorld(
   hide(box('coffee-cups', 'Paper cups', -6.9, 1.26, 9, 0.87, 0.43, 0.4, cream, false, 'Small, smaller, and corporate small.'));
   place(model('mug', .27, .33, .29), -6.71, 1.245, 9);
   place(model('carton-small', .26, .4, .26), -7.11, 1.28, 9);
-  hide(box('daily-board', 'Employee of the Day', -2.87, 1.37, 9.16, 1.42, 0.64, 0.06, red));
+  hide(box('daily-board', 'Employee of the Day', -2.87, 1.56, 9.16, 1.5, 0.96, 0.12, red));
   hide(box('pickup-bell', 'Service bell', pickupX - 0.88, 1.14, 9.35, 0.26, 0.19, 0.26, teal, false,
     'Ding! You are the employee you just called.'));
   place(pickupBell(), pickupX - 0.88, 1.045, 9.35);
@@ -510,155 +545,8 @@ export function buildWorld(
       color,
       true,
     );
-    const replacement = replacements[id];
-    if (replacement) {
-      (item.material as THREE.Material).visible = false;
-      item.add(model(replacement, w * scale, h * scale, d * scale));
-      continue;
-    }
-    item.geometry.dispose();
-    item.geometry = new RoundedBoxGeometry(w, h, d, 2, 0.028);
-    item.scale.setScalar(scale);
-    if (upper) {
-      modelSpecial(item, id);
-      continue;
-    }
-    if (id === 'sponge') {
-      const scrub = new THREE.Mesh(new THREE.BoxGeometry(w, 0.065, d), mat(0x287153));
-      scrub.position.y = h / 2;
-      item.add(scrub);
-      for (let i = 0; i < 9; i++) {
-        const pore = new THREE.Mesh(new THREE.SphereGeometry(0.018 + (i % 3) * 0.006, 8, 6), mat(0xc4932a));
-        pore.position.set((i - 4) * 0.068, Math.sin(i * 12) * 0.074, 0.192);
-        item.add(pore);
-      }
-      continue;
-    }
-    if (id === 'eyeball') {
-      item.geometry.dispose();
-      item.geometry = new THREE.SphereGeometry(0.23, 24, 16);
-      for (const side of [-1, 1])
-        for (const pupil of [false, true]) {
-          const iris = new THREE.Mesh(
-            new THREE.SphereGeometry(pupil ? 0.072 : 0.125, 18, 12),
-            mat(pupil ? 0x10131e : 0x42c8bb),
-          );
-          iris.position.z = side * (pupil ? 0.21 : 0.162);
-          item.add(iris);
-        }
-      continue;
-    }
-    if (id === 'battery') {
-      for (const side of [-1, 1]) {
-        const terminal = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.065, 0.065, 0.09),
-          mat(side < 0 ? red : 0x888888),
-        );
-        terminal.position.set(side * 0.28, 0.31, 0);
-        item.add(terminal);
-        const label = new THREE.Mesh(new THREE.BoxGeometry(0.61, 0.24, 0.02), mat(0xffc330));
-        label.position.set(0, 0, side * 0.31);
-        item.add(label);
-        for (const tilt of [-1, 1]) {
-          const bolt = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.127, 0.012), mat(0x282837));
-          bolt.rotation.z = -0.49;
-          bolt.position.set(tilt * 0.018, -tilt * 0.049, side * 0.327);
-          item.add(bolt);
-        }
-      }
-      continue;
-    }
-    if (id === 'cheese') {
-      for (const [x, z] of [
-        [-0.14, 0.13],
-        [0.12, 0.08],
-        [0.02, -0.16],
-      ]) {
-        const hole = new THREE.Mesh(new THREE.CircleGeometry(0.052, 14), mat(0xe8a00c));
-        hole.position.set(x, 0.041, z);
-        hole.rotation.x = -Math.PI / 2;
-        item.add(hole);
-      }
-      continue;
-    }
-
-    item.geometry.dispose();
-    if (id === 'bun') {
-      item.geometry = new THREE.SphereGeometry(w / 2, 20, 12);
-      item.scale.y *= h / w;
-      const seam = new THREE.Mesh(new THREE.TorusGeometry(w * 0.48, 0.018, 8, 28), mat(0x96521d));
-      seam.rotation.x = Math.PI / 2;
-      seam.position.y = -0.065;
-      item.add(seam);
-      const sesame = new THREE.SphereGeometry(0.012, 6, 5);
-      const seedMat = mat(0xffe6aa);
-      for (let i = 0; i < 17; i++) {
-        const a = i * 2.4,
-          r = Math.sqrt(i) * 0.055;
-        const seed = new THREE.Mesh(sesame, seedMat);
-        seed.position.set(Math.cos(a) * r, Math.sqrt((w * 0.5) ** 2 - r * r), Math.sin(a) * r);
-        seed.rotation.y = a;
-        seed.scale.z = 1.7;
-        item.add(seed);
-      }
-      continue;
-    }
-    item.geometry = new THREE.CylinderGeometry(w * 0.46, w * 0.5, h, 16);
-    const top = id === 'beans' ? 0xb0a899 : id === 'pickle-jar' ? 0x3c5630 : cream;
-    const lid = new THREE.Mesh(new THREE.CylinderGeometry(w * 0.44, w * 0.49, 0.04, 24), mat(top));
-    lid.position.y = h * 0.5;
-    item.add(lid);
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(w * 0.48, 0.012, 8, 24), mat(top, 0.32));
-    rim.rotation.x = Math.PI / 2;
-    rim.position.y = -h * 0.46;
-    item.add(rim);
-    if (id === 'salt-shaker' || id === 'beans') {
-      for (let i = 0; i < 5; i++) {
-        const dot = new THREE.Mesh(new THREE.CircleGeometry(0.011, 8), mat(0x4c4945));
-        dot.rotation.x = -Math.PI / 2;
-        dot.position.set(0.059 * Math.cos(i * 1.257), h / 2 + 0.021, 0.059 * Math.sin(i * 1.257));
-        item.add(dot);
-      }
-    }
-    const cap = id === 'soda-cup' || id === 'mustard' || id === 'ketchup' || id === 'soap';
-    if (cap) {
-      const straw = id === 'soda-cup';
-      const nozzle = new THREE.Mesh(
-        new THREE.CylinderGeometry(straw ? 0.018 : 0.023, straw ? 0.018 : 0.078, straw ? 0.25 : 0.14, 12),
-        mat(straw ? red : color),
-      );
-      nozzle.position.y = h * 0.5 + (straw ? 0.125 : 0.08);
-      item.add(nozzle);
-    }
-    const names: Record<string, string> = {
-      'pickle-jar': 'DILL',
-      'salt-shaker': 'SALT',
-      'soda-cup': 'FIZZ',
-      beans: 'BEANS',
-      soap: 'SOAP',
-      ketchup: 'KETCHUP',
-      mustard: 'MUSTARD',
-    };
-    const canvas = document.createElement('canvas');
-    canvas.width = 512;
-    canvas.height = 112;
-    const label = canvas.getContext('2d')!;
-    label.fillStyle = '#ffedbb';
-    label.fillRect(0, 0, 512, 112);
-    label.fillStyle = '#932522';
-    label.fillRect(0, 4, 512, 6);
-    label.fillRect(0, 102, 512, 6);
-    label.font = "44px 'Luckiest Guy', Impact, Arial";
-    label.textAlign = 'center';
-    for (const x of [128, 384]) label.fillText(names[id], x, 72, 194);
-    const map = new THREE.CanvasTexture(canvas);
-    map.colorSpace = THREE.SRGBColorSpace;
-    const band = new THREE.Mesh(
-      new THREE.CylinderGeometry(w * 0.5, w * 0.51, h * 0.38, 32, 1, true),
-      new THREE.MeshStandardMaterial({ map }),
-    );
-    band.rotation.y = Math.PI / 2;
-    item.add(band);
+    (item.material as THREE.Material).visible = false;
+    item.add(ingredientModel(id, w * scale, h * scale, d * scale));
   }
 
   box('drive-canopy', 'Drive canopy', 12.15, 4.16, 4.18, 2.4, 0.15, 7.2, red);
@@ -750,6 +638,7 @@ export function buildWorld(
   ])
     flat(x0, x1, z0, z1, 0.01, grass, 0.02);
   const laneX0 = 11.2;
+  const carLane = plan.carX;
   flat(-105, 105, -100, 110, -0.08, grass, 0.06);
   flat(-50, 50, 50, 60, 0.01, grass, 0.02);
   for (const x of [-75, 75])
@@ -758,9 +647,12 @@ export function buildWorld(
   flat(-50, 50, 31, 39, 0.03, asphalt, 0.04);
   flat(-50, 50, -22, -14, 0.03, asphalt, 0.04);
   flat(laneX0, laneX1, -14, 31, 0.03, asphalt, 0.04);
-  flat(-9, -3, 28.3, 31, 0.03, asphalt, 0.04);
+  flat(-9, -3, 28.3, 31, 0.03, 0x3a3b42, 0.04);
   flat(-10.6, 10.2, 19.3, 28.3, 0.03, 0x3a3b42, 0.04);
   flat(-3, 3, -11.4, -1.2, 0.03, 0xa7a392, 0.02);
+  // The pavements carry on to the tunnel mouths.
+  for (const x of [-50.6, 50.6])
+    for (const z of [29.75, 40.25, -23.25, -12.75]) detail(x, 0.07, z, 1.2, 0.14, 2.5, concrete);
   walkway('front-walk', -11.2, 11.2, 17.2, 19.3);
   for (const [x0, x1] of [
     [-50, -9],
@@ -787,7 +679,7 @@ export function buildWorld(
   for (const { x } of plan.stalls) detail(x, 0.1, 19.85, 1.4, 0.12, 0.25, concrete);
 
   // Road paint is batched into one instanced mesh. Entries are [x, z, width, depth, color].
-  const paint: [number, number, number, number, number][] = [];
+  const paint: [number, number, number, number, number, number?][] = [];
   const yellow = 0xffcf46;
   const white = 0xf4f0e0;
   const dashes = (x0: number, x1: number, z: number, color: number) => {
@@ -795,24 +687,46 @@ export function buildWorld(
   };
   for (const z of [34.88, 35.12]) paint.push([0, z, 100, 0.1, yellow]);
   paint.push([0, 38.6, 100, 0.12, white]);
-  paint.push([(-50 + laneX0) / 2, 31.4, laneX0 + 50, 0.12, white]);
+  // The edge line breaks for the parking lot driveway.
+  paint.push([-29.5, 31.4, 41, 0.12, white]);
+  paint.push([(laneX0 - 3) / 2, 31.4, laneX0 + 3, 0.12, white]);
   paint.push([(laneX1 + 50) / 2, 31.4, 50 - laneX1, 0.12, white]);
   dashes(-50, 50, -18, yellow);
   paint.push([0, -21.6, 100, 0.12, white]);
   paint.push([(-50 + laneX0) / 2, -14.4, laneX0 + 50, 0.12, white]);
   paint.push([(laneX1 + 50) / 2, -14.4, 50 - laneX1, 0.12, white]);
-  paint.push([13.95, 8.5, 0.1, 45, yellow]);
-  for (let z = -12; z < 29; z += 3.5) paint.push([laneX0 + 0.25, z, 0.1, 1.6, white]);
+  // Drive-through lane: solid edges, travel arrows toward the exit and painted words. Cars head toward -z.
+  for (const x of [laneX0 + 0.22, laneX1 - 0.22]) paint.push([x, 8.5, 0.12, 40, white]);
+  for (const z of [23.5, 15, -3.5]) {
+    paint.push([carLane, z + 0.2, 0.22, 1.8, white]);
+    for (const side of [-1, 1]) paint.push([carLane + side * 0.25, z - 0.6, 0.22, 0.8, white, side * 0.69]);
+  }
+  paint.push([carLane, -11, 2.2, 0.42, white]);
+  for (const [word, z, color] of [
+    ['DRIVE THRU', 26.6, '#f4f0e0'],
+    ['ORDER', 19, '#ffcf46'],
+    ['SLOW', 10.8, '#f4f0e0'],
+    ['EXIT', -6.6, '#f4f0e0'],
+    ['STOP', -9.3, '#f4f0e0'],
+  ] as const) roadWords(scene, word, carLane, z, color);
+  detail(laneX1 + 0.12, 0.08, 8.5, 0.24, 0.16, 40, concrete);
   for (let x = -9; x <= 9; x += 3) paint.push([x, 21.9, 0.12, 4.8, white]);
   for (let z = 31.6; z < 38.5; z += 1) paint.push([-1, z, 4, 0.5, white]);
+  // Lines run on into the tunnels.
+  for (const x of [-57, 57]) {
+    for (const z of [34.88, 35.12]) paint.push([x, z, 14, 0.1, yellow]);
+    paint.push([x, -18, 14, 0.12, yellow]);
+    for (const z of [31.4, 38.6, -21.6, -14.4]) paint.push([x, z, 14, 0.12, white]);
+  }
   const markings = new THREE.InstancedMesh(
     new THREE.BoxGeometry(1, 0.01, 1),
     new THREE.MeshStandardMaterial({ roughness: 0.9 }),
     paint.length,
   );
   const placement = new THREE.Matrix4();
-  for (const [i, [x, z, w, d, color]] of paint.entries()) {
-    markings.setMatrixAt(i, placement.makeScale(w, 1, d).setPosition(x, 0.055, z));
+  const size = new THREE.Vector3(), at = new THREE.Vector3(), turn = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
+  for (const [i, [x, z, w, d, color, yaw = 0]] of paint.entries()) {
+    markings.setMatrixAt(i, placement.compose(at.set(x, 0.055, z), turn.setFromAxisAngle(up, yaw), size.set(w, 1, d)));
     markings.setColorAt(i, new THREE.Color(color));
   }
   markings.receiveShadow = true;
@@ -827,24 +741,11 @@ export function buildWorld(
     ['cars/garbage-truck', 34, -20.6, 6.85, 3.1, 1],
   ] as const) {
     hide(box('parked-' + asset, 'Parked vehicle', px, height / 2 + .05, pz, length, height, 1.98, asphalt));
-    place(model(asset, length, height, 1.98, turn), px, height / 2 + .05, pz);
+    place(vehicle(asset, length, height, 1.98), px, .05, pz, turn * Math.PI / 2);
     for (const end of [-1, 1]) detail(px + end * (length / 2 + .45), .066, pz, .08, .01, 2.4, white);
   }
 
-  const clump = leafClump();
-  // Shrubs and flower clumps merge into one mesh and have no colliders, so the player walks through them.
-  const shrubs = new Batch();
-  const shrubGreens = [0x3f7d3c, 0x4f8f3f, 0x356b38].map((c) => std(c, 0.85));
-  const shrubBlooms = [0xff745c, 0xffcf56, 0xf4f0e6, 0xd77ad0].map((c) => std(c, 0.7));
-  const bush = (x: number, z: number, radius: number, seed: number) => {
-    shrubs.add(clump, shrubGreens[seed % 3], x, radius * 0.6, z, 0, seed, 0, radius, radius * 0.8, radius);
-    if (seed % 2)
-      for (let k = 0; k < 4; k++) {
-        const a = seed + k * 1.6;
-        shrubs.add(clump, shrubBlooms[(seed + k) % 4], x + Math.cos(a) * radius * 0.7, radius * 1.1,
-          z + Math.sin(a) * radius * 0.7, 0, a, 0, 0.12, 0.1, 0.12);
-      }
-  };
+  const bush = (x: number, z: number, radius: number, seed: number) => planting.bush(x, z, radius, seed);
   const tree = (x: number, z: number, i: number) => {
     for (let k = 0; k < 3; k++) {
       const a = i * 1.7 + k * 2.1;
@@ -854,7 +755,7 @@ export function buildWorld(
     const trunk = box(`tree-trunk-${x}-${z}`, 'Tree trunk', x, height / 2, z, 0.64, height, 0.64, 0x62432e);
     trunk.visible = false;
     const treeHeight = height + 3;
-    place(model(i % 2 ? 'tree_pineDefaultA' : 'tree_oak', 3.8, treeHeight, 3.8), x, treeHeight / 2, z, i);
+    planting.tree(x, z, treeHeight, i);
   };
   for (const [i, [x, z]] of [
     [-18, -6],
@@ -964,8 +865,7 @@ export function buildWorld(
       for (let j = -9; j <= 9; j++)
         gardens.add(block, picket, x + j * 0.31, 0.55, 41.92, 0, 0, 0, 0.18, 1.1, 0.08);
       for (let j = 0; j < 5; j++)
-        gardens.add(leafClump(), std(j % 2 ? 0x43763c : 0x548535), h.x + side * (2 + j * 0.78),
-          0.38, doorZ - 0.65, 0, j, 0, 0.67, 0.6, 0.62);
+        bush(h.x + side * (2 + j * 0.78), doorZ - 0.65, 0.56, i + j + (side > 0 ? 1 : 0));
     }
   }
   scene.add(gardens.build());
@@ -980,7 +880,6 @@ export function buildWorld(
         bush(x, z, 0.55 + 0.1 * ((n + k) % 3), n * 3 + k);
       }
   }
-  scene.add(shrubs.build());
   // A continuous collider behind each boundary railing keeps the rails from snagging the player.
   const landscape = new Batch();
   const timber = std(0x374458);
@@ -1019,6 +918,8 @@ export function buildWorld(
   }
   scene.add(landscape.build(false));
   // Enterable back-road shops behind the restaurant (Gravy Bank, The Loaf, Bait & Bytes, Suds).
+  // World decoration made with detail() never moves, so it can be merged after texturing.
+  const statics = scene.children.filter((child) => child.userData.still);
   const shopRig = buildShops(scene, box, detail, sign, text);
 
   // Exterior gags & interactive town fixtures:
@@ -1112,5 +1013,34 @@ export function buildWorld(
     'No signal. Somehow the phone is still ringing.',
   ));
   place(payphone(), payphoneSpot.x, 0, payphoneSpot.z, Math.PI);
-  return { ceilingLights, ...shopRig };
+  // Lawn tufts cover the grass, skipping paving, roads and buildings.
+  const paved = (x: number, z: number) =>
+    (Math.abs(x) < 11.6 && z > -11.8 && z < 19.6) ||
+    (Math.abs(x) < 11 && z >= 19 && z < 31.2) ||
+    (z > 30.6 && z < 41.8) ||
+    (z > -24.8 && z < -11.2) ||
+    (x > 10.9 && x < 14.4 && z > -14 && z < 31) ||
+    (Math.abs(x + 6) < 3.3 && z > 28 && z < 31.2) ||
+    plan.houses.some((h) => Math.abs(x - h.x) < 4.8 && Math.abs(z - h.z) < 4.6) ||
+    plan.houses.some((h) => Math.abs(x - h.x) < 1.1 && z > 41 && z < h.z) ||
+    // Shop floors along the back road.
+    (z < -24.8 && z > -33 && [-23, -9, 9, 23].some((sx) => Math.abs(x - sx) < 6.3)) ||
+    // Town buildings, their forecourts and front paths.
+    places.slice(6).some((place) => {
+      const facing = facesBack(place) ? -1 : 1;
+      const wall = place.z - 2 * facing;
+      const out = (z - wall) * facing;
+      const along = Math.abs(x - place.x);
+      return (along < 6.2 && out > -8.4 && out < 3) || (along < 1.7 && out > 0 && out < 11.8);
+    });
+  const open = (x: number, z: number) => !paved(x, z);
+  planting.lawn(-26, -11.3, -11.4, 30.4, 2.5, open);
+  planting.lawn(11.3, 26, -11.4, 30.4, 2.5, open);
+  planting.lawn(-11.3, 11.3, -11.4, -1.4, 2.2, (x, z) => Math.abs(x) > 3.2 && !(x < -5.8 && z < -6.2) && !(x > 5.8 && z < -5.6));
+  planting.lawn(-46, 46, 41.8, 56, 0.8, open);
+  planting.lawn(-46, 46, -33, -24.8, 0.6, open);
+  planting.build(scene);
+  lampGlows(scene, glows);
+  dressBranch(scene, box);
+  return { ceilingLights, statics, ...shopRig };
 }

@@ -2,6 +2,7 @@ import { streetFront } from './city';
 import { furnish, storey, type Landing } from './interiors';
 import * as THREE from 'three';
 import { facade, furnishings, grounds } from './architecture';
+import { finish, Dresser } from './rooms';
 import { exhibits, favors, favorStep } from './favors';
 import { texture } from './menu';
 import { boss, facesBack, hosts, names, places, type Progress } from './chapters';
@@ -198,6 +199,23 @@ export function district(scene: THREE.Scene, box: Box, portrait: (i: number) => 
     box('cushion' + s, 'Upholstery', s * 5.8, floor + 0.79, 0, 1.7, 0.2, 5, 0xf3cb8b);
     box('panel' + s, s < 0 ? 'Inspect exhibit' : 'Shelves', s * 4, floor + 2.4, -6.84, 3, 2.6, 0.14, 0xbcdade);
   }
+  // Papered in white so each room's own colour tints the stripes.
+  const paper = finish('stripe', 0xffffff, 0xd9d4cc).map!.clone();
+  paper.repeat.set(12, 1);
+  for (const wall of walls) {
+    wall.material.map = paper;
+    wall.userData.catalog = true;
+  }
+  const trim = new Dresser();
+  trim.floor('planks', 0xb0793f, undefined, -6.9, 6.9, -6.9, 6.9, floor + 0.004);
+  trim.floor('ceiling', 0xf3ecdc, undefined, -6.9, 6.9, -6.9, 6.9, floor + 4.89, true);
+  for (const [x, z, yaw] of [[0, -6.895, 0], [0, 6.895, Math.PI], [-6.895, 0, Math.PI / 2], [6.895, 0, -Math.PI / 2]]) {
+    trim.wall('panel', 0x6b4128, undefined, x, z, yaw, 13.8, floor, floor + 1.15);
+    trim.rail(x, floor + 1.17, z, yaw, 13.8, 0xf4e8cc, 0.09, 0.04);
+    trim.rail(x, floor + 4.82, z, yaw, 13.8, 0xf4e8cc, 0.16, 0.07);
+  }
+  for (const x of [-3, 3]) trim.block(x, floor + 4.82, 0, 0.3, 0.16, 13.8, 0x5a3a26);
+  scene.add(trim.build());
   box('suite-out', 'Return to street', 0, floor + 1.4, 6.8, 2, 2.8, 0.2, 0x533627);
   board(0, floor + 2, 6.65, 1.8, true)('Exit');
   const exhibit = board(-4, floor + 3.45, -6.5, 2.7);

@@ -824,3 +824,23 @@ Story cue now plays Life of Riley (public/life-of-riley.mp3, downloaded unmodifi
 ## 2026-12-20 — Story cue: Evening
 
 Story cue now plays Evening by Kevin MacLeod (public/evening.mp3, unmodified from incompetech.com, CC BY 4.0), replacing Life of Riley, which stays on disk unused. Updated src/jukebox.ts and ASSETS.md. No dependencies added. File checked for an MP3 header only; no builds, tests or playback checks run. Next proposed scope: confirm the story cue by ear.
+
+## 2026-12-22 — Visual and model pass
+
+Done: bloom, grading, sun shadows, sky with lit clouds and stars, night lamp glows and windows; procedural trees, lawns, ingredients and parked cars; menu boards, neon, clock, ceiling tiles, drive-through walls, facade brickwork. Fixed grass gaps at tunnel mouths, grass inside buildings, the viaduct ending in mid air, striped paving, texture seams and the road line across the driveway. New annotation targets: menu-board-0..2, neon-slop, neon-open, wall-clock.
+
+Files: src/{decor,foliage,food3d,glow,vehicles}.ts (new), src/{city,main,shading,sky,surfaces,world}.ts. No new dependencies.
+
+Validation: browser screenshots before and after on desktop, a tutorial start and one mobile-viewport title screen. No builds, type checks or tests run. In sampled views draw calls were about level and triangles rose by roughly half. Real-device frame rate unmeasured.
+
+Next: developer playthrough; tune bloom and grass density from phone results; add detail to the blank backs of town buildings.
+
+## 2026-12-22 — Interiors, props and road markings pass
+
+Done: drive-through lane now has one-way arrows, edge lines, a stop bar and ORDER/SLOW/EXIT lettering; rebuilt ingredient models (toothpaste, tyre, lava, clock, snail, cactus, void orb, soap, sponge, battery, eyeball); Employee of the Day certificate replaces the status slab; new payphone and street lamps; Slopperia kitchen and dining room relaid with prep run, storage, queue rail and pictures; shops, district buildings, houses and the Career suite given wall, floor and ceiling finishes, shelving and props; new rotary press.
+
+Files: src/rooms.ts (new), src/{decor,district,food3d,interiors,props3d,serviceFeedback,shops,world}.ts. src/models.ts is now unused and left in place. No new dependencies.
+
+Validation: desktop browser screenshots before and after, and an Endless start. No builds, type checks, tests, touch checks or frame-rate measurements. Walking routes around the new colliders are untested.
+
+Next: developer playthrough of the kitchen, shops and district buildings for snagging; delete src/models.ts if agreed.

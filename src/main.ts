@@ -14,7 +14,8 @@ import { junkDrop, bagModel } from './junk';
 import { goods, goodsById } from './wares';
 import { openNotes } from './notes';
 import { startService } from './service';
-import { finish, textureScene } from './surfaces';
+import { finish, mergeStill, textureScene, trimShadows } from './surfaces';
+import { wind } from './foliage';
 import { createShading } from './shading';
 import { connectEffects } from './effects';
 import { connectAmbience } from './ambience';
@@ -73,7 +74,7 @@ scene.background = new THREE.Color(0x99d9ed);
 // Phones and tablets get a lighter renderer: no antialiasing or shadows, shorter view distance.
 const mobile = matchMedia('(pointer:coarse)').matches;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-scene.fog = new THREE.Fog(0xffe2bf, mobile ? 18 : 22, mobile ? 84 : 102);
+scene.fog = new THREE.Fog(0xffe2bf, mobile ? 26 : 38, mobile ? 86 : 112);
 const camera = new THREE.PerspectiveCamera(76, 1, 0.035, mobile ? 88 : 105);
 const titleCamera = new THREE.PerspectiveCamera(64, 1, 0.1, 105);
 // Title shot: a low camera in the parking lot looks up at Gregory with the lit roof sign behind him.
@@ -119,7 +120,9 @@ connectEffects(document.querySelector<HTMLInputElement>('#effects')!);
 connectAmbience(document.querySelector<HTMLInputElement>('#ambience')!);
 const sun = new THREE.DirectionalLight(0xffe0b0, 2.25);
 sun.position.set(-12, 22, -9);
-sun.shadow.mapSize.set(1024, 1024);
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.radius = 2.5;
+sun.shadow.bias = -0.0003;
 Object.assign(sun.shadow.camera, { left: -25, right: 25, top: 25, bottom: -25, far: 75 });
 sun.shadow.camera.updateProjectionMatrix();
 sun.shadow.normalBias = 0.025;
@@ -352,6 +355,8 @@ const service = startService(
 );
 await loadingStep('Greasing the walls…', 0.85);
 textureScene(scene);
+mergeStill(scene, worldRig.statics);
+trimShadows(scene, loose.map((prop) => prop.mesh));
 const theme = titleTheme();
 controls.onResume = service.resume;
 const customerCollider = [...props.values()].find((prop) => prop.id === 'customer')!.collider;
@@ -961,6 +966,7 @@ renderer.setAnimationLoop((now) => {
   }
   const activeCamera = title ? titleCamera : campaign?.movie.frame(dtFrame,camera.aspect) ?? camera;
   town.showInteriors(activeCamera);
+  if (!reducedMotion) wind.value = now / 1000;
   updateSky(activeCamera, service.minutes);
   renderer.shadowMap.needsUpdate = renderer.shadowMap.enabled && frame++ % 2 === 0;
   renderScene(activeCamera);

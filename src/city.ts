@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Batch, cyl, std } from './props3d';
+import { nightGlow } from './glow';
 
 const cube = new THREE.BoxGeometry();
 const iron = std(0x263645, .42, .55);
@@ -95,10 +96,13 @@ export function cityBlocks(scene: THREE.Scene) {
     group.position.z = 11;
     const solid: THREE.Matrix4[] = [], lit: THREE.Matrix4[] = [];
     const colors: number[] = [];
+    const tints: number[] = [];
     const block = (x: number, y: number, z: number, w: number, h: number, d: number, color?: number) => {
       const matrix = new THREE.Matrix4().makeScale(w, h, d).setPosition(x, y, z);
-      if (color === undefined) lit.push(matrix);
-      else { solid.push(matrix); colors.push(color); }
+      if (color === undefined) {
+        lit.push(matrix);
+        tints.push([0xffd28a, 0xffb866, 0xfff0c4, 0xbfe0ff][Math.floor(random() * 4)]);
+      } else { solid.push(matrix); colors.push(color); }
     };
     for (let row = 0; row < 2; row++) {
       const count = side % 2 ? 3 : 4;
@@ -134,6 +138,10 @@ export function cityBlocks(scene: THREE.Scene) {
           const y = 2 + k * 3;
           if (!glass || k % 3 === 0) block(x, y + 1.47, z, w + .15, .22, .5, 0xaca294);
           for (let c = -2; c <= 2; c++) {
+            if (!glass) {
+              block(x + c * w * .19, y, z, w * .12 + .24, 1.94, .2, 0xc9bda4);
+              block(x + c * w * .19, y - .99, z + .14, w * .12 + .4, .12, .3, 0xaca294);
+            }
             block(x + c * w * .19, y, z + .06, w * (glass ? .18 : .12), glass ? 2.45 : 1.7,
               .21, random() < .21 ? undefined : glass ? 0x304857 : 0x29303b);
           }
@@ -147,15 +155,48 @@ export function cityBlocks(scene: THREE.Scene) {
       }
     }
     for (const list of [solid, lit]) {
-      const mesh = new THREE.InstancedMesh(cube, list === lit ? lantern : std(0xffffff), list.length);
+      const mesh = new THREE.InstancedMesh(cube, list === lit ? windowGlow : facade(), list.length);
       list.forEach((matrix, i) => {
         mesh.setMatrixAt(i, matrix);
-        if (list === solid) mesh.setColorAt(i, new THREE.Color(colors[i]));
+        mesh.setColorAt(i, new THREE.Color(list === solid ? colors[i] : tints[i]));
       });
       group.add(mesh);
     }
     scene.add(group);
   }
+}
+
+const windowGlow = nightGlow(0xffffff, 0.3, 1.05);
+
+// Courses of brick and grime toward the pavement, computed from world position so blocks need no UVs.
+let brickwork: THREE.MeshStandardMaterial | undefined;
+function facade() {
+  if (brickwork) return brickwork;
+  brickwork = new THREE.MeshStandardMaterial({ roughness: 0.72 });
+  brickwork.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 spot;\nvarying float flatTop;')
+      .replace(
+        '#include <project_vertex>',
+        '#include <project_vertex>\nspot = (modelMatrix * instanceMatrix * vec4(transformed, 1.)).xyz;\nflatTop = abs(normal.y);',
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 spot;\nvarying float flatTop;')
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+        float along = spot.x + spot.z;
+        float course = spot.y * 4.;
+        vec2 brick = vec2(along * 1.7 + 0.5 * mod(floor(course), 2.), course);
+        // Roofs and paving are flat slabs; only upright faces are laid in brick.
+        float fade = (1. - step(0.5, flatTop)) * (1. - smoothstep(0.12, 0.55, max(fwidth(brick.x), fwidth(brick.y))));
+        float mortar = max(step(fract(brick.x), 0.06), step(fract(brick.y), 0.12));
+        float tone = fract(sin(dot(floor(brick), vec2(12.9898, 78.233))) * 43758.5453);
+        diffuseColor.rgb *= 1. + fade * ((tone - 0.5) * 0.22 + mortar * 0.28);
+        diffuseColor.rgb *= mix(0.62, 1.06, smoothstep(0., 9., spot.y));`,
+      );
+  };
+  return brickwork;
 }
 
 // The viaduct crosses both road mouths just beyond the playable curb.
@@ -165,16 +206,16 @@ function elevatedLine(scene: THREE.Scene) {
   const stripe = std(0xba4231);
   const pane = std(0x233d48);
   const steel = std(0x485857, .52, .35);
-  for (const z of [-32, -24, -12, 0, 12, 24, 29, 41, 52]) {
+  for (const z of [-86, -72, -58, -45, -32, -24, -12, 0, 12, 24, 29, 41, 52, 66, 80, 94, 108]) {
     b.add(cube, steel, -48.6, 3.2, z, 0, 0, 0, .94, 6.4, .94);
     b.add(cube, stone, -48.6, .54, z, 0, 0, 0, 1.52, 1.08, 1.52);
     for (const sign of [-1, 1])
       b.beam([-48.6, 4.12, z], [-48.6, 6.24, z + sign * 2.45], .42, steel);
   }
-  b.add(cube, iron, -48.6, 6.55, 10, 0, 0, 0, 4.6, .76, 100);
+  b.add(cube, iron, -48.6, 6.55, 10, 0, 0, 0, 4.6, .76, 210);
   for (const sign of [-1, 1]) {
-    b.add(cube, steel, -48.6 + sign * 2.25, 6.99, 10, 0, 0, 0, .2, .61, 100);
-    b.add(cube, brass, -48.6 + sign * .92, 7.04, 10, 0, 0, 0, .12, .23, 100);
+    b.add(cube, steel, -48.6 + sign * 2.25, 6.99, 10, 0, 0, 0, .2, .61, 210);
+    b.add(cube, brass, -48.6 + sign * .92, 7.04, 10, 0, 0, 0, .12, .23, 210);
   }
   for (const z of [18, 30.5, 43]) {
     b.add(cube, body, -48.6, 8.86, z, 0, 0, 0, 3.38, 2.93, 12);

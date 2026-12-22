@@ -116,3 +116,13 @@ World and shops retain their service and fixture IDs. District creates the five 
 Catalog loads local GLBs with Three's GLTFLoader, normalizes bounds and shares geometry and materials across clones. Imported materials bypass canvas relief generation. Furniture has simple independent collision shapes. District hides interior detail beyond 36 m. City uses two instanced batches per background street plus a batched viaduct. The extended camera range keeps the skyline visible. No new save fields.
 
 Carry targets sweep the held collider from hand height. District limits reach on switchback landings and flights. Drive-through slots follow the preceding car's actual position. Drivers use cropped 2D portrait planes and vehicle-specific offsets.
+
+## Rendering (2026-12-22)
+
+- src/shading.ts renders to one target, adds a five-level bloom (desktop HDR only), then ambient occlusion and grading in a single pass.
+- Planting is instanced and sways from the shared `wind` uniform. Mobile draws fewer cards and tufts. Leaf cards do not cast shadows; their cores do.
+- Lawn tufts must be excluded from new building footprints (the `paved` test in src/world.ts).
+- World decoration created with `detail()` is merged after texturing (`mergeStill`), so it must never move or toggle. `trimShadows` stops small immovable meshes casting.
+- src/rooms.ts `Dresser` is the shared interior kit (finishes, frames, shelves, rugs, lamps), batched per room. Decoration is collider-free unless it could be walked through at floor level.
+- Grass and asphalt are textured by world position to avoid seams.
+- `userData.catalog` marks meshes that `textureScene` must not retexture.

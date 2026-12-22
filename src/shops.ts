@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { Batch, ball, cyl, rbox, slab, std } from './props3d';
 import { playMechanical } from './ambience';
 import { placeholderPosterTexture, wallPosters } from './placeholders';
+import { Dresser, reskin } from './rooms';
 import type { Prop } from './main';
 import type { Shift } from './shift';
 import type { VoiceGender } from './tts';
@@ -213,7 +214,8 @@ export function buildShops(
         bottom + height / 2, z, w, height, d, cream));
     }
     function divider(x: number, z: number, w: number, d: number, height = 3) {
-      box('shop-' + s.id + '-partition-' + serial++, s.title, cx + x, height / 2, z, w, height, d, s.accent);
+      reskin(box('shop-' + s.id + '-partition-' + serial++, s.title, cx + x, height / 2, z, w, height, d, s.accent),
+        'panel', s.accent);
       detail(cx + x, height, z, w + .06, .09, d + .06, cream);
     }
 
@@ -282,6 +284,8 @@ export function buildShops(
     // Shopkeeper collider (visual cutout lives in shopController).
     const keeper = shopkeepers.find((k) => k.id === `shopkeeper-${s.id}`)!;
     hide(box(keeper.id, keeper.name, keeper.x, 1.0, keeper.z, 0.85, 1.9, 0.5, 0xffffff));
+
+    dressShop(scene, s.id, cx, h);
 
     // --- Bespoke interior builds ---
     if (s.id === 'loaf') {
@@ -502,6 +506,115 @@ export function buildShops(
   }
 
   return { washerDrum, vaultWheel };
+}
+
+const looks = {
+  loaf: { wall: ['plaster', 0xf6e2b6, 0], low: ['subway', 0xf7efe0, 0xb8603c], floor: ['hex', 0xc0714a, 0x74402a] },
+  bank: { wall: ['damask', 0x2f5a4c, 0x40705f], low: ['panel', 0x5c3622, 0], floor: ['checker', 0xece5d4, 0x50655c] },
+  bytes: { wall: ['pegboard', 0x7a98a6, 0], low: ['panel', 0x254967, 0], floor: ['planks', 0x66584e, 0] },
+  suds: { wall: ['plaster', 0xd9f0f2, 0], low: ['subway', 0xbfe4e8, 0x5c8f98], floor: ['checker', 0xf4f1e8, 0x8ac3c9] },
+} as const;
+
+// Linings for one shop, then the stock and fittings that make it look in business.
+function dressShop(scene: THREE.Scene, id: keyof typeof looks, cx: number, h: number) {
+  const room = new Dresser();
+  const look = looks[id];
+  const top = h - 0.31, back = -32.255, front = -25.645, side = 5.715;
+  const east = Math.PI / 2, west = -Math.PI / 2;
+  const panel = (x: number, z: number, yaw: number, w: number, y0: number, y1: number) => {
+    const split = 1.2;
+    room.wall(look.low[0], look.low[1], look.low[2] || undefined, x, z, yaw, w, y0, Math.min(y1, split));
+    room.wall(look.wall[0], look.wall[1], look.wall[2] || undefined, x, z, yaw, w, Math.max(y0, split), y1);
+    if (y0 < split && y1 > split) room.rail(x, split, z, yaw, w, 0xf2e5c4, 0.09, 0.03);
+    if (y1 === top) room.rail(x, top - 0.08, z, yaw, w, 0xf2e5c4, 0.14, 0.05);
+  };
+  panel(cx, back, 0, side * 2, 0, top);
+  panel(cx - side, -28.95, east, 6.6, 0, top);
+  panel(cx + side, -28.95, west, 6.6, 0, top);
+  panel(cx, front, Math.PI, side * 2, 2.9, top);
+  for (const dir of [-1, 1]) panel(cx + dir * 3.65, front, Math.PI, 4.1, 0, 1.08);
+  room.floor(look.floor[0], look.floor[1], look.floor[2] || undefined, cx - side, cx + side, back, front, 0.07);
+  room.floor('ceiling', 0xf3ecdc, undefined, cx - side, cx + side, back, front, top, true);
+  // Exposed joists break up the tall ceilings.
+  for (const z of [-31, -27.4]) room.block(cx, top - 0.1, z, side * 2, 0.2, 0.22, 0x5a3a26);
+
+  if (id === 'loaf') {
+    room.shelf('loaves', cx - 0.5, back, 0, 2.9, [1.6, 2.08]);
+    room.shelf('loaves', cx - side, -27.3, east, 2.6, [1.45, 2.05, 2.65]);
+    room.shelf('jars', cx + side, -30.3, west, 2, [1.7, 2.3]);
+    room.notice('TODAY', ['THE VERDICT  $6', 'THE APPEAL  $7', 'HEELS, LOOSE  $1'], cx + side, 2.7, -28, west, 2.2, 1.4);
+    room.notice('EST. THIS MORNING', ['Mother No. 4, Senior Partner'], cx, 4.55, back, 0, 4.6, 0.9, '#7a2e22');
+    room.clock(cx + 2.8, 1.95, back, 0);
+    for (const x of [-4, -2.1, -0.2]) room.pendant(cx + x, top, -28.85, top - 3.05, 0xc93632);
+    for (const [x, y, z] of [[2.9, 0, -31.75], [3.45, 0, -31.65], [3.15, 0.42, -31.72]]) {
+      room.add(ball(0.33), std(0xead9b5, 0.95), cx + x, y + 0.27, z, 0, 0, 0, 0.95, 0.75, 0.75);
+      room.add(cyl(0.07, 0.17, 0.13, 10), std(0xead9b5, 0.95), cx + x, y + 0.54, z);
+    }
+    room.rug(cx, -26.3, 0.07, 2.4, 1.1, 0x8a2f28, 0xe8cf9c);
+  } else if (id === 'bank') {
+    // Safety deposit boxes, each with its own keyhole.
+    room.block(cx - 1.25, 1.35, back + 0.04, 2.2, 2.1, 0.08, 0x59626c, 0, 0.02, 0.4, 0.7);
+    for (let column = 0; column < 7; column++)
+      for (let row = 0; row < 8; row++) {
+        const x = cx - 2.18 + column * 0.31, y = 0.45 + row * 0.26;
+        room.block(x, y, back + 0.09, 0.28, 0.23, 0.04, 0xaab3ba, 0, 0.012, 0.3, 0.8);
+        room.block(x, y - 0.03, back + 0.115, 0.05, 0.06, 0.012, 0xd4a62a, 0, 0.006, 0.3, 0.8);
+      }
+    for (const [x, kind, caption] of [[-3.9, 'pig', 'FOUNDER'], [-1.5, 'chart', 'GRAVY INDEX'], [1.5, 'loaf', 'COLLATERAL']] as const)
+      room.frame(kind, caption, cx + x, 4.05, back, 0, 0.95, 0.85, 0xb8892a);
+    room.clock(cx + 3.9, 3.9, back, 0);
+    for (const x of [-5.55, 5.55])
+      for (const z of [-32.05, -25.85]) {
+        room.add(cyl(0.16, 0.2, top, 14), std(0xece3cc, 0.5), cx + x, top / 2, z);
+        room.add(cyl(0.25, 0.25, 0.16, 14), std(0xd4a62a, 0.3, 0.8), cx + x, top - 0.08, z);
+        room.add(cyl(0.25, 0.27, 0.18, 14), std(0x3c2418, 0.4), cx + x, 0.09, z);
+      }
+    room.notice('TODAY\'S RATE', ['BROWN  1.02', 'WHITE  0.98', 'SOCKS  NO'], cx + side, 2.6, -30.4, west, 1.9, 1.3);
+    for (const x of [-2, 2]) room.pendant(cx + x, top, -27.4, 1.3, 0xd4a62a);
+    room.rug(cx, -27, 0.07, 2.6, 2.4, 0x7a1f2c, 0xd4a62a);
+    room.plant(cx - 2.9, -26.2, 0.06, 1.1, 0xd4a62a);
+  } else if (id === 'bytes') {
+    room.shelf('boxes', cx - side, -28.4, east, 2.8, [1.55, 2.2, 2.85]);
+    room.shelf('jars', cx + 0.2, back, 0, 2.2, [1.55, 2.05]);
+    // Rods on pegs, spare reels and a prize catch.
+    for (let i = 0; i < 5; i++) {
+      const y = 3.55 + i * 0.22;
+      room.add(cyl(0.012, 0.028, 2.5, 8), std([0x8a5b38, 0x2b3238, 0xc93632][i % 3], 0.5), cx - 3.7, y, back + 0.08, 0, 0, Math.PI / 2 + 0.03);
+      room.add(cyl(0.085, 0.085, 0.07, 14), std(0xaab3ba, 0.25, 0.85), cx - 4.75, y - 0.06, back + 0.1, Math.PI / 2);
+    }
+    for (let i = 0; i < 4; i++) room.add(new THREE.TorusGeometry(0.17, 0.045, 8, 20), std([0x2f8c8a, 0x222a33][i % 2], 0.6), cx - 2 + i * 0.45, 1.6, back + 0.06);
+    room.frame('fish', 'THE ONE THAT COMPILED', cx - 0.4, 4.45, back, 0, 1.9, 1.1);
+    room.frame('eye', 'BLUE SCREEN', cx + 2.2, 4.45, back, 0, 0.9, 1.1, 0x2b3238);
+    room.notice('BENCH FEES', ['REBOOT  $20', 'WORMS  $3/DOZ', 'BOTH AT ONCE  NO'], cx + side, 2.55, -28.9, west, 2, 1.35);
+    for (const x of [-1.2, 0.8]) room.pendant(cx + x, top, -29, top - 2.9, 0x254967);
+    for (const [x, z] of [[2.9, -31.9], [3.35, -31.95]]) {
+      room.block(cx + x, 0.25, z, 0.4, 0.4, 0.4, 0xd8ceb8, 0.2);
+      room.block(cx + x, 0.65, z, 0.34, 0.36, 0.34, 0xc9c0aa, -0.15);
+    }
+    room.rug(cx, -26.5, 0.07, 2.4, 1.4, 0x254967, 0x4bf0ff);
+  } else {
+    room.shelf('bottles', cx - side, -30.3, east, 3, [1.85, 2.4]);
+    room.shelf('towels', cx - 1.6, back, 0, 2.4, [1.55, 2.05]);
+    room.notice('PRICES', ['WASH  $2', 'DRY  $2', 'FORGIVE  $9'], cx + side, 2.55, -29.3, west, 2.2, 1.35, '#5c2d55');
+    room.clock(cx + 3.9, 2.35, back, 0);
+    // Galvanised duct run with hangers above the machines.
+    const duct = std(0xc7ced4, 0.32, 0.85);
+    room.add(cyl(0.22, 0.22, 6.6, 16), duct, cx + 5.05, top - 0.55, -28.95, Math.PI / 2);
+    room.add(cyl(0.18, 0.18, 10.4, 16), duct, cx - 0.1, top - 0.5, back + 0.35, 0, 0, Math.PI / 2);
+    for (let z = -31.5; z < -26; z += 1.1) {
+      room.add(new THREE.TorusGeometry(0.23, 0.022, 6, 18), duct, cx + 5.05, top - 0.55, z);
+      room.add(cyl(0.012, 0.012, 0.35, 6), duct, cx + 5.05, top - 0.17, z);
+    }
+    for (const [x, color] of [[0.6, 0xf2e5c4], [1.45, 0x8ac3c9]] as const) {
+      room.add(cyl(0.3, 0.23, 0.36, 18), std(color, 0.7), cx + x, 1.2, -29.54);
+      for (let i = 0; i < 6; i++)
+        room.add(ball(0.11, 8), std([0xc93632, 0x4a5a8a, 0xf2e5c4][i % 3], 0.95), cx + x + Math.cos(i * 2.4) * 0.13, 1.38 + (i % 2) * 0.05, -29.54 + Math.sin(i * 2.4) * 0.13, 0, 0, 0, 1, 0.6, 1);
+    }
+    for (const x of [-2.4, 2.4]) room.pendant(cx + x, top, -28.2, 1.2, 0x975081);
+    room.plant(cx + 3.5, -26.2, 0.06, 1.1);
+    room.rug(cx, -26.6, 0.07, 2.2, 1.4, 0x975081, 0xf2e5c4);
+  }
+  scene.add(room.build());
 }
 
 type ShopContext = {

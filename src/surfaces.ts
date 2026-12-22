@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 // Shared repeatable surfaces. Scale UVs by the dimensions of each box face.
 function surface(draw: (ctx: CanvasRenderingContext2D) => void, grain: number) {
@@ -93,6 +94,70 @@ export const checker = surface((ctx) => {
   }
 }, 10);
 checker.repeat.set(12, 15);
+const acoustic = surface((ctx) => {
+  ctx.fillStyle = '#c6c2b6';
+  ctx.fillRect(0, 0, 512, 512);
+  ctx.fillStyle = '#f7f5ee';
+  for (const x of [0, 256]) for (const y of [0, 256]) ctx.fillRect(x + 4, y + 4, 248, 248);
+  ctx.fillStyle = '#b9b4a699';
+  for (let i = 0; i < 1500; i++) ctx.fillRect((i * 89) % 508, (i * 151 + i * i * 7) % 508, 3, 2 + (i % 3));
+}, 8);
+
+// Large soft patches in world space break up the repetition of lawns and roads.
+function mottle(material: THREE.MeshStandardMaterial, amount: number, tile: number) {
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec2 ground;')
+      .replace(
+        '#include <project_vertex>',
+        `#include <project_vertex>
+        ground = (modelMatrix * vec4(transformed, 1.)).xz;
+        // Texture by world position, so neighbouring slabs of lawn or road join without a seam.
+        #ifdef USE_MAP
+          vMapUv = ground / ${tile.toFixed(1)};
+        #endif
+        #ifdef USE_NORMALMAP
+          vNormalMapUv = ground / ${tile.toFixed(1)};
+        #endif`,
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec2 ground;')
+      .replace(
+        '#include <map_fragment>',
+        `#include <map_fragment>
+        float patches = sin(ground.x * 0.31 + sin(ground.y * 0.23) * 2.) * sin(ground.y * 0.27 + sin(ground.x * 0.19) * 2.)
+          + 0.5 * sin(ground.x * 1.1 + ground.y * 0.7) * sin(ground.y * 1.3 - ground.x * 0.4);
+        diffuseColor.rgb *= 1. + patches * ${amount.toFixed(3)};`,
+      );
+  };
+  material.customProgramCacheKey = () => `mottle/${amount}/${tile}`;
+}
+
+// Merge decoration that never moves into one mesh per look, which saves hundreds of draw calls.
+export function mergeStill(scene: THREE.Scene, meshes: THREE.Object3D[]) {
+  const groups = new Map<string, THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>[]>();
+  for (const mesh of meshes) {
+    if (!(mesh instanceof THREE.Mesh) || !mesh.visible) continue;
+    const m = mesh.material;
+    if (!(m instanceof THREE.MeshStandardMaterial) || m.transparent || m.emissive.getHex()) continue;
+    const key = [m.color.getHex(), m.roughness, m.metalness, m.map?.id, mesh.castShadow].join('/');
+    const group = groups.get(key);
+    if (group) group.push(mesh);
+    else groups.set(key, [mesh]);
+  }
+  for (const group of groups.values()) {
+    if (group.length < 2) continue;
+    const parts = group.map((mesh) => {
+      mesh.updateMatrix();
+      return mesh.geometry.clone().applyMatrix4(mesh.matrix);
+    });
+    const merged = new THREE.Mesh(mergeGeometries(parts), group[0].material);
+    merged.castShadow = group[0].castShadow;
+    merged.receiveShadow = true;
+    scene.add(merged);
+    scene.remove(...group);
+  }
+}
 
 const paint = surface(() => {}, 12);
 export const shingles = surface((ctx) => {
@@ -169,6 +234,22 @@ function normalFor(map: THREE.Texture) {
   return normal;
 }
 
+// Knobs, trinkets and trim are too small to show in the sun shadow but still cost a draw each there.
+// Things the player can move keep theirs.
+export function trimShadows(scene: THREE.Scene, movable: THREE.Object3D[]) {
+  const keep = new Set<THREE.Object3D>();
+  for (const root of movable) root.traverse((part) => keep.add(part));
+  const size = new THREE.Vector3();
+  scene.updateMatrixWorld();
+  scene.traverse((object) => {
+    if (!(object instanceof THREE.Mesh) || object instanceof THREE.InstancedMesh || keep.has(object) || !object.castShadow)
+      return;
+    object.geometry.computeBoundingBox();
+    object.geometry.boundingBox!.getSize(size).multiply(object.getWorldScale(new THREE.Vector3()));
+    if (Math.max(Math.abs(size.x), Math.abs(size.y), Math.abs(size.z)) < 0.45) object.castShadow = false;
+  });
+}
+
 // Run once after furnishings, visitors, vehicles and pooled items have been constructed.
 export function textureScene(scene: THREE.Scene) {
   const lamps = new Map<THREE.MeshBasicMaterial, THREE.MeshStandardMaterial>();
@@ -204,6 +285,8 @@ export function textureScene(scene: THREE.Scene) {
         tileBox(object.geometry, width, height, depth, material.map === asphalt ? 5 : 2);
       }
     }
+    if (material.map === grass) mottle(material, 0.14, 2);
+    if (material.map === asphalt) mottle(material, 0.1, 5);
     if (!material.normalMap) {
       material.normalMap = normalFor(material.map);
       material.normalScale.setScalar(material.transparent ? 0.08 : material.map === asphalt ? 0.38 : 0.65);
@@ -228,7 +311,10 @@ export function finish(
   } else if (/^district-.*-fit-/.test(id)) {
     map = id.startsWith('district-6-') ? tile : h <= 1 ? wood : paint;
   } else if (/^(shop-|rear-left|rear-right|rear-header|front-wall)/.test(id)) map = brick;
-  else if (/^(west-wall|east-wall|interior-ceiling|window-ledge)/.test(id)) map = tile;
+  else if (id === 'interior-ceiling-trim') {
+    map = acoustic;
+    scale = 2.4;
+  } else if (/^(west-wall|east-wall|window-ledge|lane-wall|drive-order-header)/.test(id)) map = tile;
   else if (/^(table-|service-counter|counter-top|tree-trunk)/.test(id)) map = wood;
   else if (/^(booth-|seat-|sleeping-bag)/.test(id)) map = upholstery;
   else if (/^(town-fence-|bagging-table)/.test(id)) map = wood;

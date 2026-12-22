@@ -16,10 +16,10 @@ export function createShading(renderer: THREE.WebGLRenderer, scene: THREE.Scene,
   for (const [x, z, intensity] of [
     [-5, 2, 19],
     [5, 2, 19],
-    [0, 10, 27],
+    [0, 10, 21],
   ]) {
     const lamp = new THREE.PointLight(0xffdfae, intensity, 8);
-    lamp.position.set(x, x === 0 ? 4.3 : 3.1, z);
+    lamp.position.set(x, x === 0 ? 3.7 : 3.1, z);
     scene.add(lamp);
     lamps.push({ light: lamp, base: intensity });
   }
@@ -36,6 +36,8 @@ export function createShading(renderer: THREE.WebGLRenderer, scene: THREE.Scene,
     inverseProjection: { value: new THREE.Matrix4() },
     pixel: { value: new THREE.Vector2() },
     focal: { value: 1 },
+    glow: { value: null as THREE.Texture | null },
+    glowStrength: { value: 0 },
   };
   const pass = new THREE.ShaderMaterial({
     uniforms,
@@ -54,6 +56,8 @@ export function createShading(renderer: THREE.WebGLRenderer, scene: THREE.Scene,
       uniform mat4 inverseProjection;
       uniform vec2 pixel;
       uniform float focal;
+      uniform sampler2D glow;
+      uniform float glowStrength;
 
       vec3 positionAt(vec2 uv) {
         float depth = textureLod(frameDepth, uv, 0.).r;
@@ -86,16 +90,96 @@ export function createShading(renderer: THREE.WebGLRenderer, scene: THREE.Scene,
         vec3 rgb = texture2D(frameColor, coord).rgb;
         float shade = contact(positionAt(coord));
         rgb *= 1. - shade * vec3(1., 0.94, 0.84);
+        if (glowStrength > 0.) rgb += texture2D(glow, coord).rgb * glowStrength;
         // Roll off bright lamps without dimming the midtones.
         vec3 excess = max(rgb - 0.7, 0.);
         rgb = min(rgb, 0.7) + excess / (1. + excess / 0.3);
+        // Grade: a touch more saturation and contrast, cool shadows, warm highlights, soft vignette.
+        float luma = dot(rgb, vec3(0.2126, 0.7152, 0.0722));
+        rgb = max(mix(vec3(luma), rgb, 1.13), 0.);
+        rgb *= mix(vec3(0.95, 0.98, 1.06), vec3(1.03, 1.005, 0.96), smoothstep(0.02, 0.45, luma));
+        vec2 v = coord - 0.5;
+        rgb *= 1. - 0.34 * smoothstep(0.16, 0.62, dot(v, v) * 1.25);
         gl_FragColor = vec4(rgb, 1.);
         #include <colorspace_fragment>
+        gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * gl_FragColor.rgb * (3. - 2. * gl_FragColor.rgb), 0.16);
+        // Dither hides banding in sky and fog gradients.
+        gl_FragColor.rgb += (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5) / 255.;
       }`,
   });
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), pass);
   quad.frustumCulled = false;
   const screen = new THREE.Camera();
+
+  // Bloom: bright pixels are filtered down a short mip chain and added back up it. Desktop HDR only.
+  const bloomOn = hdr && !mobile;
+  const mips = Array.from({ length: bloomOn ? 5 : 0 }, () =>
+    new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: false }),
+  );
+  const filterUniforms = { source: { value: null as THREE.Texture | null }, texel: { value: new THREE.Vector2() }, threshold: { value: 0 } };
+  const filter = (additive: boolean) =>
+    new THREE.ShaderMaterial({
+      uniforms: filterUniforms,
+      depthTest: false,
+      depthWrite: false,
+      blending: additive ? THREE.AdditiveBlending : THREE.NoBlending,
+      vertexShader: pass.vertexShader,
+      fragmentShader: `
+        varying vec2 coord;
+        uniform sampler2D source;
+        uniform vec2 texel;
+        uniform float threshold;
+        void main() {
+          vec3 c = vec3(0.);
+          c += texture2D(source, coord + texel * vec2(-1., -1.)).rgb;
+          c += texture2D(source, coord + texel * vec2( 1., -1.)).rgb;
+          c += texture2D(source, coord + texel * vec2(-1.,  1.)).rgb;
+          c += texture2D(source, coord + texel * vec2( 1.,  1.)).rgb;
+          c *= 0.25;
+          if (threshold > 0.) {
+            float peak = max(c.r, max(c.g, c.b));
+            c *= smoothstep(threshold, threshold + 0.5, peak);
+            c = min(c, vec3(4.));
+          }
+          gl_FragColor = vec4(c, 1.);
+        }`,
+    });
+  const down = filter(false);
+  const up = filter(true);
+  const blit = new THREE.Mesh(quad.geometry, down);
+  blit.frustumCulled = false;
+  const bloom = () => {
+    let source = target.texture;
+    let w = size.x;
+    let h = size.y;
+    for (const [i, mip] of mips.entries()) {
+      filterUniforms.source.value = source;
+      filterUniforms.texel.value.set(1 / w, 1 / h);
+      filterUniforms.threshold.value = i ? 0 : 1.02;
+      w = Math.max(1, w >> 1);
+      h = Math.max(1, h >> 1);
+      mip.setSize(w, h);
+      blit.material = down;
+      renderer.setRenderTarget(mip);
+      renderer.render(blit, screen);
+      source = mip.texture;
+    }
+    const autoClear = renderer.autoClear;
+    renderer.autoClear = false;
+    for (let i = mips.length - 1; i > 0; i--) {
+      filterUniforms.source.value = mips[i].texture;
+      filterUniforms.texel.value.set(0.5 / mips[i].width, 0.5 / mips[i].height);
+      filterUniforms.threshold.value = 0;
+      blit.material = up;
+      renderer.setRenderTarget(mips[i - 1]);
+      renderer.render(blit, screen);
+    }
+    renderer.autoClear = autoClear;
+  };
+  if (bloomOn) {
+    uniforms.glow.value = mips[0].texture;
+    uniforms.glowStrength.value = 0.2;
+  }
   const render = (camera: THREE.PerspectiveCamera) => {
     renderer.getDrawingBufferSize(size);
     target.setSize(size.x, size.y);
@@ -104,6 +188,7 @@ export function createShading(renderer: THREE.WebGLRenderer, scene: THREE.Scene,
     uniforms.inverseProjection.value.copy(camera.projectionMatrixInverse);
     renderer.setRenderTarget(target);
     renderer.render(scene, camera);
+    if (bloomOn) bloom();
     renderer.setRenderTarget(null);
     renderer.render(quad, screen);
   };

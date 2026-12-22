@@ -141,3 +141,9 @@ Added 30 more CC0 GLBs from the same Furniture Kit and Food Kit archives for app
 ## 2026-12-20 voice references
 
 Regenerated local Qwen VoiceDesign FLACs in tools/voices/refs for Glen Ribbit, Chad Chomp, Sean Prawn, Elliott Eel, Paul Paperjam, Neil Moon, Terry Toast, Gail Mail and Marge Hedge using revised descriptions in tools/voices/voices.json.
+
+## 2026-12-22 visual pass
+
+No downloaded media. New runtime-generated art: trees, shrubs, flowers and grass (src/foliage.ts), staple ingredients (src/food3d.ts), parked vehicles (src/vehicles.ts), menu boards, neon, clock and wall lettering (src/decor.ts), lamp glows (src/glow.ts). The Kenney tree, parked car, bread, cheese, rock, can, cup, ketchup, mustard and salt GLBs replaced here stay on disk and in the catalog loader.
+
+Also generated at runtime: interior finishes, framed pictures and boards (src/rooms.ts), drive-through lettering, payphone and certificate art, street lamps. No downloaded media.

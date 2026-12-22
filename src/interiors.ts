@@ -1,7 +1,8 @@
-import { Batch, std } from './props3d';
+import { Batch, rbox, std } from './props3d';
 import * as THREE from 'three';
 import { model, type Model } from './catalog';
 import type { Box } from './district';
+import { Dresser, reskin, type Art, type Goods, type Pattern } from './rooms';
 
 export const storey = 3.5;
 // Metres from the street-facing plan's back left corner. Breaks between polylines are doors.
@@ -124,6 +125,61 @@ const furniture: Fixture[][] = [
 ];
 
 
+// One look per floor plan, in the same order as the partitions.
+type Look = {
+  wall: Pattern; color: number; ink: number; low: number;
+  floor: Pattern; ground: number; groundInk: number; rug: number; curtain?: number;
+  // Wall side, distance along it, subject and caption. 'left' is the u = 0 wall.
+  art: ['back' | 'left' | 'right', number, Art, string][];
+  shelves?: ['back' | 'left' | 'right', number, number, Goods, number][];
+  rugs?: [number, number, number, number][];
+  plants?: [number, number][];
+};
+const looks: Look[] = [
+  { wall: 'stripe', color: 0xf1dfb4, ink: 0xe0c07c, low: 0x7a4a34, floor: 'planks', ground: 0xa8703f, groundInk: 0, rug: 0x8a3a3a,
+    art: [['left', 6, 'hill', 'GRAMPS HILL'], ['back', 1.65, 'pig', 'LANDLORD'], ['right', 5, 'sun', 'PAID OFF?']],
+    shelves: [['back', 5.2, 1.8, 'jars', 2], ['right', 6.6, 1.9, 'books', 1.6]], rugs: [[2.6, 5.9, 2.4, 2.4], [5.3, 3.6, 2.4, 2]], plants: [[.75, 7.2]] },
+  { wall: 'dots', color: 0xbcd9e4, ink: 0xffffff, low: 0x3f6b86, floor: 'planks', ground: 0xc79a66, groundInk: 0, rug: 0x315b8a,
+    art: [['back', 6.9, 'eye', 'SLEEP WELL'], ['left', 6, 'chart', 'RENT VS ME'], ['right', 6.5, 'sock', 'THE OTHER ONE'], ['left', 1.6, 'fish', 'ROOMMATE']],
+    shelves: [['back', 3.7, 1.9, 'jars', 1.6]], rugs: [[5.6, 6, 2.4, 2]], plants: [[8.3, 7.2]] },
+  { wall: 'damask', color: 0xd9a99a, ink: 0xc98a7e, low: 0x6e3b45, floor: 'planks', ground: 0x8c5a36, groundInk: 0, rug: 0x2f6b62,
+    art: [['back', 2, 'fish', 'BRINE TIME'], ['right', 5.2, 'sun', 'LOW TIDE'], ['back', 4.25, 'hill', 'INLAND']],
+    shelves: [['left', 5.6, 2, 'jars', 2.4]], rugs: [[5.6, 5.4, 2.6, 2.4]], plants: [[4.6, 7.2], [.8, 3.5]] },
+  { wall: 'stripe', color: 0xb9cf9c, ink: 0xa3bd84, low: 0x4f6638, floor: 'planks', ground: 0x9a6a42, groundInk: 0, rug: 0x6b4a8a,
+    art: [['back', 1.9, 'eye', 'IT SEES'], ['left', 6.6, 'sun', 'MOSS DAWN'], ['right', 1.6, 'loaf', 'COMPOST']],
+    shelves: [['back', 6, 1.9, 'jars', 3]], rugs: [[2.2, 5.6, 2.6, 2]], plants: [[8.2, 1.7], [4.4, 7.2]] },
+  { wall: 'damask', color: 0x6f2a3a, ink: 0x9a4a52, low: 0x3a2420, floor: 'checker', ground: 0xf0e6cc, groundInk: 0x2b2b33, rug: 0x6e1f2c,
+    art: [['back', 1.6, 'pig', 'ME, THINNER'], ['left', 4.6, 'chart', 'MY MONEY'], ['right', 5.3, 'loaf', 'GOLD BUN']],
+    rugs: [[4.6, 5.2, 3.4, 2.6]], plants: [[.8, 4.4], [8.2, 5.2]] },
+  { wall: 'plaster', color: 0xd8eae4, ink: 0, low: 0x3f8a82, floor: 'checker', ground: 0xe9f0ee, groundInk: 0xb5ccc8, rug: 0x3f8a82, curtain: 0x7ab8ae,
+    art: [['left', 5.4, 'eye', 'EYE CHART'], ['back', 1.5, 'chart', 'BILLING'], ['right', 6.1, 'hill', 'GET WELL-ISH']],
+    shelves: [['back', 7.4, 1.9, 'jars', 1.5], ['left', 2, 2, 'bottles', 1.8]], plants: [[10.3, 3.8], [.75, 7.2]] },
+  { wall: 'panel', color: 0x4f7a68, ink: 0, low: 0x2f4f45, floor: 'planks', ground: 0x6e5a48, groundInk: 0, rug: 0x8a5a2a, curtain: 0xc9a24a,
+    art: [['left', 6.2, 'chart', 'CIRCULATION'], ['back', 3.7, 'pig', 'CENSORED'], ['right', 6.4, 'fish', 'PAGE SIX']],
+    shelves: [['left', 3.8, 1.3, 'boxes', 2.4], ['back', 8.6, 1.8, 'books', 2]], plants: [[.75, 7.2]] },
+  { wall: 'subway', color: 0xcfe6ea, ink: 0x6c98a2, low: 0x35606c, floor: 'hex', ground: 0xd8d2c4, groundInk: 0x8a8274, rug: 0x35606c, curtain: 0xf2e5c4,
+    art: [['left', 4, 'sock', 'LOST: ONE'], ['right', 4, 'chart', 'LOAD SIZES']],
+    shelves: [['back', 3.9, 1.6, 'towels', 2], ['back', 7.6, 1.6, 'bottles', 2.4]], rugs: [[5.5, 5.4, 3, 2]], plants: [[.8, 7.2]] },
+  { wall: 'stripe', color: 0xf2d9b0, ink: 0xe8b98a, low: 0x8a4a34, floor: 'planks', ground: 0xb8813f, groundInk: 0, rug: 0x2f5f7a, curtain: 0xd9744a,
+    art: [['back', 2, 'sun', 'MY FIRST SUNSET'], ['left', 3.6, 'loaf', 'DINNER'], ['right', 5.2, 'hill', 'SOMEDAY']],
+    shelves: [['back', 8.4, 1.8, 'books', 2.2]], rugs: [[5.5, 4.8, 3.6, 2.4]], plants: [[10.3, 3.2], [.75, 7.3]] },
+  { wall: 'panel', color: 0x3d3a52, ink: 0, low: 0x25232f, floor: 'checker', ground: 0xd9d2c2, groundInk: 0x34313f, rug: 0x5a2030, curtain: 0x8a2038,
+    art: [['left', 2.2, 'chart', 'GROWTH'], ['left', 5.4, 'pig', 'OUR VALUES'], ['back', 5.3, 'pig', 'ALSO VALUES']],
+    rugs: [[5.4, 5.6, 3, 3]], plants: [[10.3, 4.6], [.8, 4.4]] },
+  { wall: 'plaster', color: 0xc9c4b4, ink: 0, low: 0x55606c, floor: 'carpet', ground: 0x66707c, groundInk: 0, rug: 0x49525e, curtain: 0x55606c,
+    art: [['left', 3.2, 'chart', 'DENIALS'], ['right', 6.6, 'hill', 'HANG ON']],
+    shelves: [['left', 5.6, 1.5, 'boxes', 2.4], ['back', 4.6, 1.9, 'boxes', 2.6]], plants: [[.8, 7.2]] },
+  { wall: 'stripe', color: 0xbfd0dc, ink: 0xa8bccc, low: 0x3c5066, floor: 'planks', ground: 0x8f7a62, groundInk: 0, rug: 0x7a3a5a, curtain: 0x7a3a5a,
+    art: [['back', 1.8, 'hill', 'A WINDOW'], ['right', 6.4, 'eye', 'LEASE'], ['left', 3, 'sun', 'WEEKEND']],
+    shelves: [['back', 3.5, 1.9, 'jars', 1.2]], rugs: [[8.2, 6.2, 2.4, 2]], plants: [[.8, 3.6]] },
+  { wall: 'panel', color: 0x7a4a2e, ink: 0, low: 0x4a2c1c, floor: 'carpet', ground: 0x5e2634, groundInk: 0, rug: 0x3c1822, curtain: 0x24384a,
+    art: [['left', 2.2, 'chart', 'Q4: MORE'], ['left', 5.6, 'chart', 'Q5: MOST'], ['right', 3, 'pig', 'CHAIRMAN']],
+    shelves: [['back', 6.6, 1.9, 'books', 2]], plants: [[.8, 7.2], [10.3, 3.4]] },
+  { wall: 'damask', color: 0x2f3b44, ink: 0x47565f, low: 0x3c2418, floor: 'checker', ground: 0xe8ddc2, groundInk: 0x201c22, rug: 0x7a1f2c, curtain: 0xb08a2e,
+    art: [['left', 2, 'pig', 'AT BIRTH'], ['left', 6.4, 'pig', 'AT LUNCH'], ['right', 6.4, 'pig', 'FOREVER']],
+    shelves: [['back', 6.9, 1.6, 'books', 1.4], ['back', 1.1, 1.6, 'jars', 1.4]], plants: [[.8, 7.2], [10.3, 7.2]] },
+];
+
 export type Landing = { x: number; y: number; z: number };
 type Sign = (x: number, y: number, z: number, width: number, reverse?: boolean) =>
   (caption: string, color?: string) => void;
@@ -135,10 +191,99 @@ export function furnish(scene: THREE.Group, box: Box, board: Sign, routes: Map<s
   const first = i < 5 ? i : i === 9 ? 7 : i === 8 ? 9 : i - 1;
   const colors = [0xeed9b2, 0xb7d2dc, 0xe9c1ae, 0xc3d7ac, 0xf1dfb8, 0xcbeced, 0xddd4bb,
     0xd4c0ac, 0xf3dbbe, 0xb1bdcb, 0xc9d2c8, 0xdabfac, 0xbdb9b2, 0xe0c896];
+  const room = new Dresser();
+  const inner = width / 2 - .3;
+  const facing = s > 0 ? 0 : Math.PI;
+  const east = s * Math.PI / 2;
+  // Flatbed press: iron side frames, inked rollers with drive gears, a paper web and a fresh stack.
+  function press(px: number, pz: number) {
+    const iron = std(0x1f4a48, .4, .55), dark = std(0x14191c, .5, .4), steel = std(0xc9ced4, .2, .9);
+    const paper = std(0xf4efe0, .85), brass = std(0xd4a62a, .3, .85);
+    const roll = (radius: number, length: number) => new THREE.CylinderGeometry(radius, radius, length, 28);
+    room.block(px, .3, pz, 1.9, .4, 2.9, 0x173634, 0, .06, .4, .5);
+    for (const side of [-1, 1]) {
+      room.add(rbox(.14, 1.25, 2.8, .06), iron, px + side * .93, 1.1, pz);
+      for (const dz of [-.91, 0, .91]) {
+        room.add(roll(.3, .1), brass, px + side * 1.03, 1.62, pz + dz, 0, 0, Math.PI / 2);
+        room.add(roll(.09, .14), dark, px + side * 1.04, 1.62, pz + dz, 0, 0, Math.PI / 2);
+        for (let k = 0; k < 14; k++) {
+          const a = k * Math.PI / 7;
+          room.add(rbox(.08, .09, .07, .01), brass, px + side * 1.03, 1.62 + Math.cos(a) * .32, pz + dz + Math.sin(a) * .32, a);
+        }
+      }
+    }
+    for (const [n, dz] of [-.91, 0, .91].entries()) {
+      room.add(roll(.36, 1.72), n === 1 ? paper : steel, px, 1.62, pz + dz, 0, 0, Math.PI / 2);
+      room.add(roll(.2, 1.72), dark, px, 1.0, pz + dz, 0, 0, Math.PI / 2);
+      room.add(roll(.06, 2.06), steel, px, 1.62, pz + dz, 0, 0, Math.PI / 2);
+    }
+    room.add(rbox(1.3, .015, 1.9, .004), paper, px, 1.99, pz);
+    for (let k = 0; k < 9; k++) room.add(rbox(1.04 - (k % 3) * .12, .004, .06, .001), dark, px, 2.002, pz - .7 + k * .17);
+    for (let k = 0; k < 14; k++)
+      room.add(rbox(.9, .028, .62, .004), paper, px, .52 + k * .03, pz + 1.78, 0, Math.sin(k * 7) * .09);
+  }
+  // Finishes, curtains, pictures and soft furnishings for one floor.
+  function decorate(look: Look, level: number, base: number) {
+    const top = base + (levels === 1 ? 4.8 : level === levels - 1 ? 3.29 : 3.39);
+    const panel = (x0: number, z0: number, yaw: number, w: number, y0: number, y1: number) => {
+      const split = base + 1.15;
+      room.wall('panel', look.low, undefined, x0, z0, yaw, w, y0, Math.min(y1, split));
+      room.wall(look.wall, look.color, look.ink, x0, z0, yaw, w, Math.max(y0, split), y1);
+      if (y0 < split && y1 > split) room.rail(x0, split, z0, yaw, w, 0xf4e8cc, .08, .03);
+      if (y0 - base < .2) room.rail(x0, base + .17, z0, yaw, w, 0x3b2a22, .14, .025);
+      if (y1 === top) room.rail(x0, top - .07, z0, yaw, w, 0xf4e8cc, .12, .04);
+    };
+    panel(cx, z(.305), facing, inner * 2, base, top);
+    for (const side of [-1, 1])
+      panel(cx + side * (inner - .005), cz, -side * Math.PI / 2, 7.4, base, top);
+    // The front wall is built around the doorway and, outside the houses, around two windows.
+    const front = z(7.695), back = facing + Math.PI;
+    for (const side of [-1, 1]) {
+      if (i < 5) {
+        panel(cx + side * (.9 + (inner - .9) / 2), front, back, inner - .9, base, top);
+        continue;
+      }
+      panel(cx + side * 1.5, front, back, 1.2, base, top);
+      panel(cx + side * (4.7 + (inner - 4.7) / 2), front, back, inner - 4.7, base, top);
+      const window = base + 1.6, wx = cx + side * 3.4;
+      panel(wx, front, back, 2.6, base, window - .9);
+      panel(wx, front, back, 2.6, window + .9, top);
+      room.curtains(wx, front, back, 2.6, window - .98, window + .98, look.curtain!);
+    }
+    panel(cx, front, back, 1.8, base + (level ? 0 : 2.8), top);
+
+    // Floors and ceilings follow the slab split around the stair shaft.
+    const shaft = levels > 1;
+    const slabs = (y: number, above: boolean, open: boolean, pattern: Pattern, color: number, ink: number) => {
+      const spans = open ? [[.3, 7.8, .3, 7.7], [7.8, width - .3, 4, 7.7]] : [[.3, width - .3, .3, 7.7]];
+      for (const [u0, u1, v0, v1] of spans)
+        room.floor(pattern, color, ink || undefined, x(u0), x(u1), z(v0), z(v1), y, above);
+    };
+    slabs(base + .103, false, shaft && level > 0, look.floor, look.ground, look.groundInk);
+    slabs(top - .002, true, shaft && level < levels - 1, 'ceiling', 0xf3ecdc, 0);
+
+    const spot = (wall: 'back' | 'left' | 'right', along: number) =>
+      wall === 'back' ? [x(along), z(.31), facing] as const
+        : wall === 'left' ? [x(.31), z(along), east] as const : [x(width - .31), z(along), -east] as const;
+    for (const [wall, along, kind, caption] of look.art) {
+      const [px, pz, yaw] = spot(wall, along);
+      room.frame(kind, caption, px, base + 2.35, pz, yaw, .9, 1);
+    }
+    for (const [wall, along, y, goods, w] of look.shelves ?? []) {
+      const [px, pz, yaw] = spot(wall, along);
+      room.shelf(goods, px, pz, yaw, w, goods === 'boxes' ? [base + y, base + y + .65] : [base + y, base + y + .52]);
+    }
+    for (const [u, v, w, d] of look.rugs ?? []) room.rug(x(u), z(v), base + .1, w, d, look.rug, 0xe8cf9c);
+    for (const [u, v] of look.plants ?? []) {
+      room.plant(x(u), z(v), base + .1, 1.15);
+      box('district-' + i + '-' + level + '-plant-' + u + '-' + v, 'Potted plant', x(u), base + .5, z(v), .5, .8, .5, 0x3f8a48).visible = false;
+    }
+  }
   for (let level = 0; level < levels; level++) {
     const index = first + level;
     const base = level * storey;
     const height = levels > 1 ? storey : 4.9;
+    const look = looks[index];
     let serial = 0;
     const id = () => 'district-' + i + '-' + level + '-fit-' + serial++;
     function place(name: Model, u: number, v: number, w: number, h: number, d: number,
@@ -168,17 +313,19 @@ export function furnish(scene: THREE.Group, box: Box, board: Sign, routes: Map<s
         const [a, b, c, d] = line.slice(j - 2, j + 2);
         const w = Math.abs(c - a), depth = Math.abs(d - b);
         const u = x((a + c) / 2), v = z((b + d) / 2);
-        box(id(), 'Partition', u, base + height / 2, v, w || .14, height, depth || .14, colors[index]);
-        box(id(), 'Wainscot', u, base + .57, v, w || .18, 1, depth || .18, i === 6 ? 0x468f94 : 0x695043);
+        reskin(box(id(), 'Partition', u, base + height / 2, v, w || .14, height, depth || .14, colors[index]),
+          look.wall, look.color, look.ink);
+        reskin(box(id(), 'Wainscot', u, base + .57, v, w || .18, 1, depth || .18, look.low), 'panel', look.low);
       }
     }
+    decorate(look, level, base);
     for (const fixture of furniture[index]) place(...fixture);
     const ceiling = height - (levels > 1 && level === levels - 1 ? .2 : .1);
     const lights = index === 4 ? [1.65, 7.35] : [width * .26, width * .74];
     for (const u of lights)
       place('lampSquareCeiling', u, index === 4 ? 4.77 : index === 12 ? 4.65 : 5.65,
         1.05, .2, 1.05, 0, ceiling - .3, false);
-    place('rugRectangle', width / 2, 6.7, 1.7, .025, 1.7, 0, .01, false);
+    room.rug(x(width / 2), z(6.9), base + .1, 1.7, 1.2, look.rug, 0xe8cf9c);
     if (index < 5) {
       place('ceilingFan', index === 0 ? 5.2 : width / 2, index === 0 ? 3.8 : index === 3 ? 6.24 : 5.5, 2.05, .6, 2.05, 0, ceiling - .7, false);
       for (const direction of [-1, 1])
@@ -214,13 +361,15 @@ export function furnish(scene: THREE.Group, box: Box, board: Sign, routes: Map<s
       box(id(), 'Bicycle', x(2.2), .91, z(6.6), 2.7, 1.65, .42, colors[index]).visible = false;
     }
     if (index === 6) {
-      box(id(), 'Rotary press', x(5), 1, z(4.2), 2, 1.9, 3, 0x224e4d);
-      for (const v of [3.25, 4.16, 5.07]) {
-        const roller = new THREE.Mesh(new THREE.CylinderGeometry(.42, .42, 1.85, 24),
-          new THREE.MeshStandardMaterial({ color: 0xc4bab0, metalness: .48 }));
-        roller.rotation.z = Math.PI / 2;
-        roller.position.set(x(5), 1.96, z(v));
-        scene.add(roller);
+      box(id(), 'Rotary press', x(5), 1, z(4.2), 2, 1.9, 3, 0x224e4d).visible = false;
+      press(x(5), z(4.2));
+    }
+    if (index === 5) {
+      // Drip stands and a waiting bench give the ward something to do besides beds.
+      for (const u of [4.55, 10.25]) {
+        room.add(new THREE.CylinderGeometry(.025, .025, 1.9, 8), std(0xc9ced4, .2, .9), x(u), 1.05, z(1.1));
+        room.add(new THREE.CylinderGeometry(.22, .24, .05, 14), std(0x4a5258, .4, .7), x(u), .13, z(1.1));
+        room.block(x(u), 1.78, z(1.1), .22, .3, .08, 0xbfe6f2, 0, .04, .15);
       }
     }
     if (index === 9) {
@@ -229,8 +378,8 @@ export function furnish(scene: THREE.Group, box: Box, board: Sign, routes: Map<s
     }
     if (index === 9) box(id(), 'Security gate', x(1.48), .65, z(5), .7, 1.3, 2, 0x394659);
     if (index === 13) {
-      board(x(4), 2.46, z(.4), 4.1)('Gregory Bacon', '#543029');
-      place('rugRectangle', 5.32, 4.18, 5.2, .025, 3.6, 0, .018, false);
+      board(x(4), base + 2.46, z(.4), 4.1)('Gregory Bacon', '#543029');
+      room.rug(x(5.32), z(4.18), base + .1, 5.2, 3.6, look.rug, 0xd4a62a);
     }
     if (index === 10) for (const u of [4.5, 5.5, 6.5]) place('computerScreen', u, 2.4, .82, .76, .36, 0, 1);
     if (levels === 1) continue;
@@ -282,4 +431,5 @@ export function furnish(scene: THREE.Group, box: Box, board: Sign, routes: Map<s
     }
     scene.add(stairs.build());
   }
+  scene.add(room.build());
 }

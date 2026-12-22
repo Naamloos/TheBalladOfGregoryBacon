@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { Batch, ball, rbox, std } from './props3d';
 import type { Shift } from './shift';
 import type { Prop } from './main';
 import type { Ticket } from './customers';
@@ -17,28 +18,78 @@ function lettering(width: number, height: number) {
 
 export function serviceFeedback(scene: THREE.Group, props: Map<string, Prop>, shift: Shift) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const board = lettering(640, 288);
-  const plaque = new THREE.Mesh(props.get('daily-board')!.mesh.geometry,
-    new THREE.MeshBasicMaterial({ map: board.map }));
-  plaque.position.copy(props.get('daily-board')!.home);
-  scene.add(plaque);
+  const board = lettering(768, 480);
+  const face = new THREE.MeshStandardMaterial({ map: board.map, roughness: 0.45 });
+  face.emissive.set(0xffffff);
+  face.emissiveMap = board.map;
+  face.emissiveIntensity = 0.16;
+  const home = props.get('daily-board')!.home;
+  // A framed certificate on the counter: wooden surround, brass trim and the same print on both sides.
+  const frame = new Batch();
+  const wood = std(0x6e3b22, 0.5);
+  const brass = std(0xd4a62a, 0.28, 0.85);
+  frame.add(rbox(1.5, 0.96, 0.07, 0.035), wood, 0, 0, 0);
+  for (const side of [-1, 1]) {
+    for (const [w, h, x, y] of [[1.36, 0.022, 0, 0.415], [1.36, 0.022, 0, -0.415], [0.022, 0.84, 0.685, 0], [0.022, 0.84, -0.685, 0]])
+      frame.add(rbox(w, h, 0.02, 0.008), brass, x, y, side * 0.04);
+    for (const dx of [-1, 1]) for (const dy of [-1, 1]) frame.add(ball(0.028, 10), brass, dx * 0.705, dy * 0.435, side * 0.035);
+    frame.add(rbox(0.16, 0.06, 0.2, 0.025), wood, side * 0.55, -0.49, 0);
+  }
+  const stand = frame.build();
+  stand.position.copy(home);
+  scene.add(stand);
+  for (const side of [1, -1]) {
+    const print = new THREE.Mesh(new THREE.PlaneGeometry(1.32, 0.82), face);
+    print.position.copy(home).z += side * 0.0365;
+    print.rotation.y = side > 0 ? 0 : Math.PI;
+    print.userData.catalog = true;
+    scene.add(print);
+  }
   let lastAward = '';
   function updateBoard() {
     if (shift.award === lastAward) return;
     lastAward = shift.award;
     const c = board.pen;
-    c.fillStyle = '#57241e';
-    c.fillRect(0, 0, 640, 288);
-    c.strokeStyle = c.fillStyle = '#ffd569';
-    c.lineWidth = 6;
-    c.strokeRect(12, 12, 616, 264);
-    c.font = '36px "Luckiest Guy", sans-serif';
-    c.fillText('EMPLOYEE OF THE DAY', 320, 69);
-    c.font = '84px "Luckiest Guy", sans-serif';
-    c.fillStyle = '#fff6db';
-    c.fillText('★ YOU ★', 320, 166);
-    c.font = 'bold 34px sans-serif';
-    c.fillText(lastAward, 320, 235, 572);
+    c.fillStyle = '#fbf0d0';
+    c.fillRect(0, 0, 768, 480);
+    c.strokeStyle = '#b98a2a';
+    c.lineWidth = 5;
+    c.strokeRect(18, 18, 732, 444);
+    c.fillStyle = '#b3261f';
+    c.fillRect(18, 18, 732, 104);
+    c.fillStyle = '#fff3cc';
+    c.font = '52px "Luckiest Guy", sans-serif';
+    c.fillText('EMPLOYEE OF THE DAY', 384, 90, 690);
+    // Sunburst rosette with a gold star.
+    for (let i = 0; i < 24; i++) {
+      const a = (i * Math.PI) / 12;
+      c.fillStyle = i % 2 ? '#e2b33c' : '#c9962a';
+      c.beginPath();
+      c.moveTo(170, 262);
+      c.arc(170, 262, 108, a, a + Math.PI / 12);
+      c.fill();
+    }
+    c.fillStyle = '#287a78';
+    c.beginPath();
+    c.arc(170, 262, 76, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = '#fff3cc';
+    c.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const a = (i * Math.PI) / 5, r = i % 2 ? 24 : 58;
+      c.lineTo(170 + Math.sin(a) * r, 264 - Math.cos(a) * r);
+    }
+    c.fill();
+    c.fillStyle = '#23303c';
+    c.font = '150px "Luckiest Guy", sans-serif';
+    c.fillText('YOU', 500, 285, 420);
+    c.font = 'italic bold 28px Georgia, serif';
+    c.fillText('the only one on the schedule', 500, 340, 420);
+    c.fillStyle = '#23303c';
+    c.fillRect(60, 385, 648, 58);
+    c.fillStyle = '#ffd569';
+    c.font = 'bold 30px sans-serif';
+    c.fillText(lastAward, 384, 425, 620);
     board.map.needsUpdate = true;
   }
   const note = lettering(192, 96);
