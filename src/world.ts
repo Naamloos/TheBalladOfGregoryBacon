@@ -448,7 +448,7 @@ export function buildWorld(
   jar.add(rbox(0.07, 0.1, 0.03, 0.005), std(0x63a65e), 0.03, 0.08, -0.02, 0, -0.4, -0.15);
   place(jar.build(), 3.65, 1.05, 8.95);
 
-  hide(box('employee-plaque', 'Employee of the Month', -10.8, 2.05, 10.1, 0.14, 1.15, 0.9, 0xd4a62a));
+  hide(box('employee-plaque', 'Employee of the Millennium', -10.8, 2.05, 10.1, 0.14, 1.15, 0.9, 0xd4a62a));
   detail(-10.82, 2.05, 10.1, 0.08, 1.12, 0.88, 0xd4a62a);
   detail(-10.77, 2.05, 10.1, 0.05, 0.96, 0.74, 0x192f3c);
   const plaqueFace = new THREE.Mesh(
@@ -458,7 +458,7 @@ export function buildWorld(
   plaqueFace.rotation.y = Math.PI / 2;
   plaqueFace.position.set(-10.73, 2.11, 10.1);
   scene.add(plaqueFace);
-  text('EMPLOYEE OF MONTH', -10.71, 1.67, 10.1, 66, 0xffcf46, Math.PI / 2, 0.74, 2);
+  text('EMPLOYEE OF THE MILLENNIUM', -10.71, 1.67, 10.1, 66, 0xffcf46, Math.PI / 2, 0.74, 2);
 
   // Wall posters inside the branch, sized to the 546x1024 (3x3) sheet cell ratio (~0.533).
   const wallPoster = (id: string, x: number, y: number, z: number, yaw: number, w = 1.07, h = 2.0) => {

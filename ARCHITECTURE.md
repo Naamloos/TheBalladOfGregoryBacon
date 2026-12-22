@@ -132,3 +132,11 @@ Carry targets sweep the held collider from hand height. District limits reach on
 - src/furniture.ts makes furnishings by catalog name. `model()` returns these in place of the matching GLBs. Interiors batch them per floor through `Dresser.furnish()` with a tone per floor plan.
 - The lift uses the original `lift` collider for interaction plus a `lift-shaft` collider back to the rear wall. Doorway headers use `header` collider IDs with 2.42 m clearance. Existing `fit` IDs are unchanged.
 - The suite lamp and, on desktop, one extra light follow the player into the nearest building.
+
+## Curios, dressing and the secret (2026-12-22)
+
+curioList.ts declares interactive objects (stable `curio-` IDs) with models from curioModels.ts; curios.ts handles hints, silent lines, fees (added to shift.personal), reactions, progression visibility and distance culling. dressing.ts holds non-interactive batched scenery and ambient movement. goldenGregory.ts runs the secret; only its reward persists, in localStorage `slopperia.golden.v1`. Campaign purchases grew from 7 to 12; validProgress pads older saves. Older builds cannot load the longer list.
+
+## Speaker textbox and portraits (2026-12-22)
+
+`src/dialogue.ts` owns the textbox used by conversations, passing remarks, cutscenes and shop dialogs. `src/portraits.ts` maps a speaker name to a cell in `public/portraits/sheet-NN.png`, in roster order, and falls back to the sprite art while a sheet is missing. Receipt styles are in `src/receipts.css`; the HUD skin is `src/hud.css`.

@@ -1,430 +1,380 @@
-/* In-game interface, same language as the title screen: navy glass, gold rails, angled slabs, cream type.
-   Loaded last so it reskins the HUD, order tickets, dialogs and touch controls without touching their layout. */
+/* In-game interface: diner signage. Cream enamel, thick ink outlines, hard offset shadows,
+   ketchup red and mustard. Loaded after game, shift and ui so it reskins them.
+   Order tickets live in receipts.css and speaker textboxes in dialogue.css. */
 :root {
-  --g-glass: #0d1828e0;
-  --g-raise: #ffffff14;
-  --g-line: #ffffff1f;
-  --g-dim: #fff2cfb3;
-  --g-shadow: 0 8px 22px #000a, inset 0 0 0 1px var(--g-line);
+  --ink: #231815;
+  --cream: #fff6e0;
+  --ketchup: #c8321f;
+  --mustard: #ffc531;
+  --teal: #17806d;
+  --drop: 4px 4px 0 #231815aa;
 }
 
-/* Crosshair, money, prompt and caption. */
+/* Crosshair. */
 #hud > i {
   width: 7px;
   height: 7px;
-  background: var(--ui-cream);
-  border: 2px solid #0d1828;
-  box-shadow: 0 0 0 1px #fff6, 0 0 10px #000a;
+  background: var(--cream);
+  border: 2px solid var(--ink);
+  box-shadow: 0 0 0 1px #fff8;
 }
+
+/* Money: the till display. */
 #hud #money {
-  background: linear-gradient(180deg, #172b44, #0d1828);
-  color: var(--ui-gold);
-  border: 0;
-  border-left: 4px solid var(--ui-gold);
-  border-radius: 4px 12px 4px 12px;
-  box-shadow: var(--g-shadow);
-  font: 400 clamp(14px, 1.7vw, 21px) / 1.15 'Luckiest Guy', Impact, sans-serif;
+  top: 14px;
+  right: 14px;
+  padding: 8px 16px 7px;
+  background: var(--ketchup);
+  color: var(--cream);
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  box-shadow: var(--drop);
+  font:
+    400 clamp(15px, 1.9vw, 23px) / 1.15 'Luckiest Guy',
+    Impact,
+    sans-serif;
   letter-spacing: 0.04em;
-  text-shadow: 0 2px 0 #000a;
-  padding: 8px 14px 8px 12px;
+  text-shadow: 0 2px 0 var(--ink);
+  font-variant-numeric: tabular-nums;
+  transform-origin: 100% 0;
 }
 #hud #money small {
-  margin-bottom: 2px;
-  color: var(--g-dim);
-  font: 700 clamp(9px, 0.9vw, 11px) Commissioner, Arial, sans-serif;
-  letter-spacing: 0.16em;
+  margin: 0 0 3px;
+  color: var(--mustard);
+  font:
+    800 clamp(10px, 1vw, 12px) Commissioner,
+    Arial,
+    sans-serif;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   text-shadow: none;
 }
+
+/* Prompt under the crosshair, and system notices. */
 #hud #target,
-#hud output,
-#hud #compass:not([hidden]) {
-  background: var(--g-glass);
-  backdrop-filter: blur(8px);
-  border: 0;
-  border-left: 4px solid var(--ui-gold);
-  border-radius: 4px 12px 4px 12px;
-  box-shadow: var(--g-shadow);
-  font-family: Commissioner, Arial, sans-serif;
-  letter-spacing: 0.02em;
-  text-shadow: 0 1px 0 #000a;
+#hud output {
+  background: var(--cream);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  border-radius: 40px;
+  box-shadow: var(--drop);
+  padding: 0.35em 1.1em;
+  font:
+    800 clamp(12px, 1.25vw, 16px) / 1.35 Commissioner,
+    Arial,
+    sans-serif;
 }
-#hud #compass:not([hidden]) {
-  border-left-color: var(--ui-green);
+#hud output {
+  background: var(--ink);
+  color: var(--cream);
+  border-color: var(--mustard);
+  border-radius: 12px;
 }
+
+/* Delivery compass: a road sign. */
+#hud #compass:not([hidden]) {
+  background: var(--teal);
+  color: var(--cream);
+  border: 3px solid var(--cream);
+  outline: 3px solid var(--ink);
+  border-radius: 10px;
+  box-shadow: var(--drop);
+  font:
+    800 14px Commissioner,
+    Arial,
+    sans-serif;
+}
+#hud #compass i {
+  color: var(--mustard);
+}
+
+/* Objectives: an order pad clipped to the corner. */
 #hud #story {
-  background: var(--g-glass);
-  backdrop-filter: blur(8px);
-  border-left: 4px solid var(--ui-gold);
-  border-radius: 4px 12px 4px 12px;
-  box-shadow: var(--g-shadow);
+  top: 72px;
+  right: 14px;
+  padding: 0 0 10px;
+  overflow: hidden;
+  background: var(--cream) repeating-linear-gradient(#0000 0 21px, #23181514 21px 22px);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  border-radius: 6px 6px 12px 12px;
+  box-shadow: var(--drop);
 }
 #hud #story b {
-  letter-spacing: 0.06em;
-  text-shadow: 0 2px 0 #000a;
+  margin: 0 0 6px;
+  padding: 7px 12px 5px;
+  background: var(--mustard);
+  border-bottom: 3px solid var(--ink);
+  color: var(--ink);
+  text-shadow: none;
+}
+#hud #story ul {
+  padding: 0 12px;
 }
 #hud #story li.done {
-  color: var(--ui-green);
+  color: var(--teal);
 }
+.campaign #hud #story {
+  padding: 8px 12px;
+}
+.campaign #hud #story::first-line {
+  color: var(--ketchup);
+}
+
 #hud .tutorial {
-  background: var(--g-glass);
-  backdrop-filter: blur(8px);
-  color: var(--ui-cream);
-  border-left: 6px solid var(--ui-gold);
-  border-radius: 4px 14px 4px 14px;
-  box-shadow: var(--g-shadow);
+  background: var(--cream);
+  color: var(--ink);
+  border: 4px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: var(--drop);
 }
 #hud .tutorial small {
-  color: var(--ui-gold);
+  color: var(--ketchup);
 }
 #hud .tutorial b {
-  color: var(--ui-cream);
-  text-shadow: 0 2px 0 #000a;
-}
-
-/* Order tickets: dark cards with a gold number and a timer strip, no torn paper. */
-#receipt .receipt {
-  --ink: var(--ui-cream);
-  background: linear-gradient(180deg, #1a2e4a, #0f1d32);
   color: var(--ink);
-  border-radius: 4px 12px 4px 12px;
-  box-shadow: 0 8px 18px #000a, inset 0 0 0 1px var(--g-line);
-  filter: none;
-  font: 700 15px / 1.35 Commissioner, Arial, sans-serif;
-  padding: 16px 12px 10px;
-}
-#receipt .receipt::before {
-  height: 5px;
-  border-radius: 0;
-}
-#receipt .receipt::after {
-  display: none;
-}
-#receipt .receipt.selected {
-  transform: translateY(-2px) scale(1.03);
-  box-shadow: 0 0 0 2px var(--ui-gold), 0 12px 24px #000b;
-  filter: none;
-}
-#receipt .receipt:hover:not(.selected) {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 20px #000b, inset 0 0 0 1px #f6ba4166;
-}
-#receipt .receipt:active {
-  transform: scale(0.98);
-}
-#receipt .receipt.match {
-  filter: none;
-  box-shadow: 0 0 0 2px var(--ui-green), 0 0 18px #35be9388, 0 8px 18px #000a;
-}
-#receipt header {
-  border-bottom: 1px solid var(--g-line);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-#receipt header b {
-  color: var(--ui-gold);
-}
-#receipt .face {
-  background-color: #0d1828;
-  box-shadow: 0 0 0 2px var(--ui-gold);
-}
-#receipt li::before {
-  border-bottom-color: #ffffff40;
-}
-#receipt li.have {
-  color: #fff2cf80;
-}
-#receipt li.have b {
-  color: var(--ui-green);
-}
-#receipt p {
-  border-top: 1px solid var(--g-line);
-}
-#receipt p.special {
-  color: #ffb347;
+  text-shadow: none;
 }
 
-/* Dialogs: supplier, ledger, conversations and notes share one navy panel with a gold rail. */
+/* Dialogs: supplier, counters, shift report and notes are menu cards with a red header band. */
 .supplier,
 .ledger,
-.talk,
-.slopperia-notes {
-  background: linear-gradient(160deg, #182c44, #0e1a2c 65%);
-  color: var(--ui-cream);
-  border: 0;
-  border-left: 6px solid var(--ui-gold);
-  border-radius: 4px 16px 16px 4px;
-  box-shadow: 0 24px 60px #000b, inset 0 0 0 1px var(--g-line);
+.slopperia-notes,
+.handset {
+  background: var(--cream);
+  color: var(--ink);
+  border: 4px solid var(--ink);
+  border-radius: 18px;
+  box-shadow: 8px 8px 0 #231815cc;
 }
 .supplier::backdrop,
 .ledger::backdrop,
-.talk::backdrop,
 .slopperia-notes::backdrop,
 .handset::backdrop,
 .mobile-os::backdrop {
-  background: radial-gradient(ellipse at center, #0a122099, #02060ce0);
+  background: #170e0bb8;
   backdrop-filter: blur(4px);
 }
 .supplier header,
-.ledger h2,
-.talk header b,
-.slopperia-notes h2 {
-  color: var(--ui-gold);
-  text-shadow: 0 2px 0 #000a;
-  letter-spacing: 0.03em;
+.ledger header,
+.slopperia-notes header {
+  padding: 8px 12px;
+  background: var(--ketchup);
+  color: var(--cream);
+  border: 3px solid var(--ink);
+  border-radius: 10px;
+  text-shadow: 0 2px 0 var(--ink);
+  letter-spacing: 0.04em;
 }
-.slopperia-notes h2 {
-  font-family: 'Luckiest Guy', Impact, sans-serif;
-  font-weight: 400;
+.supplier header button,
+.ledger header button {
+  min-width: 36px;
+  min-height: 36px;
 }
-.ledger h3 {
-  color: var(--ui-green);
+.supplier small {
+  color: #7a6450;
 }
-.supplier small,
-.talk small {
-  color: var(--g-dim);
-}
-.supplier section,
-.ledger section {
-  border-block: 1px solid var(--g-line);
+.supplier section {
+  border-block: 3px solid var(--ink);
 }
 .supplier section div {
-  border-bottom: 1px solid var(--g-line);
+  border-bottom: 2px dotted #23181555;
 }
 .supplier section div:hover {
-  background: var(--g-raise);
+  background: #ffc53140;
 }
-.ledger section:not(.recap) div:nth-last-child(2) {
-  color: var(--ui-green);
-  border-top: 1px solid var(--g-line);
-}
-.ledger section.recap {
-  background: var(--g-raise);
-  border-radius: 6px;
-  border-block: 0;
-}
-.supplier input,
-.ledger input,
-.slopperia-notes textarea {
-  accent-color: var(--ui-gold);
+.supplier em {
+  font-style: normal;
+  font-family: 'Courier Prime', monospace;
 }
 .supplier footer strong {
-  color: var(--ui-gold);
+  color: var(--ink);
 }
 
-/* Buttons: glass by default, a gold slab for the action that moves things on. */
+/* The shift report is one long receipt. */
+.ledger {
+  font-family: 'Courier Prime', 'Courier New', monospace;
+  border-radius: 6px;
+  background: #fffdf5;
+}
+.ledger h2,
+.ledger h3 {
+  color: var(--ink);
+  text-align: center;
+  text-shadow: none;
+}
+.ledger h3 {
+  color: var(--ketchup);
+}
+.ledger section {
+  border-block: 2px dashed #231815;
+}
+.ledger section:not(.recap) div:nth-last-child(2) {
+  color: var(--teal);
+  border-top: 2px dashed #231815;
+}
+.ledger section.recap {
+  background: #23181510;
+}
+
 .supplier button,
 .ledger button,
-.slopperia-notes footer button {
-  border: 0;
-  border-radius: 6px;
-  background: var(--g-raise);
-  color: var(--ui-cream);
-  box-shadow: inset 0 0 0 1px var(--g-line);
+.slopperia-notes footer button,
+.handset button,
+.supplier .buy,
+.ledger .confirm,
+.ledger .end,
+.slopperia-notes footer .sn-save {
+  background: #fff;
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  border-radius: 10px;
+  box-shadow: 3px 3px 0 var(--ink);
   font-weight: 800;
-  transition: background-color 140ms, color 140ms, transform 140ms var(--ui-ease);
-}
-.supplier button:not(:disabled):hover,
-.ledger button:hover,
-.slopperia-notes footer button:hover {
-  background: #f6ba4138;
-  color: var(--ui-gold);
-  box-shadow: inset 0 0 0 1px var(--ui-gold);
-  filter: none;
 }
 .supplier .buy,
 .ledger .confirm,
 .ledger .end,
-.slopperia-notes footer .sn-save,
-.talk nav .next,
-.talk nav .extra {
-  background: linear-gradient(180deg, #ffd36e, var(--ui-gold));
-  color: #17263b;
-  box-shadow: none;
-  clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+.slopperia-notes footer .sn-save {
+  background: var(--mustard);
 }
-.supplier .buy:not(:disabled):hover,
-.ledger .confirm:hover,
-.ledger .end:hover,
-.slopperia-notes footer .sn-save:hover,
-.talk nav .next:hover,
-.talk nav .extra:hover {
-  background: linear-gradient(180deg, #ffe08c, #ffc54f);
-  color: #17263b;
+.supplier button:not(:disabled):hover,
+.ledger button:hover,
+.slopperia-notes footer button:hover,
+.handset button:hover,
+.handset .marked {
+  background: var(--mustard);
+  color: var(--ink);
+  filter: none;
+}
+.supplier button:not(:disabled):active,
+.ledger button:active,
+.slopperia-notes footer button:active,
+.handset button:active {
+  transform: translate(3px, 3px);
   box-shadow: none;
 }
 .supplier button:focus-visible,
 .ledger button:focus-visible,
-.talk nav button:focus-visible,
 .slopperia-notes button:focus-visible,
-.slopperia-notes textarea:focus-visible {
-  outline: 3px solid var(--ui-gold);
+.slopperia-notes textarea:focus-visible,
+.handset button:focus-visible {
+  outline: 3px solid var(--ketchup);
   outline-offset: 2px;
 }
-
-/* Conversations. */
-.talk header img,
-.talk header .phone {
-  border: 3px solid var(--ui-gold);
-  background: #0d1828;
-  box-shadow: 0 0 0 3px #0d1828, 0 6px 14px #0008;
-}
-.talk header button {
-  color: var(--ui-cream);
-}
-.talk .bubble {
-  background: #08101cb3;
-  color: var(--ui-cream);
-  border: 0;
-  border-left: 3px solid var(--ui-gold);
-  border-radius: 4px 14px 14px 14px;
-  box-shadow: inset 0 0 0 1px var(--g-line);
-}
-.talk nav button {
-  border: 0;
-  border-left: 4px solid var(--ui-gold);
-  border-radius: 4px;
-  background: var(--g-raise);
-  color: var(--ui-cream);
-}
-.talk nav button:hover {
-  background: linear-gradient(90deg, #f6ba4138, #ffffff0a);
-  color: var(--ui-gold);
-  transform: translateX(4px);
-}
-.talk nav button.seen {
-  background: transparent;
-  color: var(--g-dim);
-  border-left-color: #ffffff30;
-}
-.talk nav .next,
-.talk nav .extra {
-  border-left: 0;
-  border-radius: 0;
-}
-.talk nav .bye {
-  background: transparent;
-  color: var(--g-dim);
-  border-left-color: var(--ui-red);
+.supplier input,
+.ledger input,
+.slopperia-notes textarea,
+.handset input[type='range'] {
+  accent-color: var(--ketchup);
 }
 
 /* Notes. */
-.slopperia-notes header {
-  border-bottom: 2px solid var(--ui-red);
+.slopperia-notes h2 {
+  color: inherit;
+  font-family: 'Luckiest Guy', Impact, sans-serif;
+  font-weight: 400;
 }
 .slopperia-notes .sn-kicker,
 .slopperia-notes .sn-label {
-  color: var(--ui-gold);
+  color: inherit;
+}
+.slopperia-notes .sn-label {
+  color: var(--ketchup);
 }
 .slopperia-notes .sn-close {
-  color: var(--ui-cream);
+  color: var(--cream);
 }
 .slopperia-notes textarea {
-  background: #08101cb3;
-  color: var(--ui-cream);
-  border: 0;
-  box-shadow: inset 0 0 0 1px var(--g-line);
-}
-.slopperia-notes .sn-list {
-  border-top: 1px solid var(--g-line);
-}
-.slopperia-notes footer button {
-  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  border-radius: 8px;
 }
 
-/* Radio handset and cutscene bars. */
-.handset {
-  border: 0;
-  border-left: 6px solid var(--ui-gold);
-  border-radius: 4px 20px 20px 4px;
-  background: linear-gradient(160deg, #182c44, #0e1a2c 65%);
-  box-shadow: 0 24px 60px #000b, inset 0 0 0 1px var(--g-line);
+/* Radio handset. */
+.handset h2 {
+  color: var(--ketchup);
+  font:
+    400 24px 'Luckiest Guy',
+    Impact,
+    sans-serif;
 }
-.handset button {
-  border: 0;
-  background: var(--g-raise);
-  box-shadow: inset 0 0 0 1px var(--g-line);
+.handset .frequency {
+  color: var(--teal);
 }
-/* Cutscene controls: Next is the gold angled slab from the title menu, Skip is quiet glass. */
-.movie button {
+
+/* Cutscene controls. */
+.movie button,
+.movie button.skip {
   min-height: 44px;
   margin: 1.2vh 0 0 10px;
-  border: 0;
-  color: var(--ui-cream);
-  font: 400 clamp(14px, 2.2vh, 18px) 'Luckiest Guy', Impact, sans-serif;
+  padding: 4px 24px;
+  background: var(--cream);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  border-radius: 10px;
+  box-shadow: var(--drop);
+  font:
+    400 clamp(14px, 2.2vh, 18px) 'Luckiest Guy',
+    Impact,
+    sans-serif;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  text-shadow: 0 2px 0 #0008;
-  background: var(--g-glass);
-  box-shadow: var(--g-shadow);
-  backdrop-filter: blur(6px);
-  clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
-  padding: 4px 26px;
-  transition: transform 0.12s, background 0.12s;
 }
-.movie button.next {
-  color: #17263b;
-  text-shadow: none;
-  background: linear-gradient(180deg, #ffd36e, var(--ui-gold));
-  box-shadow: none;
-}
-.movie button.skip {
-  color: var(--g-dim);
-}
+.movie button.next,
 .movie button:hover,
 .movie button:focus-visible {
-  color: #17263b;
-  background: #ffe29a;
-  transform: translateY(-1px);
-  outline: none;
+  background: var(--mustard);
 }
 .movie button:active {
-  transform: translateY(1px);
+  transform: translateY(2px);
 }
 
-/* Touch controls: round glass keys with a gold rim and a tinted main action. */
-.slop-touch button {
-  border: 0;
-  background: #0d1828d9;
-  color: var(--ui-cream);
-  box-shadow: 0 6px 16px #0009, inset 0 0 0 2px #f6ba4188;
+/* Touch controls: chunky arcade keys. */
+.slop-touch button,
+.slop-touch .touch-alt,
+.slop-touch-bar button {
+  border: 3px solid var(--ink);
+  background: #fff6e0e6;
+  color: var(--ink);
+  box-shadow: var(--drop);
+  text-shadow: none;
   letter-spacing: 0.06em;
 }
-.slop-touch .touch-alt {
-  background: #0d1828d9;
-}
-.slop-touch .touch-crouch.active {
-  background: var(--ui-gold);
-  color: #17263b;
-  box-shadow: 0 6px 16px #0009;
-}
 .slop-touch .touch-main {
-  box-shadow: 0 6px 18px #000a, inset 0 0 0 3px #ffffff55;
+  background: var(--mustard);
 }
-.slop-touch-bar button {
-  border: 0;
-  background: var(--g-glass);
-  backdrop-filter: blur(6px);
-  box-shadow: var(--g-shadow);
-  letter-spacing: 0.08em;
-}
+.slop-touch .touch-crouch.active,
 .slop-touch-bar button:active {
-  background: #f6ba4138;
-  color: var(--ui-gold);
+  background: var(--ketchup);
+  color: var(--cream);
 }
 
 @media (max-width: 850px) {
   #hud #money {
-    font-size: 11px;
-    padding: 5px 9px;
+    top: 8px;
+    right: 8px;
     max-width: 96px;
+    padding: 4px 8px;
+    border-radius: 8px;
+    font-size: 12px;
+  }
+  #hud #story {
+    top: 62px;
+    right: 8px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .talk nav button:hover {
-    transform: none;
+@media (max-width: 560px) {
+  #hud #money {
+    top: auto;
+    bottom: 190px;
+    right: 8px;
   }
 }
-#receipt header time {
-  text-transform: none;
+
+.ledger .close-early {
+  display: block;
+  width: 100%;
+  margin-bottom: 12px;
 }

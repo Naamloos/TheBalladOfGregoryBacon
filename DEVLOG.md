@@ -880,3 +880,30 @@ Playtest the lift, stairs and doorways on desktop and touch, measure a phone, th
 
 ## 2026-12-22 browser artwork and layout review
 - Reviewed the rendered frames, exhibits, entrances and cutaway plans with temporary cameras at ?testing=1. Removed camera code after review. All 51 paintings and ten exhibits displayed artwork. Adjusted sign clearance in src/shops.ts, world.ts and decor.ts and residential furniture, floor coverings, shelving and press placement in interiors.ts. No new dependencies or blockers. No build or automated tests. Next walk the routes with player collisions enabled.
+
+## 2026-12-22: Worldbuilding, interactions and Golden Gregory
+
+- New: src/curios.ts, curioList.ts, curioModels.ts, dressing.ts, goldenGregory.ts. Edited: main.ts, chapters.ts, phone.ts, city.ts. No new dependencies.
+- Checked in browser with ?testing=1: title and Endless load without console errors, fixed-camera screenshots of the objects, one E interaction, and the token order summoning the ghost.
+- Not checked: walking to each object, touch, Campaign purchases, old-save loading, reward pickup, phone frame rate. No builds, tests, type checks or linters.
+- Screenshots: additions-screenshots.png (not a game asset).
+- Next proposed: developer playthrough, then fix placement and reachability problems.
+
+## 2026-12-22 UI redesign
+
+- Receipt order tickets, bottom speaker textbox with portraits, diner-style HUD and dialogs.
+- New: src/dialogue.ts, src/dialogue.css, src/portraits.ts, src/receipts.css, tools/portraits/PROMPT.md. No new dependencies.
+- Validation: browser look at Endless HUD, receipts, remarks, a town chat, warehouse and shift report, at desktop and 812x375. Not seen: phone, cutscenes, delivery receipts, Career. No build or type check.
+- Next: check the portrait sheets once generated (grid order and crop).
+
+## 2026-12-22 Menu restyle
+
+- Title, pause, settings, how to play, credits and loading screen now match the diner HUD (src/menu.css, index.html).
+- Validation: browser screenshots of title, pause (also 812x375), settings and loading. Not seen: cast, how to play, credits, narrow portrait. No build or type check.
+
+## 2026-12-22: Placement fixes
+
+- Moved objects that floated, clipped, or covered windows, doors and wall art (src/curioList.ts). Removed coat hooks, tower price notices, columns and money bags (src/dressing.ts). Rug resized.
+- Gregory wall plaque now reads Employee of the Millennium (src/world.ts, src/fixtures.ts).
+- Checked with a temporary geometry checker (removed) and screenshots in the browser. Not checked: walking to and using each moved object, touch.
+- Next proposed: developer playthrough.

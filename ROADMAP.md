@@ -1,5 +1,9 @@
 # Priorities
 
+## 2026-12-22 worldbuilding pass
+
+Written: 88 interactive objects, home/tower/street dressing, five flat upgrades and the Golden Gregory secret. Screenshot-checked. Awaiting developer playthrough: walk to every object on desktop and touch, confirm nothing blocks doorways, buy upgrades in Campaign, complete the secret, and measure phone frame rate.
+
 ## 2026-12-22 visual pass
 
 Written; awaiting developer playthrough. Checked only with fixed-camera screenshots and a tutorial start. Verify frame rate on a real phone, ingredient grabbing, night deliveries and Campaign interiors.
@@ -126,3 +130,7 @@ Nine character references refreshed. Developer to audition the takes and resume 
 - 2026-12-22 revised print loading, exhibit mounting and interior artwork clearance. Awaiting visual confirmation.
 
 - 2026-12-22 browser review completed for 51 framed prints, ten exhibits and house layouts. Adjusted bank and restaurant signs, furniture, rugs, storage and press clearance. Player collision walkthrough remains separate.
+
+## UI redesign (2026-12-22)
+
+Written: receipt tickets, speaker textbox, HUD and dialog restyle. Waiting for portrait sheets and developer validation.

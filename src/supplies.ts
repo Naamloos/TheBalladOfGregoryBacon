@@ -1,4 +1,5 @@
 import { pantry } from './menu';
+import { speakerBox } from './dialogue';
 
 export function purchase(
   stock: Map<string, number>,
@@ -55,6 +56,9 @@ export function purchase(
     commit(new Map(), 0);
   };
   dialog.addEventListener('close', () => dialog.remove(), { once: true });
+  const box = speakerBox();
+  box.show('Bacon Wholesale', 'Buy supplies on credit or recall loose ingredients free.');
+  dialog.querySelector('header')!.after(box.root);
   update();
   document.body.append(dialog);
   dialog.showModal();

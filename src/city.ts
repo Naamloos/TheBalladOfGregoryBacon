@@ -217,16 +217,29 @@ function elevatedLine(scene: THREE.Scene) {
     b.add(cube, steel, -48.6 + sign * 2.25, 6.99, 10, 0, 0, 0, .2, .61, 210);
     b.add(cube, brass, -48.6 + sign * .92, 7.04, 10, 0, 0, 0, .12, .23, 210);
   }
-  for (const z of [18, 30.5, 43]) {
-    b.add(cube, body, -48.6, 8.86, z, 0, 0, 0, 3.38, 2.93, 12);
-    b.add(cube, stripe, -48.6, 7.98, z, 0, 0, 0, 3.42, .32, 12.02);
-    b.add(cube, iron, -48.6, 10.37, z, 0, 0, 0, 3.43, .22, 12.06);
+  // Sleepers and a signal at each end of the line.
+  for (let z = -94; z < 114; z += 1.3) b.add(cube, iron, -48.6, 7, z, 0, 0, 0, 2.5, .09, .26);
+  for (const z of [-20, 62]) {
+    b.add(cube, steel, -46.5, 8.1, z, 0, 0, 0, .12, 2.3, .12);
+    b.add(cube, iron, -46.5, 9.4, z, 0, 0, 0, .3, .62, .3);
+    b.add(cube, lantern, -46.33, 9.55, z, 0, 0, 0, .05, .14, .14);
+  }
+  // The train is its own group so dressing.ts can run it along the line.
+  const train = new Batch();
+  for (const z of [-12.5, 0, 12.5]) {
+    train.add(cube, body, -48.6, 8.86, z, 0, 0, 0, 3.38, 2.93, 12);
+    train.add(cube, stripe, -48.6, 7.98, z, 0, 0, 0, 3.42, .32, 12.02);
+    train.add(cube, iron, -48.6, 10.37, z, 0, 0, 0, 3.43, .22, 12.06);
     for (let j = -4; j <= 4; j++) {
       const door = Math.abs(j) === 3;
-      if (door) b.add(cube, steel, -46.86, 8.79, z + j * 1.3, 0, 0, 0, .12, 2.7, 1.26);
-      b.add(cube, j % 4 ? lantern : pane, -46.78, 9.18, z + j * 1.3, 0, 0, 0, .08, 1.1, door ? .7 : 1.09);
+      if (door) train.add(cube, steel, -46.86, 8.79, z + j * 1.3, 0, 0, 0, .12, 2.7, 1.26);
+      train.add(cube, j % 4 ? lantern : pane, -46.78, 9.18, z + j * 1.3, 0, 0, 0, .08, 1.1, door ? .7 : 1.09);
     }
-    for (const offset of [-4, 4]) b.add(cube, iron, -48.6, 7.3, z + offset, 0, 0, 0, 2.76, .52, 2.15);
+    for (const offset of [-4, 4]) train.add(cube, iron, -48.6, 7.3, z + offset, 0, 0, 0, 2.76, .52, 2.15);
   }
   scene.add(b.build(false));
+  const cars = train.build(false);
+  cars.name = 'viaduct-train';
+  cars.traverse((part) => (part.userData.catalog = true));
+  scene.add(cars);
 }

@@ -18,6 +18,7 @@ import { phrase } from './phrases';
 import { Tutorial } from './tutorial';
 import { Story, type StoryState } from './story';
 import { openCall, openTalk, talkFor } from './talks';
+import { bark } from './dialogue';
 import { payphoneSpot } from './world';
 import { visitors } from './visitors';
 import { openShop, type Junk } from './junk';
@@ -259,7 +260,9 @@ export function startService(
   const dinerVoice = (name: string): VoiceGender =>
     people.find((x) => x.name === name)?.voice ?? 'male';
   function dialogue(name: string, line: string, voice?: VoiceGender, speaker = name) {
-    say(name + ' — ' + line);
+    bark(speaker, line);
+    // A receipt line such as a tip is a notice of its own.
+    if (name !== speaker) say(name);
     speak(line, voice, speaker);
   }
   function ticket() {
@@ -468,7 +471,8 @@ export function startService(
     const line = tip ? (wantsJump(d) ? 'Excellent air mail. Please accept my gratitude, and the tip.' : 'The baby is still asleep. I will remember this for years.')
       : phrase(person.name, 'thanks');
     speak(line, person.voice, person.name);
-    say(person.name + ' +$' + total + (tip ? ' ($10 tip)' : '') + ' — ' + line +
+    bark(person.name, line);
+    say(person.name + ' +$' + total + (tip ? ' ($10 tip)' : '') +
       (last ? ' All delivered. Sleep behind the branch.' : ''));
     return true;
   }
@@ -598,6 +602,7 @@ export function startService(
     openWares({
       keeper,
       shop: spec.shop,
+      name: spec.name,
       day: shift.day,
       balance: shift.balance,
       owned,

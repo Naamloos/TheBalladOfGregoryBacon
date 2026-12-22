@@ -1,3 +1,4 @@
+import { speakerBox } from './dialogue';
 import * as THREE from 'three';
 import { group, junk, mat, type Junk } from './junk';
 
@@ -125,6 +126,7 @@ type Sale = {
   buyGood: (item: Junk) => void;
   buyUpgrade: (item: Upgrade) => void;
   greet: () => void;
+  name: string;
 };
 
 // The walk-up counter panel. Shares the payphone panel's styling.
@@ -157,5 +159,8 @@ export function openWares(sale: Sale) {
   dialog.addEventListener('close', () => dialog.remove(), { once: true });
   document.body.append(dialog);
   dialog.showModal();
+  const box = speakerBox();
+  box.show(sale.name, 'Take a look at the counter.');
+  dialog.querySelector('header')!.after(box.root);
   sale.greet();
 }

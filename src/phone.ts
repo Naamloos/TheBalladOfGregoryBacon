@@ -4,6 +4,7 @@ import { shopkeepers } from './shops';
 import type { Shift } from './shift';
 import { button } from './cinema';
 import './phone.css';
+import { paintPortrait } from './portraits';
 
 const goods: [string, string, number][] = [
   ['Studio deed', 'Sleep at home', 120],
@@ -13,6 +14,11 @@ const goods: [string, string, number][] = [
   ['Tailored suit', 'Half fines', 45],
   ['Bacon stock', '$8 per day', 50],
   ['Inspector retainer', 'Waive the next fine', 20],
+  ['Sprung mattress', 'Flat furnishing • Studio required', 40],
+  ['Espresso machine', 'Flat furnishing • Studio required', 55],
+  ['Aquarium', 'Flat furnishing • Studio required', 65],
+  ['Record player', 'Flat furnishing • Studio required', 35],
+  ['Window with a view', 'Flat furnishing • Studio required', 30],
 ];
 
 const icons = {
@@ -38,16 +44,9 @@ function icon(app: keyof typeof icons) {
   return tile;
 }
 function avatar(i: number) {
-  const a = el(
-    'span',
-    'avatar',
-    names[i]
-      .split(' ')
-      .map((s) => s[0])
-      .join('')
-      .slice(0, 2),
-  );
-  a.style.background = 'hsl(' + ((i * 137 + 186) % 360) + ' 45% 36%)';
+  const a = el('span', 'avatar');
+  paintPortrait(a, names[i]);
+  a.style.backgroundColor = 'hsl(' + ((i * 137 + 186) % 360) + ' 45% 36%)';
   return a;
 }
 function row(title: string, detail: string, run: () => void) {
@@ -287,7 +286,7 @@ export function openPhone(panel: HTMLDialogElement, data: PhoneData) {
           el('p', '', detail),
           el('p', 'task-now', '$' + price + '  •  Balance $' + shift.balance),
         );
-        if (i === 1 && !p.purchases[0]) screen.append(el('p', '', 'Buy a studio first.'));
+        if ((i === 1 || i >= 7) && !p.purchases[0]) screen.append(el('p', '', 'Buy a studio first.'));
         else if (shift.balance < price) screen.append(el('p', '', 'Insufficient funds.'));
         else
           screen.append(

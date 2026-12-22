@@ -27,12 +27,16 @@ import { chapters as legacyChapters } from './story';
 import { chapters, newProgress } from './chapters';
 import { Campaign } from './campaign';
 import { district } from './district';
+import { createCurios } from './curios';
+import { createDressing } from './dressing';
+import { goldenGregory } from './goldenGregory';
 import { texture } from './menu';
 import './game.css';
 import './shift.css';
 import './ui.css';
 import './menu.css';
 import './hud.css';
+import './receipts.css';
 
 let campaign: Campaign | undefined;
 
@@ -354,6 +358,10 @@ const service = startService(
   { rig: worldRig, setLights: renderScene.setLights, iceCubes },
 );
 await loadingStep('Greasing the walls…', 0.85);
+const colliderOf = (mesh: THREE.Mesh) => [...props.values()].find((prop) => prop.mesh === mesh)?.collider;
+const curios = createCurios(scene, box, say, colliderOf);
+const golden = goldenGregory(scene, box, say, colliderOf);
+const dressing = createDressing(scene);
 textureScene(scene);
 mergeStill(scene, worldRig.statics);
 trimShadows(scene, loose.map((prop) => prop.mesh));
@@ -631,6 +639,13 @@ function interact() {
     say(nearby!.name);
     return;
   }
+  const curio = nearby && !held && !campaign?.state.fight && !campaign?.nearContact
+    ? curios.has(nearby.id) ? curios : golden.has(nearby.id) ? golden : undefined
+    : undefined;
+  if (curio && (controls.take('use') || controls.take('primary'))) {
+    curio.use(nearby!.id, service.shift);
+    return;
+  }
   if (campaign) {
     const hand = controls.take('left') ? 1 : controls.take('right') ? 2 : 0;
     if (campaign.interact(camera,nearby?.id ?? '',hit?.timeOfImpact ?? 24,!!held,
@@ -645,7 +660,7 @@ function interact() {
     ? service.staged(camera.position, direction, Math.min(3.5, hit?.timeOfImpact ?? 24))
     : undefined;
   const aim = held ? service.aim(held, camera.position, direction) : undefined;
-  const action = landing && !held ? nearby!.name : nearby && service.hint(nearby.id, held);
+  const action = landing && !held ? nearby!.name : curio ? curio.hint(nearby!.id) : nearby && service.hint(nearby.id, held);
   let hint = '';
   if (staged)
     hint = touch
@@ -837,6 +852,7 @@ const shiftSave = localShift(
             id.startsWith('parked-') ||
             id.startsWith('reserve-') ||
             id === 'table-cafe' ||
+            id.startsWith('curio-') ||
             town.routes.has(id) ||
             id === 'ice-vending' ||
             id === 'water-kiosk' ||
@@ -875,7 +891,7 @@ controls.onUnstuck = () => {
 const saveShift = shiftSave.save;
 // The same open buildings exist in every mode. Endless gets them with the flat unlocked and no story state.
 const town = district(scene, box, service.portrait, props);
-town.refresh({ ...newProgress(), purchases: Array<boolean>(7).fill(true) });
+town.refresh({ ...newProgress(), purchases: newProgress().purchases.map(() => true) });
 controls.titleFor(
   shiftSave.endlessDay,
   shiftSave.inTutorial,
@@ -966,6 +982,11 @@ renderer.setAnimationLoop((now) => {
   }
   const activeCamera = title ? titleCamera : campaign?.movie.frame(dtFrame,camera.aspect) ?? camera;
   town.showInteriors(activeCamera);
+  const passed = running && !campaign?.modal ? dtFrame : 0;
+  curios.refresh(campaign?.state);
+  curios.tick(passed, activeCamera.position);
+  golden.tick(passed, activeCamera.position, !title && service.shift.night);
+  dressing.tick(reducedMotion ? 0 : passed, activeCamera.position);
   if (!reducedMotion) wind.value = now / 1000;
   updateSky(activeCamera, service.minutes);
   renderer.shadowMap.needsUpdate = renderer.shadowMap.enabled && frame++ % 2 === 0;

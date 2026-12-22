@@ -157,3 +157,11 @@ ImageGen sheets public/gallery-0.png through gallery-6.png supply 51 prints. See
 
 ## 2026-12-22 district exhibits
 ImageGen public/exhibits.png is a 4 by 3 sheet with ten exhibits in location order, then Glen on air and a lily pond. Glen also uses the sunset from gallery-5.
+
+## 2026-12-22 worldbuilding
+
+public/golden-gregory.png was supplied by the developer for the Golden Gregory secret (falls back to a gilded gregory-full.png if missing). public/golden-gregory.jpg is unused. All new props are procedural geometry and canvas text; photos reuse existing cutouts.
+
+## Dialogue portraits (awaiting files)
+
+`public/portraits/sheet-01.png` to `sheet-10.png`, 58 speakers, generated with ChatGPT from `tools/portraits/PROMPT.md`. Not yet in the repository.

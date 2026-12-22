@@ -464,7 +464,7 @@ export function newProgress() {
     trust: names.map(() => 0),
     visited: names.map(() => 0),
     stolen: places.map(() => false),
-    purchases: Array<boolean>(7).fill(false),
+    purchases: Array<boolean>(12).fill(false),
     debt: 0,
     room: -1,
     hp: 100,
@@ -483,6 +483,8 @@ export type Progress = ReturnType<typeof newProgress>;
 export function validProgress(value: unknown): value is Progress {
   if (!value || typeof value !== 'object') return false;
   const p = value as Progress;
+  // Saves from before the flat upgrades have a shorter list. The new items start unowned.
+  if (Array.isArray(p.purchases) && p.purchases.length === 7) p.purchases.push(false, false, false, false, false);
   for (const [key, sample] of Object.entries(newProgress())) {
     const field = p[key as keyof Progress];
     if (Array.isArray(sample)) {

@@ -21,6 +21,7 @@ import { Cinema, button } from './cinema';
 import { floor, type District } from './district';
 import { speak } from './tts';
 import { openChoice } from './talks';
+import { bark } from './dialogue';
 import { effect } from './effects';
 import { openPhone } from './phone';
 import './roomTalks';
@@ -721,6 +722,7 @@ export class Campaign {
       const fine = this.fine(i === boss ? 40 : 15);
       this.notice(names[i] + ' retaliated • ' + Math.max(p.hp, 0) + ' HP • $' + fine + ' fine');
       speak('I have a witness.', voices[i], names[i]);
+      bark(names[i], 'I have a witness.');
       if (p.hp <= 0) this.admit();
     }
     this.commit();

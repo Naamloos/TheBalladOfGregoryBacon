@@ -719,3 +719,204 @@
     font-size: 16px;
   }
 }
+
+/* Diner signage skin, matching the HUD: enamel buttons, ink outlines, hard shadows. */
+.slop-screen:is(.title, .paused) .slop-card h1 {
+  color: var(--cream);
+  background: none;
+  filter: none;
+  -webkit-text-stroke: 0.09em var(--ink);
+  paint-order: stroke fill;
+  text-shadow:
+    0.05em 0.07em 0 var(--ketchup),
+    0.1em 0.14em 0 var(--ink);
+  animation: title-drop 760ms var(--ui-ease) 120ms both;
+}
+.slop-screen:is(.title, .paused) .slop-kicker {
+  align-self: flex-start;
+  padding: 5px 14px 3px;
+  background: var(--ketchup);
+  color: var(--cream);
+  border: 3px solid var(--ink);
+  border-radius: 8px;
+  letter-spacing: 0.24em;
+  rotate: -2deg;
+  text-shadow: none;
+}
+.slop-screen:is(.title, .paused) .slop-kicker::after {
+  display: none;
+}
+.slop-screen:is(.title, .paused) .slop-menu {
+  gap: 10px;
+  width: min(420px, 100%);
+}
+.slop-screen:is(.title, .paused) .slop-menu .slop-mode {
+  gap: 8px;
+  margin-bottom: 0;
+}
+.slop-screen:is(.title, .paused) .slop-menu button,
+.slop-screen:is(.title, .paused) .slop-menu .slop-mode > .slop-start,
+.slop-screen:is(.title, .paused) .slop-menu .slop-career {
+  background: var(--cream);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  box-shadow: var(--drop);
+  clip-path: none;
+  backdrop-filter: none;
+  text-shadow: none;
+  font-size: clamp(17px, 2.9vh, 25px);
+  padding-block: 0.4em 0.3em;
+}
+.slop-screen:is(.title, .paused) .slop-menu .slop-career,
+.slop-screen.paused .slop-menu .slop-mode > .slop-start {
+  background: var(--mustard);
+  font-size: clamp(21px, 3.8vh, 32px);
+}
+.slop-screen:is(.title, .paused) .slop-menu button::before {
+  color: var(--ketchup);
+}
+.slop-screen:is(.title, .paused) .slop-menu button:hover,
+.slop-screen:is(.title, .paused) .slop-menu button:focus-visible,
+.slop-screen:is(.title, .paused) .slop-menu .slop-mode > .slop-start:is(:hover, :focus-visible),
+.slop-screen:is(.title, .paused) .slop-menu .slop-career:is(:hover, :focus-visible) {
+  background: var(--mustard);
+  color: var(--ink);
+  box-shadow: 6px 6px 0 var(--ink);
+  transform: translate(4px, -2px);
+}
+.slop-screen:is(.title, .paused) .slop-menu button:focus-visible {
+  outline: 3px solid var(--cream);
+  outline-offset: 2px;
+}
+.slop-screen:is(.title, .paused) .slop-menu button:active {
+  transform: translate(3px, 3px);
+  box-shadow: none;
+}
+.slop-screen:is(.title, .paused) .slop-menu .slop-mode > :is(.slop-career-new, .slop-new) {
+  background: var(--ketchup);
+  color: var(--cream);
+  clip-path: none;
+  padding-inline: 18px;
+  font-size: clamp(13px, 2.1vh, 17px);
+}
+.slop-screen:is(.title, .paused) .slop-menu .slop-extras {
+  gap: 8px;
+  margin-top: clamp(6px, 2vh, 18px);
+}
+.slop-screen:is(.title, .paused) .slop-menu .slop-extras > button {
+  padding: 7px 12px;
+  border-width: 2px;
+  border-radius: 20px;
+  box-shadow: 2px 2px 0 var(--ink);
+  font: 800 clamp(11px, 1.7vh, 13px) Commissioner, Arial, sans-serif;
+}
+.slop-screen:is(.title, .paused) .slop-menu .slop-title {
+  background: var(--ink);
+  color: var(--cream);
+}
+
+/* Settings, how to play and credits sit on a menu card. The cast keeps the full dark wall. */
+.slop-screen:is(.title, .paused)
+  .slop-card:has(.slop-page:not([hidden]):not([data-page='cast'])) {
+  align-self: center;
+  justify-self: start;
+  width: min(600px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  margin-left: clamp(16px, 4vw, 60px);
+  padding: 18px 26px 24px;
+  overflow-y: auto;
+  background: var(--cream);
+  color: var(--ink);
+  border: 4px solid var(--ink);
+  border-radius: 18px;
+  box-shadow: 8px 8px 0 #231815cc;
+}
+.slop-card:has(.slop-page:not([hidden]):not([data-page='cast'])) > h1 {
+  display: none;
+}
+.slop-page:not([data-page='cast']) h2 {
+  padding: 8px 14px 5px;
+  background: var(--ketchup);
+  color: var(--cream);
+  border: 3px solid var(--ink);
+  border-radius: 10px;
+}
+.slop-page:not([data-page='cast']) :is(.slop-howto, .credits, .sensitivity, .slop-guide) {
+  color: var(--ink);
+  text-shadow: none;
+}
+.slop-page:not([data-page='cast']) .credits a {
+  color: var(--ketchup);
+}
+.slop-page:not([data-page='cast']) .slop-guide b {
+  background: var(--mustard);
+  color: var(--ink);
+}
+.slop-page:not([data-page='cast']) .sensitivity {
+  border-bottom: 2px dotted #23181555;
+}
+.slop-page .sensitivity input::-webkit-slider-runnable-track {
+  background: #23181533;
+}
+.slop-page .sensitivity input::-webkit-slider-thumb {
+  border-color: var(--ink);
+  background: var(--ketchup);
+}
+.slop-page > button,
+.slop-page > button:is(:hover, :focus-visible),
+.slop-page > .slop-wipe {
+  background: #fff;
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  border-radius: 10px;
+  box-shadow: 3px 3px 0 var(--ink);
+  text-shadow: none;
+  text-align: center;
+}
+.slop-page > button:is(:hover, :focus-visible) {
+  background: var(--mustard);
+}
+.slop-page > .slop-wipe {
+  color: var(--ketchup);
+}
+
+@media (max-width: 700px) {
+  .slop-screen:is(.title, .paused) .slop-menu {
+    gap: 7px;
+  }
+  .slop-screen:is(.title, .paused) .slop-menu button,
+  .slop-screen:is(.title, .paused) .slop-menu .slop-career,
+  .slop-screen.paused .slop-menu .slop-mode > .slop-start {
+    font-size: 16px;
+  }
+}
+@media (max-height: 500px) {
+  .slop-screen:is(.title, .paused) .slop-menu {
+    gap: 6px;
+  }
+  .slop-screen:is(.title, .paused) .slop-menu .slop-extras {
+    margin-top: 2px;
+  }
+}
+
+.slop-screen:is(.title, .paused) .slop-menu .slop-extras > button:is(button, :hover, :focus-visible) {
+  color: var(--ink);
+}
+.slop-screen:is(.title, .paused) .slop-menu .slop-mode > .slop-career:first-child,
+.slop-screen.paused .slop-menu .slop-mode > .slop-start:first-child {
+  font-size: clamp(21px, 3.8vh, 32px);
+}
+@media (max-width: 700px) {
+  .slop-screen:is(.title, .paused) .slop-menu .slop-mode > .slop-career:first-child,
+  .slop-screen.paused .slop-menu .slop-mode > .slop-start:first-child {
+    font-size: 16px;
+  }
+}
+
+@media (min-width: 701px) {
+  .slop-screen:is(.title, .paused) .slop-menu .slop-extras {
+    flex-wrap: nowrap;
+    width: max-content;
+  }
+}

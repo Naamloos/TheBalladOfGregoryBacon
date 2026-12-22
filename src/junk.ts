@@ -1,3 +1,4 @@
+import { speakerBox } from './dialogue';
 import * as THREE from 'three';
 import { Batch, rbox, std } from './props3d';
 
@@ -214,7 +215,11 @@ export function openShop(
   dialog.addEventListener('close', () => dialog.remove(), { once: true });
   document.body.append(dialog);
   dialog.showModal();
-  speak('Dial a deal. Whatever you need, we have something worse.');
+  const line = 'Dial a deal. Whatever you need, we have something worse.';
+  const box = speakerBox();
+  box.show('Dial a Deal', line);
+  dialog.querySelector('header')!.after(box.root);
+  speak(line);
 }
 
 // Kraft paper delivery bag with a folded top and a red Slopperia band. Local origin at its centre.

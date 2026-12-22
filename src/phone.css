@@ -448,3 +448,7 @@ dialog.mobile-os {
     }
   }
 }
+
+.mobile-os .avatar {
+  background-repeat: no-repeat;
+}

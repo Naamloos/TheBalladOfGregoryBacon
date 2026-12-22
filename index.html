@@ -138,6 +138,36 @@
         body.loading #hud {
           display: none;
         }
+        /* Diner menu card, matching the in-game signage. */
+        #loading {
+          background: radial-gradient(ellipse at center, #4a2a1e, #170e0b);
+        }
+        #loading .card {
+          background: #fff6e0;
+          color: #231815;
+          border: 4px solid #231815;
+          border-radius: 18px;
+          box-shadow: 8px 8px 0 #000a;
+        }
+        #loading .kicker {
+          color: #c8321f;
+        }
+        #loading h1 {
+          color: #c8321f;
+          text-shadow: 0 3px 0 #231815;
+        }
+        #loading .track {
+          height: 16px;
+          border: 3px solid #231815;
+          border-radius: 12px;
+          background: #fff;
+        }
+        #loading [data-bar] {
+          background-color: #ffc531;
+        }
+        #loading p[data-status] {
+          color: #231815;
+        }
       </style>
       <div class="card">
         <p class="kicker">THE BALLAD OF</p>

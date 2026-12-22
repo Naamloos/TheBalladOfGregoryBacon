@@ -45,7 +45,7 @@ const headlines = [
 ];
 
 const plaques = [
-  'Employee of the Month (Jan–Dec): Gregory Bacon. Selected unanimously by Gregory Bacon.',
+  'Employee of the Millennium (2000–2999): Gregory Bacon. Selected unanimously by Gregory Bacon.',
   'Runner-up: The Restock Fridge, for "showing up every morning without complaining."',
   'Honourable Mention: Your Sleeping Bag, for outstanding dedication to staying on premises.',
 ];
@@ -283,7 +283,7 @@ export function fixtureController(ctx: FixtureContext) {
     if (id === 'coffee-urn') return 'Drink Tuesday’s coffee (speed boost)';
     if (id === 'coffee-cups') return 'Inspect paper cups';
     if (id.startsWith('caddy-')) return 'Squeeze condiments';
-    if (id === 'employee-plaque') return 'Read Employee of the Month';
+    if (id === 'employee-plaque') return 'Read Employee of the Millennium';
     if (id === 'tip-jar') return 'Check tip jar';
     if (id === 'fire-extinguisher') return 'Inspect extinguisher tag';
     if (id === 'suggestion-box') return 'Read customer suggestion';

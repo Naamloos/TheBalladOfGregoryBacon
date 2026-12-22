@@ -3,6 +3,7 @@ import { musicFile } from './jukebox';
 import { cancelSpeech, speak, speechRate } from './tts';
 import { floor, type District } from './district';
 import { filmProp } from './filmProps';
+import { hideBark, speakerBox } from './dialogue';
 import { names, voices, opening, type FilmProp, type Line } from './chapters';
 
 export function button(label: string, run: () => void, className = '') {
@@ -16,7 +17,7 @@ export function button(label: string, run: () => void, className = '') {
 export class Cinema {
   readonly camera = new THREE.PerspectiveCamera(42, 1, 0.04, 85);
   readonly panel = document.createElement('dialog');
-  private caption = document.createElement('p');
+  private caption = speakerBox();
   private music = new Audio(musicFile('film'));
   private lines: Line[] = [];
   private index = 0;
@@ -52,6 +53,7 @@ export class Cinema {
   play(title: string, lines: Line[], x: number, z: number, done: () => void, inside = false, reverse = z > 40, inAisle = false) {
     this.inAisle = inAisle;
     this.suspend();
+    hideBark();
     this.lines = lines;
     this.x = x;
     this.z = inside && lines !== opening ? -3.55 : z;
@@ -82,7 +84,7 @@ export class Cinema {
     };
     this.panel.replaceChildren(
       this.ticker,
-      this.caption,
+      this.caption.root,
       button('Skip scene', this.finish, 'skip'),
       button('Next', () => this.next(), 'next'),
     );
@@ -133,7 +135,7 @@ export class Cinema {
       this.town.cast[0].parent!.add(this.prop);
       this.owner = lead;
     }
-    this.caption.textContent = names[who] + '   —   ' + line;
+    this.caption.show(names[who], line);
     this.duration = Math.max(3, line.length * 0.067 / speechRate(names[who]) + 1.65);
     if (cue === 'pause' || cue === 'lift' || cue === 'leave') this.duration += 1.1;
     this.age = 0;

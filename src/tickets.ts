@@ -1,6 +1,7 @@
 import type { Ticket } from './customers';
 import { ingredients, oddityName, oddityBonus } from './menu';
 import { lunchBonus } from './shift';
+import { paintPortrait } from './portraits';
 
 // Short, readable names for the compact cards. Full names stay in the aria-label.
 const short: Record<string, string> = {
@@ -45,29 +46,13 @@ function lines(items: string[], parts: string[]) {
       ([id, { n, have }]) =>
         '<li' +
         (have === n ? ' class="have"' : '') +
-        '><span>' +
+        '><b>' +
+        (have === n ? '✓' : have ? have + '/' + n : n + 'x') +
+        '</b><span>' +
         (short[id] ?? ingredients[id]) +
-        '</span><b>' +
-        (n > 1 ? have + '/' + n : have === n ? '✓' : '') +
-        '</b></li>',
+        '</span></li>',
     )
     .join('');
-}
-
-// Portrait crop for a person, matching the sprite sheets in customers.ts:
-// pigeon, petrik, guests, regulars, neighbors, locals and crowd in roster order.
-function face(person: number) {
-  if (person < 2) return 'background-image:url(/' + ['pigeon', 'petrik'][person] + '.png)';
-  const sheet: [string, number, number, number] =
-    person < 6 ? ['guests', 2, 2, person - 2]
-    : person < 18 ? ['regulars', 4, 3, person - 6]
-    : person < 26 ? ['neighbors', 4, 2, person - 18]
-    : person < 34 ? ['locals', 4, 2, person - 26]
-    : ['crowd', 3, 2, person - 34];
-  const [file, cols, rows, i] = sheet;
-  const x = ((i % cols) / (cols - 1)) * 100;
-  const y = (Math.floor(i / cols) / (rows - 1)) * 100;
-  return `background-image:url(/${file}.png);background-size:${cols * 100}% ${rows * 100}%;background-position:${x}% ${y}%`;
 }
 
 export class TicketStrip {
@@ -107,18 +92,22 @@ export class TicketStrip {
       card ??= document.createElement('button');
       card.className = 'receipt' + (selected ? ' selected' : '') + (entering ? ' enter' : '');
       card.innerHTML =
-        '<header><i class="face" style="' +
-        face(t.personIndex) +
-        '"></i><span>' +
-        (t.lane === 'drive' ? 'DRIVE' : 'DINE') +
-        '<b> #' +
+        '<header><strong class="shop">SLOPPERIA</strong><div class="meta"><span>' +
+        (t.lane === 'drive' ? 'Drive' : 'Dine') +
+        ' #' +
         t.number +
-        '</b></span><time></time></header><ul>' +
+        '</span><time></time></div><div class="guest"><i class="face"></i><span>' +
+        t.person.name +
+        '</span></div></header><ul>' +
         lines(t.items, selected ? parts : []) +
         '</ul>' +
         (oddityName(t.orderIndex) ? '<p class="special">' + oddityName(t.orderIndex) + ' +$' + oddityBonus + '</p>' : '') +
         (t.items.includes(featured) ? '<p class="special">★ +$' + lunchBonus + ' lunch</p>' : '') +
-        (t.items.length === 1 ? '<p class="raw">serve raw</p>' : selected && prep ? '<p>' + prep + '</p>' : '');
+        (t.items.length === 1 ? '<p class="raw">** serve raw **</p>' : selected && prep ? '<p>' + prep + '</p>' : '') +
+        '<p class="total"><span>TOTAL</span><span>$' +
+        t.price +
+        '</span></p><i class="bars"></i>';
+      paintPortrait(card.querySelector<HTMLElement>('.face')!, t.person.name);
       card.setAttribute(
         'aria-label',
         t.label + ' ' + t.person.name + ' ' + t.items.map((id) => ingredients[id]).join(', '),
@@ -141,13 +130,13 @@ export class TicketStrip {
       card.className =
         'receipt delivery' + (had ? '' : ' enter') + (row.state === 2 ? ' done' : '');
       card.innerHTML =
-        '<header><span>' +
+        '<header><strong class="shop">DELIVERY</strong><div class="meta"><span>' +
+        ['Cook', 'Packed', 'Done'][row.state] +
+        '</span><time></time></div><div class="guest"><span>' +
         row.title +
-        '</span><time>' +
-        ['COOK', 'PACKED', 'DONE'][row.state] +
-        '</time></header><ul>' +
+        '</span></div></header><ul>' +
         lines(row.items, []) +
-        '</ul>';
+        '</ul><i class="bars"></i>';
       card.setAttribute(
         'aria-label',
         row.title + ' ' + row.items.map((id) => ingredients[id]).join(', '),

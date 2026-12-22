@@ -1,0 +1,319 @@
+/* Speaker textbox: portrait tile on the left, name plate on the top edge, line in cream. */
+.say {
+  --face: clamp(96px, 22vh, 176px);
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 0;
+  box-sizing: border-box;
+  text-align: left;
+}
+.say .portrait {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--face);
+  height: var(--face);
+  background-color: #f2b632;
+  background-repeat: no-repeat;
+  border: 4px solid #231815;
+  border-radius: 14px;
+  box-shadow: 5px 5px 0 #231815aa;
+  font: normal calc(var(--face) * 0.5) / 1 system-ui;
+  color: #231815;
+}
+.say-text {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: calc(var(--face) * 0.72);
+  margin-left: -12px;
+  padding: 26px 24px 18px 34px;
+  box-sizing: border-box;
+  background: #fff6e0;
+  color: #231815;
+  border: 4px solid #231815;
+  border-radius: 6px 16px 16px 6px;
+  box-shadow: 6px 6px 0 #231815aa;
+}
+.say .portrait[hidden] {
+  display: none;
+}
+.say .portrait[hidden] + .say-text {
+  margin-left: 0;
+  padding-left: 24px;
+}
+.say-text b {
+  position: absolute;
+  top: -19px;
+  left: 24px;
+  max-width: calc(100% - 40px);
+  padding: 5px 16px 3px;
+  background: #c8321f;
+  color: #fff6e0;
+  border: 4px solid #231815;
+  border-radius: 8px;
+  transform: rotate(-1.2deg);
+  font:
+    400 clamp(16px, 2.6vh, 22px) / 1.1 'Luckiest Guy',
+    Impact,
+    sans-serif;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.say-text .bubble {
+  margin: 0;
+  font:
+    700 clamp(15px, 2.5vh, 20px) / 1.4 Commissioner,
+    Arial,
+    sans-serif;
+}
+
+/* Passing remarks: the same box, pinned to the bottom of the HUD. */
+#hud .bark {
+  --face: clamp(72px, 15vh, 128px);
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  translate: -50% 0;
+  width: min(680px, calc(100vw - 24px));
+  animation: say-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+#hud .bark .say-text .bubble {
+  font-size: clamp(13px, 2.1vh, 17px);
+}
+@keyframes say-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@media (pointer: coarse) {
+  #hud .bark {
+    --face: 64px;
+    bottom: 64px;
+    width: min(430px, 48vw);
+  }
+  #hud .bark .say-text {
+    padding: 18px 12px 10px 24px;
+  }
+  #hud .bark .say-text .bubble {
+    font-size: 12px;
+  }
+}
+@media (pointer: coarse) and (orientation: portrait) {
+  #hud .bark {
+    bottom: 230px;
+    width: calc(100vw - 16px);
+  }
+}
+
+/* Conversations: the box sits at the bottom of the screen with the replies stacked above it. */
+dialog.talk {
+  width: min(900px, calc(100vw - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 12px);
+  margin: auto auto 14px;
+  padding: 0 8px 8px 0;
+  box-sizing: border-box;
+  border: 0;
+  background: transparent;
+  color: #231815;
+  overflow: auto;
+}
+.talk::backdrop {
+  background: linear-gradient(#120b0900 35%, #120b09b3);
+}
+.talk form {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.talk small {
+  align-self: flex-start;
+  padding: 4px 12px;
+  border-radius: 20px;
+  background: #231815;
+  color: #ffc531;
+  font:
+    800 12px Commissioner,
+    Arial,
+    sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.talk nav {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 7px;
+}
+.talk .say {
+  margin-top: 16px;
+}
+.talk .say-text {
+  padding-bottom: 46px;
+}
+.talk .bubble {
+  cursor: default;
+}
+.talk .bubble.pop {
+  animation: say-in 200ms ease-out both;
+}
+.talk nav button {
+  min-height: 44px;
+  max-width: min(560px, 100%);
+  padding: 9px 18px;
+  text-align: left;
+  background: #fff6e0;
+  color: #231815;
+  border: 3px solid #231815;
+  border-radius: 10px;
+  box-shadow: 4px 4px 0 #231815aa;
+  font:
+    800 15px Commissioner,
+    Arial,
+    sans-serif;
+  cursor: pointer;
+  transition:
+    translate 120ms,
+    background-color 120ms;
+}
+.talk nav button:hover,
+.talk nav button:focus-visible {
+  background: #ffc531;
+  translate: -5px 0;
+}
+.talk nav button:focus-visible {
+  outline: 3px solid #fff6e0;
+  outline-offset: 2px;
+}
+.talk nav button.seen {
+  background: #e4d5b4;
+  color: #6b5a48;
+}
+.talk nav button.seen::after {
+  content: ' ✓';
+}
+.talk nav .extra {
+  background: #17806d;
+  color: #fff6e0;
+}
+.talk nav .bye {
+  background: #231815;
+  color: #fff6e0;
+}
+/* Next rides inside the box, bottom right. */
+.talk nav:has(.next) {
+  position: absolute;
+  right: 14px;
+  bottom: 10px;
+  z-index: 2;
+}
+.talk nav .next {
+  min-height: 38px;
+  padding: 6px 22px;
+  background: #ffc531;
+  box-shadow: 3px 3px 0 #231815;
+}
+.talk .close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 44px;
+  min-height: 44px;
+  border: 3px solid #231815;
+  border-radius: 50%;
+  background: #fff6e0;
+  color: #231815;
+  font-size: 24px;
+  cursor: pointer;
+}
+.talk [hidden] {
+  display: none;
+}
+.talk[open] {
+  animation: say-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@media (max-height: 520px) {
+  dialog.talk {
+    margin-bottom: 4px;
+  }
+  .talk .say {
+    --face: 76px;
+  }
+  .talk .say-text {
+    padding: 18px 14px 40px 24px;
+  }
+  .talk .say-text .bubble {
+    font-size: 13px;
+  }
+  /* Topics share rows so four of them still fit above the box. */
+  .talk nav:not(:has(.next)) {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .talk nav button {
+    min-height: 38px;
+    padding: 5px 10px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 560px) {
+  .talk .say {
+    --face: 82px;
+  }
+  .talk .say-text {
+    padding-left: 24px;
+    padding-right: 12px;
+  }
+}
+
+/* Cutscene subtitles use the same box. */
+.movie .say {
+  position: absolute;
+  bottom: 5vh;
+  left: 50%;
+  translate: -50% 0;
+  width: min(900px, 94vw);
+}
+
+/* A keeper's counter or the warehouse form introduces who is selling. */
+.supplier .say {
+  --face: 68px;
+  margin: 14px 0 6px;
+}
+.supplier .say-text b {
+  display: none;
+}
+.supplier .say-text {
+  align-self: center;
+  min-height: 0;
+  padding: 10px 14px 10px 26px;
+  box-shadow: none;
+}
+.supplier .say-text .bubble {
+  font-size: 13px;
+}
+.supplier .say .portrait {
+  box-shadow: none;
+}
+@media (max-height: 550px) {
+  .supplier .say {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .say,
+  .talk[open],
+  .talk .bubble {
+    animation: none !important;
+  }
+}

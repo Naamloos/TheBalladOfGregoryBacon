@@ -109,3 +109,11 @@ Mark missing ingredients, show prep progress and select matching tickets on pick
 Use the approved 19 layouts across 14 addresses. The branch has a left staff passage in plan view, an indoor washroom and café table alongside the outdoor staff facilities. The four shops and five homes have distinct circulation and furnishings. Mercy General has triage and treatment bays. Union Print has a press floor. The flat has laundry below the upstairs home. Both the flat and the tower use walkable stairs with no interaction required. Keep all four tunnel mouths visible from the roads. Bacon Tower has reception, claims, a tenant apartment, a boardroom and an executive suite.
 
 Keep the surrounding blocks scenic. Characters stay on 2D planes. Use existing CC0 models throughout the game where they suit the object and its behavior.
+
+## World interaction (2026-12-22)
+
+Gregory Bacon is a private businessman whose control comes from deeds, leases, fees and contracts, never official office. The town has optional interactive objects, some charging small fees. Flat purchases appear physically. A hidden night-time secret summons Golden Gregory Bacon, a fully gold ghost with red eyes.
+
+## Interface (2026-12-22)
+
+The HUD and dialogs use a diner look: cream panels, ink outlines, ketchup and mustard. Order tickets are till receipts. Every speaker, including passing remarks and cutscene lines, uses one bottom textbox with a character portrait; this replaces the top caption pop-ups for speech. System notices stay at the top.

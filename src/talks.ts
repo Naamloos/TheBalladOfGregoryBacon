@@ -1,5 +1,5 @@
 import type { VoiceGender } from './tts';
-import { shopkeepers } from './shops';
+import { hideBark, speakerBox } from './dialogue';
 
 // Career conversations. Story time ends with a payphone call from Gregory Bacon (openCall), played as
 // a run of messages in a panel. Gail Mail and Jack Track can also be chatted to: they greet you in
@@ -424,9 +424,8 @@ const trees: Record<string, Talk[]> = {
 export function openChoice(heading: string, text: string, options: [label: string, run: () => void][]) {
   const p = panel('');
   p.dialog.oncancel = (e) => e.preventDefault();
-  p.dialog.querySelector<HTMLElement>('header button')!.hidden = true;
+  p.dialog.querySelector<HTMLElement>('.close')!.hidden = true;
   p.show({ who: heading, text, voice: 'male' });
-  p.dialog.querySelector<HTMLElement>('.phone')!.hidden = true;
   const buttons = options.map(([label, run], i) => {
     const button = document.createElement('button');
     button.type = 'button';
@@ -459,26 +458,6 @@ export function talkFor(id: string, chapter: number) {
   return more ? { greeting: tree.greeting, topics: [...tree.topics, more] } : tree;
 }
 
-// Who is shown beside each line. The payphone has no picture, so it shows a handset.
-const faces: Record<string, string> = {
-  'Gregory Bacon': '/gregory-full.png',
-  'Petrik Hop': '/petrik.png',
-  'Beverly Talon': '/irs.png',
-  'Sal Monella': '/inspector.png',
-  'Francine Fork': '/critic.png',
-  'Gail Mail': '/gail-mail.png',
-  'Jack Track': '/jack-track.png',
-  'Brenda Loaf': '/brenda-loaf.png',
-  'Sidney Suds': '/sidney-suds.png',
-  'Marge Hedge': '/marge-hedge.png',
-  'Carl Curb': '/carl-curb.png',
-};
-
-function faceFor(who: string) {
-  if (faces[who]) return faces[who];
-  const keeper = shopkeepers.find((s) => s.name === who);
-  return keeper ? `/${keeper.id}.png` : '';
-}
 export function chunks(text: string) {
   const sentences = text.match(/[^.!?]+[.!?]+/g) ?? [text];
   const out: string[] = [];
@@ -502,13 +481,14 @@ function panel(heading: string) {
   const dialog = document.createElement('dialog');
   dialog.className = 'talk';
   dialog.innerHTML =
-    '<form method="dialog"><header><img alt="" hidden /><span class="phone" aria-hidden="true" hidden>☎</span>' +
-    '<b></b><button aria-label="Close">×</button></header><small></small><p class="bubble"></p><nav></nav></form>';
+    '<form method="dialog"><small></small><nav></nav><button class="close" aria-label="Close">×</button></form>';
+  const box = speakerBox();
+  dialog.querySelector('form')!.append(box.root);
   dialog.querySelector('small')!.textContent = heading;
   dialog.querySelector('small')!.hidden = !heading;
-  const img = dialog.querySelector('img')!;
-  const handset = dialog.querySelector<HTMLElement>('.phone')!;
-  const bubble = dialog.querySelector<HTMLElement>('.bubble')!;
+  const bubble = box.root.querySelector<HTMLElement>('.bubble')!;
+  // Tapping the line moves on, like Next.
+  bubble.onclick = () => dialog.querySelector<HTMLButtonElement>('.next')?.click();
   const api = {
     dialog,
     nav: dialog.querySelector('nav')!,
@@ -516,12 +496,7 @@ function panel(heading: string) {
     keys: (_e: KeyboardEvent) => {},
     // Shows one message: the speaker's face and name, and the line itself.
     show(m: Message) {
-      const face = faceFor(m.who);
-      img.hidden = !face;
-      if (face) img.src = face;
-      handset.hidden = !!face;
-      dialog.querySelector('b')!.textContent = m.who;
-      bubble.textContent = m.text;
+      box.show(m.who, m.text);
       bubble.classList.remove('pop');
       void bubble.offsetWidth;
       bubble.classList.add('pop');
@@ -535,6 +510,7 @@ function panel(heading: string) {
         },
         { once: true },
       );
+      hideBark();
       document.body.append(dialog);
       dialog.showModal();
     },
@@ -587,7 +563,7 @@ export function openTalk(tree: Talk, o: Options) {
   const who = speakers[o.id];
   const p = panel('');
   // The Goodbye topic closes the conversation; Escape still works on desktop.
-  p.dialog.querySelector<HTMLElement>('header button')!.hidden = true;
+  p.dialog.querySelector<HTMLElement>('.close')!.hidden = true;
   const say = (text: string) =>
     chunks(text).map((line): Message => ({ who: who.name, text: line, voice: who.voice }));
   const keyOf = (i: number) => o.id + '#' + o.chapter + '#' + i;
