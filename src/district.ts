@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { facade, furnishings, grounds } from './architecture';
 import { finish, Dresser, reskin } from './rooms';
 import { exhibits, favors, favorStep } from './favors';
-import { texture } from './menu';
+import { quadrants, texture } from './menu';
 import { boss, facesBack, hosts, names, places, type Progress } from './chapters';
 import type { Prop } from './main';
 
@@ -24,6 +24,14 @@ export type Box = (
 // A furnished room above the outdoor render distance shares the same controller and physics.
 export const floor = 110;
 export function district(scene: THREE.Scene, box: Box, portrait: (i: number) => THREE.Texture, props: Map<number, Prop>) {
+  const prints = quadrants('exhibits', 4, 3);
+  function print(index: number, x: number, y: number, z: number, size: number, yaw: number) {
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(size, size),
+      new THREE.MeshBasicMaterial({ map: prints[index] }));
+    mesh.position.set(x, y, z);
+    mesh.rotation.y = yaw;
+    scene.add(mesh);
+  }
   const mogul = texture('gregory-full');
   const face = (i: number) => (i === boss ? mogul : portrait(i));
   function actor() {
@@ -134,23 +142,34 @@ export function district(scene: THREE.Scene, box: Box, portrait: (i: number) => 
       [], [2, 4.63], [8.6, 5.34], [3.7, 2.42], [5.5, 3]][i];
     const hostX = x + s * (u - w / 2), hostZ = at(v - d / 2);
     const panelZ = at(d / 2 - .4);
-    const panelX = x + s * (i === 0 || i === 4 || i === 6 || i === 7 ? -2.04 : 2.04);
-    reskin(box('panel-1', 'Inspect exhibit', panelX, 1.77, panelZ, 1.82, 1.3, .12, 0x9e7547), 'panel', 0x6b4128);
-    const exhibit = board(panelX, 1.87, panelZ - s * .075, 1.8, s > 0);
+    const panelX = x + s * ([0, 4, 6, 7].includes(i) ? -1.5 : 1.5);
+    reskin(box('panel-1', 'Inspect exhibit', panelX, 1.77, panelZ, 1.06, 1.36, .12, 0x9e7547), 'panel', 0x6b4128);
+    print(i, panelX, 1.92, panelZ - s * .075, .94, s > 0 ? Math.PI : 0);
+    const exhibit = board(panelX, 1.26, panelZ - s * .075, 1, s > 0);
     board(x, 2.98, panelZ - s * .08, 3, s > 0)(name);
     if (i === 4) {
-      const painting = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 2.56),
-        new THREE.MeshBasicMaterial({ map: mogul, transparent: true }));
-      painting.position.set(x, 1.85, at(-3.64));
-      painting.rotation.y = Math.PI;
-      scene.add(painting);
+      print(10, x, 1.85, at(-3.64), 1.7, s > 0 ? 0 : Math.PI);
+      print(11, x - s * (w / 2 - .36), 2.35, at(-2.4), 1.1, s * Math.PI / 2);
     }
     const tenant = actor();
     tenant.position.set(hostX, 1.1, hostZ);
     rooms.push({ i, x, z, s, w, d, exhibit, tenant, decor, hostX, hostZ, height: h });
   }
   function homeDoor(x: number, z: number, s: number, d: number) {
-    const mesh = box('entry-9', 'Your flat', x, 1.3, z + s * (d / 2 - thick / 2), 1.8, 2.6, thick, 0x5b3424);
+    const mesh = box('entry-9', 'Your flat', x, 1.4, z + s * (d / 2 - thick / 2), 1.8, 2.8, thick, 0x214746);
+    reskin(mesh, 'panel', 0x214746);
+    const door = new Dresser();
+    for (const side of [-1, 1]) {
+      for (const dx of [-.39, .39]) {
+        for (const y of [-.63, .63]) {
+          door.block(dx, y, side * .17, .71, 1.12, .05, 0x122f30);
+          door.block(dx, y, side * .2, .61, 1.02, .04, 0x326663);
+        }
+      }
+      door.block(.68, -.15, side * .24, .12, .32, .05, 0xb78535);
+      door.block(.56, -.12, side * .3, .32, .065, .08, 0xe7be68);
+    }
+    mesh.add(door.build());
     lock = [...props.values()].find((prop) => prop.mesh === mesh);
   }
   const notices = places.map(({ x, z, name, color }, i) => {
@@ -169,7 +188,8 @@ export function district(scene: THREE.Scene, box: Box, portrait: (i: number) => 
     if (i === 5) {
       // The bank has a separate shop shell and keeper.
       box('panel-1', 'Inspect exhibit', x - 2.45, 1.65, -25.72, 1.78, 1.15, .12, 0x80552f);
-      board(x - 2.45, 1.82, -25.8, 1.72, true)(exhibits[i][0]);
+      print(i, x - 2.45, 1.79, -25.8, .78, Math.PI);
+      board(x - 2.45, 1.24, -25.8, 1.35, true)(exhibits[i][0]);
       return board(x, 3.8, z - .7, 5);
     }
     const height = i === 8 ? 5 * storey : i === 9 ? 2 * storey : 5;

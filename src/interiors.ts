@@ -27,13 +27,13 @@ const partitions: number[][][] = [
   // Your flat · 2
   [[0, 4, 3, 4], [4.5, 4, 4.5, 0], [7, 0, 7, 3, 6.5, 3], [5, 3, 4.5, 3], [7.8, 0, 7.8, 4]],
   // Bacon Tower · G
-  [[5.5, 0, 5.5, 2]],
+  [],
   // Bacon Tower · 2
   [[0, 3, 1.5, 3], [3, 3, 3, 0]],
   // Bacon Tower · 3
   [[0, 3, 2.5, 3], [4, 3, 4, 0], [7, 0, 7, 3, 6, 3]],
   // Bacon Tower · 4
-  [[5.5, 0, 5.5, 4], [5.5, 5.5, 5.5, 8], [7, 8, 7, 5.55, 8, 5.55], [9.5, 5.55, 11, 5.55]],
+  [[6.28, 0, 6.28, 4], [6.28, 8, 6.28, 5.55], [6.28, 5.55, 8, 5.55], [9.5, 5.55, 11, 5.55]],
   // Bacon Tower · 5
   [[6, 3, 7.8, 3]],
 ];
@@ -60,7 +60,7 @@ const furniture: Fixture[][] = [
   [
     ['bedDouble', 2, 1.45, 2.5, 1.1, 2.1], ['toilet', 7.08, .9, .67, 1, .9],
     ['shower', 8.11, 1, .95, 2.2, 1], ['kitchenSink', .95, 4.8, 1, 1, 1.6, 1],
-    ['kitchenCabinet', .95, 6.45, 1, 1, 1.7, 1], ['table', 3.7, 4.5, 1.4, .9, 1],
+    ['kitchenCabinet', .95, 6.45, 1, 1, 1.7, 1], ['table', 2.45, 5.1, 1.4, .9, 1],
     ['frying-pan', .96, 6.64, .62, .18, .92, 0, 1],
     ['cooking-spatula', .86, 5.93, .26, .12, .48, 0, 1],
     ['loungeSofa', 7.3, 5.25, 2.3, 1.1, 1, 2], ['bench', 7.2, 7.1, 2, .55, .64],
@@ -134,7 +134,7 @@ type Look = {
   art: ['back' | 'left' | 'right', number, Art, string][];
   shelves?: ['back' | 'left' | 'right', number, number, Goods, number][];
   rugs?: [number, number, number, number][];
-  plants?: [number, number][];
+  plants?: [u: number, v: number, originalU?: number][];
 };
 const looks: Look[] = [
   { wall: 'stripe', color: 0xf1dfb4, ink: 0xe0c07c, low: 0x7a4a34, floor: 'planks', ground: 0xa8703f, groundInk: 0, rug: 0x8a3a3a,
@@ -145,12 +145,12 @@ const looks: Look[] = [
     shelves: [['back', 3.7, 1.9, 'jars', 1.6]], rugs: [[5.6, 6, 2.4, 2]], plants: [[8.3, 7.2]] },
   { wall: 'damask', color: 0xd9a99a, ink: 0xc98a7e, low: 0x6e3b45, floor: 'planks', ground: 0x8c5a36, groundInk: 0, rug: 0x2f6b62,
     art: [['back', 2, 'fish', 'BRINE TIME'], ['right', 5.2, 'sun', 'LOW TIDE'], ['back', 4.25, 'hill', 'INLAND']],
-    shelves: [['left', 5.6, 2, 'jars', 2.4]], rugs: [[5.6, 5.4, 2.6, 2.4]], plants: [[4.6, 7.2], [.8, 3.5]] },
+    shelves: [['left', 5.6, 2, 'jars', 2.4]], rugs: [[5.6, 5.4, 2.6, 2.4]], plants: [[2.45, 7.2, 4.6], [.8, 3.5]] },
   { wall: 'stripe', color: 0xb9cf9c, ink: 0xa3bd84, low: 0x4f6638, floor: 'planks', ground: 0x9a6a42, groundInk: 0, rug: 0x6b4a8a,
     art: [['back', 1.9, 'eye', 'IT SEES'], ['left', 6.6, 'sun', 'MOSS DAWN'], ['right', 1.6, 'loaf', 'COMPOST']],
-    shelves: [['back', 6, 1.9, 'jars', 3]], rugs: [[2.2, 5.6, 2.6, 2]], plants: [[8.2, 1.7], [4.4, 7.2]] },
+    shelves: [['back', 6, 1.9, 'jars', 3]], rugs: [[2.2, 5.6, 2.6, 2]], plants: [[8.2, 1.7], [6.65, 7.2, 4.4]] },
   { wall: 'damask', color: 0x6f2a3a, ink: 0x9a4a52, low: 0x3a2420, floor: 'checker', ground: 0xf0e6cc, groundInk: 0x2b2b33, rug: 0x6e1f2c,
-    art: [['back', 1.6, 'pig', 'ME, THINNER'], ['left', 4.6, 'chart', 'MY MONEY'], ['right', 5.3, 'loaf', 'GOLD BUN']],
+    art: [['right', 5.3, 'sun', 'AFTER THE RAIN']],
     rugs: [[4.6, 5.2, 3.4, 2.6]], plants: [[.8, 4.4], [8.2, 5.2]] },
   { wall: 'plaster', color: 0xd8eae4, ink: 0, low: 0x3f8a82, floor: 'checker', ground: 0xe9f0ee, groundInk: 0xb5ccc8, rug: 0x3f8a82, curtain: 0x7ab8ae,
     art: [['left', 5.4, 'eye', 'EYE CHART'], ['back', 1.5, 'chart', 'BILLING'], ['right', 6.1, 'hill', 'GET WELL-ISH']],
@@ -171,10 +171,10 @@ const looks: Look[] = [
     art: [['left', 3.2, 'chart', 'DENIALS'], ['right', 6.6, 'hill', 'HANG ON']],
     shelves: [['left', 5.6, 1.5, 'boxes', 2.4], ['back', 4.6, 1.9, 'boxes', 2.6]], plants: [[.8, 7.2]] },
   { wall: 'stripe', color: 0xbfd0dc, ink: 0xa8bccc, low: 0x3c5066, floor: 'planks', ground: 0x8f7a62, groundInk: 0, rug: 0x7a3a5a, curtain: 0x7a3a5a,
-    art: [['back', 1.8, 'hill', 'A WINDOW'], ['right', 6.4, 'eye', 'LEASE'], ['left', 3, 'sun', 'WEEKEND']],
+    art: [['back', 1.8, 'hill', 'A WINDOW'], ['right', 5.05, 'eye', 'LEASE'], ['left', 4.1, 'sun', 'WEEKEND']],
     shelves: [['back', 3.5, 1.9, 'jars', 1.2]], rugs: [[8.2, 6.2, 2.4, 2]], plants: [[.8, 3.6]] },
   { wall: 'panel', color: 0x7a4a2e, ink: 0, low: 0x4a2c1c, floor: 'carpet', ground: 0x5e2634, groundInk: 0, rug: 0x3c1822, curtain: 0x24384a,
-    art: [['left', 2.2, 'chart', 'Q4: MORE'], ['left', 5.6, 'chart', 'Q5: MOST'], ['right', 3, 'pig', 'CHAIRMAN']],
+    art: [['left', 2.2, 'chart', 'Q4: MORE'], ['left', 5.6, 'chart', 'Q5: MOST'], ['right', 4.75, 'pig', 'CHAIRMAN']],
     shelves: [['left', 3.9, 1.9, 'books', 1.8]], plants: [[.8, 7.2], [10.3, 4.6]] },
   { wall: 'damask', color: 0x2f3b44, ink: 0x47565f, low: 0x3c2418, floor: 'checker', ground: 0xe8ddc2, groundInk: 0x201c22, rug: 0x7a1f2c, curtain: 0xb08a2e,
     art: [['left', 2, 'pig', 'AT BIRTH'], ['left', 6.4, 'pig', 'AT LUNCH'], ['right', 6.4, 'pig', 'FOREVER']],
@@ -293,9 +293,9 @@ export function furnish(scene: THREE.Group, box: Box, board: Sign, routes: Map<s
       room.shelf(goods, px, pz, yaw, w, goods === 'boxes' ? [base + y, base + y + .65] : [base + y, base + y + .52]);
     }
     for (const [u, v, w, d] of look.rugs ?? []) room.rug(x(u), z(v), base + .1, w, d, look.rug, 0xe8cf9c);
-    for (const [u, v] of look.plants ?? []) {
+    for (const [u, v, originalU = u] of look.plants ?? []) {
       room.plant(x(u), z(v), base + .1, 1.15);
-      box('district-' + i + '-' + level + '-plant-' + u + '-' + v, 'Potted plant', x(u), base + .5, z(v), .5, .8, .5, 0x3f8a48).visible = false;
+      box('district-' + i + '-' + level + '-plant-' + originalU + '-' + v, 'Potted plant', x(u), base + .5, z(v), .5, .8, .5, 0x3f8a48).visible = false;
     }
   }
   // The shaft runs back to the rear wall. Its cab is a real recess behind a closed scissor gate.
@@ -385,7 +385,8 @@ export function furnish(scene: THREE.Group, box: Box, board: Sign, routes: Map<s
     const base = level * storey;
     const height = levels > 1 ? storey : 4.9;
     const look = looks[index];
-    let serial = 0;
+    // Reserve the retired lobby partition and wainscot IDs.
+    let serial = index === 9 ? 2 : 0;
     const id = () => 'district-' + i + '-' + level + '-fit-' + serial++;
     function place(name: Model, u: number, v: number, w: number, h: number, d: number,
       turns = 0, bottom = 0, solid = true) {
@@ -495,16 +496,16 @@ export function furnish(scene: THREE.Group, box: Box, board: Sign, routes: Map<s
     }
     if (index === 9) {
       // Turnstile: two steel cabinets, a pair of bars between them and a permanently red light.
-      box(id(), 'Security gate', x(1.48), .65, z(5), .7, 1.3, 2, 0x394659).visible = false;
+      box(id(), 'Security gate', x(6.32), .65, z(5), .7, 1.3, 2, 0x394659).visible = false;
       const metal = std(0xc3cad0, .25, .55);
       for (const v of [4.2, 5.8]) {
-        room.block(x(1.48), .62, z(v), .66, 1.04, .34, 0x394659, 0, .05, .4, .3);
-        room.block(x(1.48), 1.17, z(v), .7, .07, .4, 0xc3cad0, 0, .03, .25, .55);
-        room.block(x(1.48), 1.215, z(v), .16, .02, .16, 0xc93632);
+        room.block(x(6.32), .62, z(v), .66, 1.04, .34, 0x394659, 0, .05, .4, .3);
+        room.block(x(6.32), 1.17, z(v), .7, .07, .4, 0xc3cad0, 0, .03, .25, .55);
+        room.block(x(6.32), 1.215, z(v), .16, .02, .16, 0xc93632);
       }
       for (const y of [.55, .95]) {
-        room.add(new THREE.CylinderGeometry(.03, .03, 1.3, 10), metal, x(1.48), y, z(5), Math.PI / 2);
-        for (const v of [4.4, 5.6]) room.add(new THREE.CylinderGeometry(.07, .07, .08, 16), metal, x(1.48), y, z(v), Math.PI / 2);
+        room.add(new THREE.CylinderGeometry(.03, .03, 1.3, 10), metal, x(6.32), y, z(5), Math.PI / 2);
+        for (const v of [4.4, 5.6]) room.add(new THREE.CylinderGeometry(.07, .07, .08, 16), metal, x(6.32), y, z(v), Math.PI / 2);
       }
     }
     if (index === 13) {

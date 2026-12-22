@@ -215,11 +215,11 @@ export type Art = 'hill' | 'sun' | 'pig' | 'sock' | 'loaf' | 'fish' | 'chart' | 
 // Each sheet is a 3x3 grid in reading order. Empty cells are unused.
 const gallery = [
   ['GRAMPS HILL', 'PAID OFF?', 'SLEEP WELL', 'RENT VS ME', 'THE OTHER ONE', 'ROOMMATE', 'BRINE TIME', 'LOW TIDE', 'INLAND'],
-  ['IT SEES', 'MOSS DAWN', 'COMPOST', 'MY MONEY', 'GOLD BUN', 'EYE CHART', 'BILLING', 'GET WELL-ISH', 'CIRCULATION'],
+  ['IT SEES', 'MOSS DAWN', 'COMPOST', '', '', 'EYE CHART', 'BILLING', 'GET WELL-ISH', 'CIRCULATION'],
   ['PAGE SIX', 'LOST: ONE', 'LOAD SIZES', 'DINNER', 'SOMEDAY', 'GROWTH', 'DENIALS', 'MY FIRST SUNSET', 'HANG ON'],
   ['A WINDOW', '', 'WEEKEND', 'Q4: MORE', 'Q5: MOST', 'BUN, 1994', 'CATCH OF MAY', 'GRAVY INDEX', 'BLUE SCREEN'],
-  ['LANDLORD', 'ME, THINNER', 'CENSORED', 'OUR VALUES', 'ALSO VALUES', 'CHAIRMAN', 'AT LUNCH', 'FOREVER', 'FOUNDER'],
-  ['BEFORE PAVING', '', 'OUR FOUNDER', '', 'COLLATERAL', 'THE ONE THAT COMPILED', 'SALES-ISH', '', 'AT BIRTH'],
+  ['LANDLORD', '', 'CENSORED', 'OUR VALUES', 'ALSO VALUES', 'CHAIRMAN', 'AT LUNCH', 'FOREVER', 'FOUNDER'],
+  ['BEFORE PAVING', 'AFTER THE RAIN', 'OUR FOUNDER', '', 'COLLATERAL', 'THE ONE THAT COMPILED', 'SALES-ISH', '', 'AT BIRTH'],
   ['', '', '', '', '', '', 'LEASE', '', ''],
 ];
 const sheets = new Map<number, HTMLImageElement>();

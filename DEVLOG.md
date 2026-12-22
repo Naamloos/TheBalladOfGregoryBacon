@@ -871,3 +871,6 @@ Playtest the lift, stairs and doorways on desktop and touch, measure a phone, th
 
 ## 2026-12-22 framed artwork
 - src/rooms.ts loads seven public/gallery PNG sheets with existing captions and procedural fallback. Includes Gregory's childhood photo, anime lunch and all-seeing eye. Updated ASSETS and ROADMAP. No dependencies or blockers. Reviewed sheets and mappings only. Next check framing and loading on mobile.
+
+## 2026-12-22 district notes
+- Updated src/interiors.ts, district.ts, rooms.ts, architecture.ts and world.ts for the tower layout, entry clearance, artwork, flat door, planting and tunnel signs. Added public/exhibits.png. No new dependencies or known blockers. Reviewed diff and image sheet only. Next walk the annotated locations in Career and check exhibit interactions.

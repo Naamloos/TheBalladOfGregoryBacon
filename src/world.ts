@@ -895,9 +895,9 @@ export function buildWorld(
       landscape.add(block, timber, 0, y, z, 0, 0, 0, 96, 0.14, 0.31);
     for (const x of [side * 39, side * 34]) tree(x, -28.5, 1);
     for (const z of [-18, 35]) {
-      const x = side * 42;
-      box('edge-post-' + x + '-' + z, 'Town limits', x, 1.45, z - 4.65, 0.14, 2.9, 0.14, 0x495348);
-      sign('TRIP HAZARD', x - side * 0.16, 2.5, z - 4.65, 3.4, red, -side * Math.PI / 2);
+      const x = side * 55.5;
+      box('edge-post-' + side * 42 + '-' + z, 'Town limits', x, 1.45, z - 2.55, 0.14, 2.9, 0.14, 0x495348);
+      sign('TRIP HAZARD', x - side * 0.16, 2.5, z - 2.55, 3.4, red, -side * Math.PI / 2);
       const stone = std(0x807d72);
       const mouth = side * 51;
       const liner = std(0x303443), glow = std(0xffdf99, .5, 0, 0xffc460, 1.3);

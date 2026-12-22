@@ -7,7 +7,7 @@ const ivory = std(0xffedcd), dark = std(0x263344), brass = std(0xc89142, 0.32, 0
 const warm = std(0xffdb94, 0.5, 0, 0xffb64a, 0.85);
 const cool = std(0xc8f7ff, 0.5, 0, 0x9eeeff, 0.7);
 const red = std(0xb73031), teal = std(0x167974);
-const stone = std(0xcdc7b6), hedge = std(0x3f7d3c), leaf = std(0x56a04b), timber = std(0x6b4a33);
+const stone = std(0xcdc7b6), timber = std(0x6b4a33);
 const blooms = [std(0xe8554e), std(0xf6c445), std(0xf4f0e6), std(0xd77ac0)];
 
 const amberGlass = nightGlow(0xffc068, 0.012, 1.1), paleGlass = nightGlow(0xa6ecff, 0.03, 1);
@@ -209,12 +209,6 @@ export function grounds(i: number) {
   b.add(cube, stone, 0, 0.05, 1.7, 0, 0, 0, 3.2, 0.1, 0.8);
   if (!rear || i === 8) b.add(cube, stone, 0, 0.03, 1.4, 0, 0, 0, 11.8, 0.06, 2.8);
   for (const s of [-1, 1]) {
-    // Low hedge under the windows with flowers on top.
-    b.add(cube, hedge, s * 3.9, 0.32, 1.1, 0, 0, 0, 3.4, 0.64, 0.9);
-    for (let j = 0; j < 4; j++) {
-      b.add(ball(0.34), leaf, s * (2.6 + j * 0.85), 0.66, 1.1);
-      b.add(ball(0.11), blooms[(j + (s > 0 ? 2 : 0) + i) % 4], s * (2.6 + j * 0.85), 0.96, 1.4);
-    }
     // Lamp post lining the path.
     b.add(cyl(0.12, 0.16, 0.3), dark, s * 2, 0.15, 5);
     b.add(cyl(0.04, 0.06, 3.2), dark, s * 2, 1.6, 5);
@@ -243,10 +237,6 @@ export function grounds(i: number) {
     b.add(cube, cool, 4.2, 0.88, 2.89, 0, 0, 0, 0.5, 0.5, 0.04);
     b.add(cube, dark, 4.2, 0.12, 2.6, 0, 0, 0, 0.6, 0.24, 0.45);
   } else if (i === 8) {
-    for (const s of [-1, 1]) {
-      b.add(cyl(0.5, 0.56, 1), brass, s * 2.3, 0.5, 2.6);
-      b.add(ball(0.52), leaf, s * 2.3, 1.25, 2.6);
-    }
     b.add(cyl(0.05, 0.07, 7.5), brass, 6, 3.75, 3.5);
     b.add(ball(0.12), warm, 6, 7.55, 3.5);
     b.add(cube, red, 6.7, 6.9, 3.5, 0, 0, 0, 1.3, 0.8, 0.04);

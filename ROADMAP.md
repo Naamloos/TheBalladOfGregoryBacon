@@ -120,3 +120,5 @@ Nine character references refreshed. Developer to audition the takes and resume 
 - 2026-12-22: visual pass 3 written: procedural furniture, cased doorways, walk-in-depth lift cab and shaft, detailed rear walls. Awaiting developer playtest.
 
 - 2026-12-22 generated artwork wired into all 51 framed pictures. Awaiting in-game review.
+
+- 2026-12-22 implemented the 15 district notes. Check tower circulation, art sightlines, doorway clearance and tunnel signs in play.

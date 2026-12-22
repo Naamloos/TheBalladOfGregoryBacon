@@ -154,3 +154,6 @@ No downloaded media. src/furniture.ts builds the furnishings at runtime with its
 
 ## 2026-12-22 framed artwork
 ImageGen sheets public/gallery-0.png through gallery-6.png supply 51 prints. See src/rooms.ts for cell assignments. LEASE uses Gregory beneath the all-seeing eye.
+
+## 2026-12-22 district exhibits
+ImageGen public/exhibits.png is a 4 by 3 sheet with ten exhibits in location order, then Glen on air and a lily pond. Glen also uses the sunset from gallery-5.
