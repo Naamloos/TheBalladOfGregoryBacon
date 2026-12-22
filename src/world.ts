@@ -4,6 +4,7 @@ import { plan, bins, pantryIslands } from './layout';
 import { ingredients } from './menu';
 import { checker } from './surfaces';
 import { buildShops } from './shops';
+import { sleepingBag } from './sleepingBag';
 import { placeholderPosterTexture, wallPosters } from './placeholders';
 import {
   Batch,
@@ -567,26 +568,24 @@ export function buildWorld(
     'Rise and grind. Mostly rise.',
   );
   hide(bag);
-  const quilt = new Batch().add(slab(1.35, 2.8, 0.35, 0.55, 0.09), std(teal, 0.85), 0, 0.045, 0);
-  for (let i = 0; i < 9; i++) quilt.add(cyl(0.04, 0.04, 1.05, 8), std(0x1f6361, 0.85), 0, 0.39, (i - 4) * 0.3, 0, 0, Math.PI / 2);
-  place(quilt.build(), 0, 0, -9.5);
+  place(sleepingBag(), 0, 0, -9.5);
   box('rear-door-sign', 'Staff entrance sign', 0, 3.35, -1.28, 3.2, 0.75, 0.12, red);
   text('STAFF ENTRANCE', 0, 3.35, -1.36, 88, 0xffdf83, Math.PI, 3.2);
-  box(
+  hide(box(
     'pillow',
     'Executive pillow',
     0,
-    0.46,
-    -10.51,
-    1.14,
-    0.16,
-    0.59,
+    0.3,
+    -10.48,
+    0.9,
+    0.2,
+    0.52,
     cream,
     false,
     'Dental insurance is inside. Just kidding.',
-  );
+  ));
   for (const x of [-0.61, 0.61])
-    box('bag-trim-' + x, 'Sleeping bag zipper', x, 0.4, -9.5, 0.04, 0.025, 2.7, 0xe7bd64);
+    hide(box('bag-trim-' + x, 'Sleeping bag zipper', x * 0.8, 0.27, -9.3, 0.08, 0.06, 1.6, 0xe7bd64));
   for (const side of [-1, 1]) {
     const x = 3.45 * side;
     box('awning-back-' + side, 'Staff canopy', x, 3.54, -1.62, 4.1, 0.19, 1.08, red);

@@ -927,3 +927,9 @@ Playtest the lift, stairs and doorways on desktop and touch, measure a phone, th
 - Music re-encoded to 128 kbps MP3 (130 MB to 58 MB); cover art dropped, tags kept. public/ total 255 MB to 109 MB.
 - Image masters in tools/originals/ are tracked, music masters ignored. Image references in src/ updated to .webp.
 - Browser check: Endless shift loads with no failed requests; three tracks decode. Not every sprite was viewed; no build or type check run.
+
+## 2026-12-22 — Sleeping bag model
+
+- Replaced the parking-lot bag with a quilted mummy bag: foam mat, hood rim, pillow, lined collar, zipper and rolled blanket (`src/sleepingBag.ts`, `src/world.ts`). Target IDs kept; pillow and zipper colliders follow the new shape.
+- Dependencies: none. Validation: checked visually in the browser at ?testing=1; no build, type check, touch or sleep-interaction test. Developer acceptance pending.
+- Next proposed scope: adjust the bag to feedback.
