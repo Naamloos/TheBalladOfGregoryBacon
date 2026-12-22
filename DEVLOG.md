@@ -868,3 +868,6 @@ Playtest the lift, stairs and doorways on desktop and touch, measure a phone, th
 
 - Character sprites now turn only horizontally (`src/upright.ts`, used by `district.ts`, `shops.ts`, `visitors.ts`, `service.ts`).
 - No new dependencies. Not built or tested.
+
+## 2026-12-22 framed artwork
+- src/rooms.ts loads seven public/gallery PNG sheets with existing captions and procedural fallback. Includes Gregory's childhood photo, anime lunch and all-seeing eye. Updated ASSETS and ROADMAP. No dependencies or blockers. Reviewed sheets and mappings only. Next check framing and loading on mobile.

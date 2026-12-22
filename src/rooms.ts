@@ -212,6 +212,46 @@ export function painting(
 
 export type Art = 'hill' | 'sun' | 'pig' | 'sock' | 'loaf' | 'fish' | 'chart' | 'eye';
 
+// Each sheet is a 3x3 grid in reading order. Empty cells are unused.
+const gallery = [
+  ['GRAMPS HILL', 'PAID OFF?', 'SLEEP WELL', 'RENT VS ME', 'THE OTHER ONE', 'ROOMMATE', 'BRINE TIME', 'LOW TIDE', 'INLAND'],
+  ['IT SEES', 'MOSS DAWN', 'COMPOST', 'MY MONEY', 'GOLD BUN', 'EYE CHART', 'BILLING', 'GET WELL-ISH', 'CIRCULATION'],
+  ['PAGE SIX', 'LOST: ONE', 'LOAD SIZES', 'DINNER', 'SOMEDAY', 'GROWTH', 'DENIALS', 'MY FIRST SUNSET', 'HANG ON'],
+  ['A WINDOW', '', 'WEEKEND', 'Q4: MORE', 'Q5: MOST', 'BUN, 1994', 'CATCH OF MAY', 'GRAVY INDEX', 'BLUE SCREEN'],
+  ['LANDLORD', 'ME, THINNER', 'CENSORED', 'OUR VALUES', 'ALSO VALUES', 'CHAIRMAN', 'AT LUNCH', 'FOREVER', 'FOUNDER'],
+  ['BEFORE PAVING', '', 'OUR FOUNDER', '', 'COLLATERAL', 'THE ONE THAT COMPILED', 'SALES-ISH', '', 'AT BIRTH'],
+  ['', '', '', '', '', '', 'LEASE', '', ''],
+];
+const sheets = new Map<number, HTMLImageElement>();
+
+function loadArtwork(mesh: ReturnType<typeof painting>, caption: string) {
+  const sheet = gallery.findIndex(row => row.includes(caption));
+  if (sheet < 0) return;
+  const cell = gallery[sheet].indexOf(caption);
+  let image = sheets.get(sheet);
+  if (!image) {
+    image = new Image();
+    image.src = '/gallery-' + sheet + '.png';
+    sheets.set(sheet, image);
+  }
+  const draw = () => {
+    const map = mesh.material.map!;
+    const canvas = map.image as HTMLCanvasElement;
+    const w = image.naturalWidth / 3, h = image.naturalHeight / 3;
+    // Inset the crop to exclude seams between prints.
+    const ctx = canvas.getContext('2d')!;
+    const height = canvas.height * .78;
+    const width = Math.min(canvas.width, height * 1.15);
+    ctx.fillStyle = '#fff8e6';
+    ctx.fillRect(0, 0, canvas.width, height);
+    ctx.drawImage(image, (cell % 3 + .025) * w, (Math.floor(cell / 3) + .025) * h,
+      w * .95, h * .95, (canvas.width - width) / 2, 0, width, height);
+    map.needsUpdate = true;
+  };
+  if (image.naturalWidth) draw();
+  else image.addEventListener('load', draw, { once: true });
+}
+
 // A tiny painted scene with a caption underneath.
 function artwork(kind: Art, caption: string) {
   return (c: CanvasRenderingContext2D, w: number, h: number) => {
@@ -345,7 +385,9 @@ export class Dresser {
   frame(kind: Art, caption: string, x: number, y: number, z: number, yaw: number, w = 0.9, h = 1.05, wood = 0x6b4128) {
     const nx = Math.sin(yaw), nz = Math.cos(yaw);
     this.block(x + nx * 0.025, y, z + nz * 0.025, w + 0.12, h + 0.12, 0.05, wood, yaw);
-    this.place(painting(w, h, artwork(kind, caption)), x + nx * 0.053, y, z + nz * 0.053, yaw);
+    const print = painting(w, h, artwork(kind, caption));
+    loadArtwork(print, caption);
+    this.place(print, x + nx * 0.053, y, z + nz * 0.053, yaw);
   }
   notice(title: string, rows: string[], x: number, y: number, z: number, yaw: number, w = 1.6, h = 1.1, paper?: string, ink?: string) {
     const nx = Math.sin(yaw), nz = Math.cos(yaw);

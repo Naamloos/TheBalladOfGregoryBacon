@@ -151,3 +151,6 @@ Also generated at runtime: interior finishes, framed pictures and boards (src/ro
 ## 2026-12-22 visual pass 3
 
 No downloaded media. src/furniture.ts builds the furnishings at runtime with its own wood and linen textures. The Kenney furniture GLBs it replaces are no longer loaded but remain in public/models.
+
+## 2026-12-22 framed artwork
+ImageGen sheets public/gallery-0.png through gallery-6.png supply 51 prints. See src/rooms.ts for cell assignments. LEASE uses Gregory beneath the all-seeing eye.
