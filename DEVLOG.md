@@ -863,3 +863,8 @@ Playtest the lift, stairs and doorways on desktop and touch, measure a phone, th
 - Touch devices: sun shadows (1024 map), pixel ratio up to 1.5, more grass and bush cards, more contact-shading samples, longer view distance (`src/main.ts`, `src/shading.ts`, `src/foliage.ts`).
 - No new dependencies. Not built or tested; mobile frame rate needs checking on a real device.
 - Next: if phones run slow, lower shadow cost first.
+
+## 2026-12-22: Upright characters
+
+- Character sprites now turn only horizontally (`src/upright.ts`, used by `district.ts`, `shops.ts`, `visitors.ts`, `service.ts`).
+- No new dependencies. Not built or tested.

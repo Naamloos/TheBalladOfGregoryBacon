@@ -1,3 +1,4 @@
+import { upright } from './upright';
 import { model, type Model } from './catalog';
 import { streetFront } from './city';
 import * as THREE from 'three';
@@ -662,7 +663,7 @@ export function shopController(
     const map = loader.load(`/${spec.id}.png`);
     map.colorSpace = THREE.SRGBColorSpace;
     const sprite = new THREE.Sprite(
-      new THREE.SpriteMaterial({ map, transparent: true, alphaTest: 0.25 }),
+      upright(new THREE.SpriteMaterial({ map, transparent: true, alphaTest: 0.25 })),
     );
     sprite.scale.set(1.28, 1.92, 1);
     sprite.position.set(spec.x, 0.96, spec.z);

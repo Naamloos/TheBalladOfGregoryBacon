@@ -1,3 +1,4 @@
+import { upright } from './upright';
 import * as THREE from 'three';
 import type { Prop } from './main';
 import { Tray } from './tray';
@@ -228,7 +229,7 @@ export function startService(
   // The shuffled route and customer are already saved. Reloading keeps the same challenge.
   const special = (d: Delivery) => !tutorial && d === deliveries[0];
   const wantsJump = (d: Delivery) => d.person % 2 === 0;
-  const doorstep = new THREE.Sprite(new THREE.SpriteMaterial({ alphaTest: 0.32 }));
+  const doorstep = new THREE.Sprite(upright(new THREE.SpriteMaterial({ alphaTest: 0.32 })));
   doorstep.visible = false;
   npcs.add(doorstep);
   let greeted: Delivery | undefined;

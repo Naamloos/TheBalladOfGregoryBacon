@@ -1,3 +1,4 @@
+import { upright } from './upright';
 import * as THREE from 'three';
 import { along, type Point } from './customers';
 import { ingredients, texture } from './menu';
@@ -265,7 +266,7 @@ export const residents = [
 
 export function visitors(scene: THREE.Object3D, byId: Map<string, Prop>, ctx: Context) {
   const walkers = residents.map(r => {
-    const model = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture(r.image), alphaTest: 0.3 }));
+    const model = new THREE.Sprite(upright(new THREE.SpriteMaterial({ map: texture(r.image), alphaTest: 0.3 })));
     model.scale.set(1.45, 1.85, 1);
     model.position.set(r.x, 1, r.z);
     scene.add(model);

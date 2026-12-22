@@ -1,3 +1,4 @@
+import { upright } from './upright';
 import { streetFront } from './city';
 import { furnish, storey, type Landing } from './interiors';
 import * as THREE from 'three';
@@ -26,7 +27,7 @@ export function district(scene: THREE.Scene, box: Box, portrait: (i: number) => 
   const mogul = texture('gregory-full');
   const face = (i: number) => (i === boss ? mogul : portrait(i));
   function actor() {
-    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: mogul, alphaTest: 0.18 }));
+    const sprite = new THREE.Sprite(upright(new THREE.SpriteMaterial({ map: mogul, alphaTest: 0.18 })));
     scene.add(sprite);
     sprite.scale.set(1.6, 2.2, 1);
     return sprite;
