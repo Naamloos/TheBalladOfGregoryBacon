@@ -1,78 +1,26 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { furniture, isFurniture, type Furniture, type Tone } from './furniture';
 
+// Imported GLBs. Furniture is built in furniture.ts under the same names.
 const names = [
-  'chair',
   'cars/sedan',
   'cars/van',
   'cars/taxi',
   'cars/garbage-truck',
   'cars/hatchback-sports',
-  'bathroomSink',
-  'toilet',
-  'bedDouble',
-  'bedSingle',
-  'bench',
-  'benchCushion',
-  'bookcaseOpen',
-  'bookcaseClosedWide',
-  'books',
-  'cardboardBoxClosed',
-  'chairDesk',
-  'computerScreen',
-  'desk',
-  'dryer',
-  'kitchenBar',
-  'kitchenCabinet',
-  'kitchenSink',
-  'kitchenStove',
-  'lampRoundFloor',
-  'lampRoundTable',
-  'lampSquareCeiling',
-  'loungeChair',
-  'loungeSofa',
-  'pottedPlant',
-  'radio',
   'rugRectangle',
-  'stoolBar',
   'kitchenFridgeLarge',
   'trashcan',
   'hoodLarge',
-  'computerKeyboard',
-  'computerMouse',
-  'chairCushion',
-  'chairRounded',
-  'loungeDesignSofa',
-  'loungeSofaLong',
-  'loungeChairRelax',
-  'bookcaseOpenLow',
-  'kitchenMicrowave',
-  'kitchenStoveElectric',
-  'lampWall',
-  'ceilingFan',
-  'kitchenFridgeSmall',
-  'kitchenCabinetDrawer',
-  'tableCoffee',
-  'sideTableDrawers',
-  'bathroomMirror',
   'bread',
   'bag-flat',
   'shaker-pepper',
   'cup',
-  'mug',
   'carton-small',
   'cooking-spatula',
   'frying-pan',
   'bowl',
-  'table',
-  'tableRound',
-  'televisionVintage',
-  'washer',
-  'washerDryerStacked',
-  'kitchenCoffeeMachine',
-  'shower',
-  'coatRackStanding',
-  'laptop',
   'loaf',
   'loaf-baguette',
   'loaf-round',
@@ -93,8 +41,9 @@ const names = [
   'rock_smallA',
   'cactus_short',
 ] as const;
-export type Model = typeof names[number];
-const models = new Map<Model, THREE.Group>();
+type Imported = typeof names[number];
+export type Model = Imported | Furniture;
+const models = new Map<Imported, THREE.Group>();
 
 export async function loadCatalog() {
   const loader = new GLTFLoader();
@@ -117,7 +66,8 @@ export async function loadCatalog() {
 }
 
 // Match existing collider extents, including quarter-turn placements.
-export function model(name: Model, w: number, h: number, d: number, turns = 0) {
+export function model(name: Model, w: number, h: number, d: number, turns = 0, tone?: Partial<Tone>): THREE.Group {
+  if (isFurniture(name)) return furniture(name, w, h, d, turns, tone);
   const copy = models.get(name)!.clone();
   copy.scale.multiply(new THREE.Vector3(turns % 2 ? d : w, h, turns % 2 ? w : d));
   copy.rotation.y = turns * Math.PI / 2;

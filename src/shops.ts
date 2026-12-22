@@ -351,6 +351,13 @@ export function buildShops(
       const teller = new Batch();
       teller.add(rbox(4.8, 1.05, 1.1, 0.04), std(0x5c3622, 0.55), 0, 0.525, 0);
       teller.add(slab(4.92, 1.24, 0.09, 0.06), std(0x284e40, 0.25), 0, 1.05, 0);
+      for (let i = 0; i < 6; i++) {
+        teller.add(rbox(0.72, 0.68, 0.03, 0.01), std(0x7a4a30, 0.5), (i - 2.5) * 0.79, 0.55, 0.56);
+        teller.add(rbox(0.54, 0.5, 0.03, 0.01), std(0x4a2a1a, 0.5), (i - 2.5) * 0.79, 0.55, 0.575);
+        teller.add(cyl(0.05, 0.05, 0.03, 18), brass, (i - 2.5) * 0.79, 0.55, 0.595, Math.PI / 2);
+      }
+      teller.add(rbox(4.84, 0.1, 1.16, 0.02), std(0x2b1a12, 0.6), 0, 0.05, 0);
+      teller.add(rbox(4.84, 0.03, 0.03, 0.008), brass, 0, 0.99, 0.56);
       for (let x = -2.1; x <= 2.1; x += 0.35) {
         if (Math.abs(x) < 0.45) continue; // teller window opening
         teller.add(cyl(0.018, 0.018, 0.95, 8), brass, x, 1.6, 0.38);

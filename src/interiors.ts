@@ -1,6 +1,7 @@
 import { Batch, rbox, std } from './props3d';
 import * as THREE from 'three';
 import { model, type Model } from './catalog';
+import { isFurniture, type Tone } from './furniture';
 import type { Box } from './district';
 import { Dresser, reskin, type Art, type Goods, type Pattern } from './rooms';
 
@@ -105,18 +106,18 @@ const furniture: Fixture[][] = [
     ['pottedPlant', 1, 6.6, 1, 2, 1], ['bookcaseClosedWide', 2, .8, 3, 2, .7],
   ],
   [
-    ['bookcaseOpen', 1.44, .75, 2, 2.3, .74], ['kitchenCabinet', 5.5, 2.4, 3, 1, .85],
+    ['bookcaseOpen', 1.44, .75, 2, 2.3, .74], ['kitchenCabinet', 5.22, 2.4, 2.34, 1, .85],
     ['desk', 3, 4.9, 5, 1.1, .9], ['bench', 8.5, 6.45, 3, .65, .9],
   ],
   [
     ['bedDouble', 1.8, 1.43, 2.2, 1.14, 2.08], ['toilet', 4.8, 1, .8, 1, .8],
-    ['shower', 6.2, 1.1, 1.2, 2.3, 1.35], ['kitchenStove', .95, 5.03, 1, 1, 1.55, 1], ['kitchenFridgeSmall', .95, 6.55, 1, 1.32, 1.24, 1],
+    ['shower', 5.82, 1.1, 1.15, 2.3, 1.35], ['kitchenStove', .95, 5.03, 1, 1, 1.55, 1], ['kitchenFridgeSmall', .95, 6.55, 1, 1.32, 1.24, 1],
     ['table', 5.5, 5.75, 3, .89, 1.5], ['loungeSofa', 9.67, 6.48, 1, 1.1, 2.1, -1],
   ],
   [
     ['table', 2.75, 4, 2.25, .91, 4.1, 1], ['televisionVintage', 2.75, .77, 2.6, 1.9, .84],
     ['bookcaseOpen', 9, 7, 2.8, 2.45, .8, 2],
-    ...[1, 4.5].flatMap(x => [2.65, 4, 5.35].map((z): Fixture => ['chairDesk', x, z, .8, 1.23, .8, x === 1 ? 1 : -1])),
+    ...[1.35, 4.15].flatMap(x => [2.65, 4, 5.35].map((z): Fixture => ['chairDesk', x, z, .8, 1.23, .8, x < 2.75 ? 1 : -1])),
   ],
   [
     ['desk', 4, 1.4, 4, 1.03, 1.1], ['lampRoundTable', 2.6, 1.4, .52, .78, .52, 0, 1.03],
@@ -174,10 +175,28 @@ const looks: Look[] = [
     shelves: [['back', 3.5, 1.9, 'jars', 1.2]], rugs: [[8.2, 6.2, 2.4, 2]], plants: [[.8, 3.6]] },
   { wall: 'panel', color: 0x7a4a2e, ink: 0, low: 0x4a2c1c, floor: 'carpet', ground: 0x5e2634, groundInk: 0, rug: 0x3c1822, curtain: 0x24384a,
     art: [['left', 2.2, 'chart', 'Q4: MORE'], ['left', 5.6, 'chart', 'Q5: MOST'], ['right', 3, 'pig', 'CHAIRMAN']],
-    shelves: [['back', 6.6, 1.9, 'books', 2]], plants: [[.8, 7.2], [10.3, 3.4]] },
+    shelves: [['left', 3.9, 1.9, 'books', 1.8]], plants: [[.8, 7.2], [10.3, 4.6]] },
   { wall: 'damask', color: 0x2f3b44, ink: 0x47565f, low: 0x3c2418, floor: 'checker', ground: 0xe8ddc2, groundInk: 0x201c22, rug: 0x7a1f2c, curtain: 0xb08a2e,
     art: [['left', 2, 'pig', 'AT BIRTH'], ['left', 6.4, 'pig', 'AT LUNCH'], ['right', 6.4, 'pig', 'FOREVER']],
-    shelves: [['back', 6.9, 1.6, 'books', 1.4], ['back', 1.1, 1.6, 'jars', 1.4]], plants: [[.8, 7.2], [10.3, 7.2]] },
+    shelves: [['left', 4.2, 1.9, 'books', 2], ['back', 1.1, 1.6, 'jars', 1.4]], plants: [[.8, 7.2], [10.3, 7.2]] },
+];
+
+// Timber, upholstery, accent and joinery colours, in the same order again.
+const tones: Tone[] = [
+  { wood: 0x8a5230, cloth: 0x9c3f38, accent: 0xe0a840, paint: 0xe6d9b8 },
+  { wood: 0xb98a55, cloth: 0x33608f, accent: 0xf0b64a, paint: 0xdce8ea },
+  { wood: 0x74432c, cloth: 0x2f7468, accent: 0xe59a7a, paint: 0xe9cfc0 },
+  { wood: 0x94663a, cloth: 0x71508c, accent: 0xd8c14e, paint: 0xd3dcb8 },
+  { wood: 0x54281c, cloth: 0x7a1f30, accent: 0xd8a52f, paint: 0xe7dcc0 },
+  { wood: 0xb99468, cloth: 0x4a9a92, accent: 0xf0c274, paint: 0xe4eeea },
+  { wood: 0x7b5232, cloth: 0xa8622a, accent: 0xd9b04a, paint: 0x6f9484 },
+  { wood: 0xa87a48, cloth: 0x2f6f80, accent: 0xe8785a, paint: 0xd5e4e6 },
+  { wood: 0xa06a36, cloth: 0x2f6480, accent: 0xe8845a, paint: 0xf0dcb8 },
+  { wood: 0x5a3426, cloth: 0x7a2436, accent: 0xd4a62a, paint: 0xd8d0c0 },
+  { wood: 0x8a7458, cloth: 0x4d6378, accent: 0xc9a24a, paint: 0xb9bdb6 },
+  { wood: 0x9c7648, cloth: 0x8a4468, accent: 0x7fb0c4, paint: 0xd6e0e8 },
+  { wood: 0x4c281a, cloth: 0x2c3a4c, accent: 0xc9983a, paint: 0xcabfa8 },
+  { wood: 0x43221a, cloth: 0x8a1f30, accent: 0xd8aa30, paint: 0xd8cba8 },
 ];
 
 export type Landing = { x: number; y: number; z: number };
@@ -279,6 +298,88 @@ export function furnish(scene: THREE.Group, box: Box, board: Sign, routes: Map<s
       box('district-' + i + '-' + level + '-plant-' + u + '-' + v, 'Potted plant', x(u), base + .5, z(v), .5, .8, .5, 0x3f8a48).visible = false;
     }
   }
+  // The shaft runs back to the rear wall. Its cab is a real recess behind a closed scissor gate.
+  function liftShaft(look: Look, base: number) {
+    const brassy = 0xb98a34, timber = 0x7a4a2e;
+    const top = base + 3.39;
+    // Outer cladding: the side toward the room and the strip above the entrance.
+    for (const [pattern, color, ink, y0, y1] of [['panel', look.low, undefined, base, base + 1.15], [look.wall, look.color, look.ink, base + 1.15, top]] as const)
+      room.wall(pattern, color, ink, x(6.45), z(2.04), -east, 3.44, y0, y1);
+    room.wall(look.wall, look.color, look.ink, x(7.1), z(3.76), facing, 1.3, base + 2.8, top);
+    room.rail(x(6.45), base + 1.15, z(2.04), -east, 3.44, 0xf4e8cc, .08, .03);
+    room.rail(x(6.45), base + .17, z(2.04), -east, 3.44, 0x3b2a22, .14, .025);
+    room.rail(x(6.45), top - .07, z(2.04), -east, 3.44, 0xf4e8cc, .12, .04);
+    // Entrance surround.
+    for (const u of [6.5, 7.7]) room.block(x(u), base + 1.42, z(3.85), .12, 2.84, .24, brassy, 0, .02, .32, .5);
+    room.block(x(7.1), base + 2.58, z(3.85), 1.32, .52, .24, brassy, 0, .02, .32, .5);
+    room.add(rbox(.4, .13, .05, .02), std(0x2a1408, .3, 0, 0xff7a1e, .9), x(7.1), base + 2.74, z(3.96));
+    room.block(x(7.1), base + .115, z(3.82), 1.1, .03, .3, 0x8d959c, 0, .008, .3, .5);
+    // Cab: panelled walls, carpet, light panel, mirror, handrail and buttons.
+    const back = 2.28, middle = (back + 3.74) / 2, deep = 3.74 - back;
+    room.wall('panel', timber, undefined, x(6.57), z(middle), east, deep, base + .1, base + 2.5);
+    room.wall('panel', timber, undefined, x(7.63), z(middle), -east, deep, base + .1, base + 2.5);
+    room.wall('panel', timber, undefined, x(7.1), z(back), facing, 1.06, base + .1, base + 2.5);
+    room.floor('carpet', 0x8a2434, undefined, x(6.57), x(7.63), z(back), z(3.74), base + .112);
+    room.floor('ceiling', 0xf3ecdc, undefined, x(6.57), x(7.63), z(back), z(3.74), base + 2.49, true);
+    room.add(rbox(.74, .05, .9, .02), std(0xfff8e4, .6, 0, 0xffecc2, 1.1), x(7.1), base + 2.46, z(middle));
+    room.block(x(7.1), base + 1.62, z(back + .03), .74, 1, .04, brassy, 0, .015, .32, .5);
+    room.add(rbox(.66, .92, .02, .006), std(0xb9d3dd, .06, .5, 0x4c6470, .6), x(7.1), base + 1.62, z(back + .055));
+    room.add(new THREE.CylinderGeometry(.02, .02, .98, 10), std(0xd4a62a, .3, .5), x(7.1), base + .95, z(back + .1), 0, 0, Math.PI / 2);
+    room.block(x(7.61), base + 1.35, z(3.4), .03, .5, .2, 0xc3cad0, 0, .01, .28, .5);
+    for (let k = 0; k < 5; k++)
+      room.add(new THREE.SphereGeometry(.022, 10, 8), std(0xffe2a0, .3, 0, 0xffb347, k ? .35 : 1.2), x(7.59), base + 1.19 + k * .08, z(3.4));
+    // Scissor gate: crossed straps between upright channels.
+    const gate = std(0xd0a040, .34, .5), wide = 1.08, high = 2.16, columns = 6, rows = 6;
+    const dx = wide / columns, dy = high / rows, length = Math.hypot(dx, dy);
+    const strap = new THREE.BoxGeometry(.02, length, .012);
+    for (let c = 0; c < columns; c++)
+      for (let r = 0; r < rows; r++)
+        for (const lean of [-1, 1])
+          room.add(strap, gate, x(7.1) - wide / 2 + (c + .5) * dx, base + .14 + (r + .5) * dy, z(3.84 + lean * .009), 0, 0, lean * Math.atan2(dx, dy));
+    for (let c = 0; c <= columns; c++) room.block(x(7.1) - wide / 2 + c * dx, base + 1.22, z(3.84), .022, high, .035, brassy, 0, 0.004, .32, .5);
+    room.block(x(6.72), base + 1.15, z(3.89), .05, .26, .05, 0x2b3036, 0, .015);
+    room.block(x(6.5), base + 1.3, z(3.985), .08, .18, .03, 0xf4e8cc);
+    room.add(new THREE.CylinderGeometry(.024, .024, .03, 14), std(0xffd98a, .3, 0, 0xffb347, 1), x(6.5), base + 1.32, z(4.01), Math.PI / 2);
+  }
+  // Posts at partition corners and ends, then a cased header over every doorway between two partitions.
+  function joinery(lines: number[][], look: Look, level: number, base: number, height: number) {
+    const points = lines.flatMap((line) => line.flatMap((_, j) => (j % 2 ? [] : [[line[j], line[j + 1]]])));
+    const done = new Set<string>();
+    const cream = 0xf4e8cc;
+    for (const line of lines) {
+      const count = line.length / 2;
+      const at = (n: number) => [line[n * 2], line[n * 2 + 1]];
+      for (let n = 0; n < count; n++) {
+        const [u, v] = at(n);
+        if (u <= .3 || u >= width - .3 || v <= .3 || v >= 7.7) continue;
+        const end = n === 0 || n === count - 1;
+        room.block(x(u), base + .1 + (height - .2) / 2, z(v), .2, height - .2, .2, end ? cream : look.low, 0, .015);
+        if (!end) continue;
+        const [pu, pv] = at(n ? n - 1 : 1);
+        const [du, dv] = [Math.sign(u - pu), Math.sign(v - pv)];
+        const across = points
+          .map(([a, b]) => ({ a, b, gap: (a - u) * du + (b - v) * dv, off: Math.abs((a - u) * dv) + Math.abs((b - v) * du) }))
+          .filter(({ gap, off }) => gap > .01 && off < .01)
+          .sort((p, q) => p.gap - q.gap)[0];
+        if (!across || across.gap < .8 || across.gap > 2.2) continue;
+        const { a, b, gap } = across;
+        const key = [Math.min(u, a), Math.min(v, b), gap.toFixed(2)].join();
+        if (done.has(key)) continue;
+        done.add(key);
+        const mu = x((u + a) / 2), mv = z((v + b) / 2);
+        const open = 2.42;
+        const wide = gap - .2;
+        const along = (thick: number, long: number): [number, number] => (du ? [long, thick] : [thick, long]);
+        const [hw, hd] = along(.14, wide);
+        reskin(box('district-' + i + '-' + level + '-header-' + done.size, 'Doorway', mu,
+          base + (open + height - .1) / 2, mv, hw, height - .1 - open, hd, look.color), look.wall, look.color, look.ink);
+        const [cw, cd] = along(.24, wide + .28);
+        room.block(mu, base + open + .02, mv, cw, .13, cd, cream);
+        const [lw, ld] = along(.22, wide);
+        room.block(mu, base + height - .19, mv, lw, .12, ld, cream);
+      }
+    }
+  }
   for (let level = 0; level < levels; level++) {
     const index = first + level;
     const base = level * storey;
@@ -288,14 +389,19 @@ export function furnish(scene: THREE.Group, box: Box, board: Sign, routes: Map<s
     const id = () => 'district-' + i + '-' + level + '-fit-' + serial++;
     function place(name: Model, u: number, v: number, w: number, h: number, d: number,
       turns = 0, bottom = 0, solid = true) {
-      const obj = model(name, w, h, d, turns + (s < 0 ? 2 : 0));
-      obj.position.set(x(u), base + .1 + bottom + h / 2, z(v));
-      scene.add(obj);
+      const facing = turns + (s < 0 ? 2 : 0);
+      const middle = base + .1 + bottom + h / 2;
+      if (isFurniture(name)) room.furnish(name, x(u), middle - h / 2, z(v), w, h, d, facing, tones[index]);
+      else {
+        const obj = model(name, w, h, d, facing);
+        obj.position.set(x(u), middle, z(v));
+        scene.add(obj);
+      }
       if (solid) {
         const desk = index === 8 ? name === 'bedDouble' :
           index !== 7 && level === 0 && (name === 'desk' || (i === 2 && name === 'table'));
         box(desk ? 'suite-desk' : id(), name === 'bedDouble' ? 'Bed' : 'Furniture',
-          obj.position.x, obj.position.y, obj.position.z, w, h, d, colors[index]).visible = false;
+          x(u), middle, z(v), w, h, d, colors[index]).visible = false;
       }
     }
     if (!level) {
@@ -310,14 +416,20 @@ export function furnish(scene: THREE.Group, box: Box, board: Sign, routes: Map<s
     }
     for (const line of partitions[index]) {
       for (let j = 2; j < line.length; j += 2) {
-        const [a, b, c, d] = line.slice(j - 2, j + 2);
+        // Ends that meet an outer wall stop at its inner face instead of showing through it.
+        const [a, c] = [line[j - 2], line[j]].map((n) => Math.min(width - .3, Math.max(.3, n)));
+        const [b, d] = [line[j - 1], line[j + 1]].map((n) => Math.min(7.7, Math.max(.3, n)));
         const w = Math.abs(c - a), depth = Math.abs(d - b);
         const u = x((a + c) / 2), v = z((b + d) / 2);
         reskin(box(id(), 'Partition', u, base + height / 2, v, w || .14, height, depth || .14, colors[index]),
           look.wall, look.color, look.ink);
         reskin(box(id(), 'Wainscot', u, base + .57, v, w || .18, 1, depth || .18, look.low), 'panel', look.low);
+        room.block(u, base + 1.09, v, w || .23, .06, depth || .23, 0xf4e8cc);
+        room.block(u, base + .17, v, w || .21, .14, depth || .21, 0x3b2a22);
+        room.block(u, base + height - .19, v, w || .22, .12, depth || .22, 0xf4e8cc);
       }
     }
+    joinery(partitions[index], look, level, base, height);
     decorate(look, level, base);
     for (const fixture of furniture[index]) place(...fixture);
     const ceiling = height - (levels > 1 && level === levels - 1 ? .2 : .1);
@@ -337,7 +449,12 @@ export function furnish(scene: THREE.Group, box: Box, board: Sign, routes: Map<s
         box(id(), 'Curtain track', x(u), 3.06, z(3), 3.28, .09, .12, 0x456479);
         for (let j = 0; j < 5; j++)
           box(id(), 'Curtain', x(u - 1.46 + j * .18), 1.69, z(3 + j % 2 * .09),
-            .19, 2.7, .12, j % 2 ? 0x80b9ae : 0x9bcfc3);
+            .19, 2.7, .12, 0x80b9ae).visible = false;
+        for (let j = 0; j < 11; j++) {
+          const v = 3.045 + (j % 2 ? .045 : -.045);
+          room.add(new THREE.CylinderGeometry(.058, .075, 2.66, 9), std(j % 2 ? 0x8cc7bb : 0xb4ddd3, .95), x(u - 1.5 + j * .086), 1.7, z(v));
+          room.add(new THREE.TorusGeometry(.03, .008, 5, 10), std(0xc9ced4, .25, .5), x(u - 1.5 + j * .086), 3.04, z(3.02));
+        }
         board(x(u), 2.44, z(.34), 1.85)(u < 6 ? 'Bay 01' : 'Bay 02');
       }
     }
@@ -376,32 +493,53 @@ export function furnish(scene: THREE.Group, box: Box, board: Sign, routes: Map<s
       board(x(2.1), 2.56, z(.38), 3.42)('Bacon Holdings');
       board(x(2.1), 1.52, z(1.22), 2.94)('2 Claims   3 Flats   4 Board   5 CEO');
     }
-    if (index === 9) box(id(), 'Security gate', x(1.48), .65, z(5), .7, 1.3, 2, 0x394659);
+    if (index === 9) {
+      // Turnstile: two steel cabinets, a pair of bars between them and a permanently red light.
+      box(id(), 'Security gate', x(1.48), .65, z(5), .7, 1.3, 2, 0x394659).visible = false;
+      const metal = std(0xc3cad0, .25, .55);
+      for (const v of [4.2, 5.8]) {
+        room.block(x(1.48), .62, z(v), .66, 1.04, .34, 0x394659, 0, .05, .4, .3);
+        room.block(x(1.48), 1.17, z(v), .7, .07, .4, 0xc3cad0, 0, .03, .25, .55);
+        room.block(x(1.48), 1.215, z(v), .16, .02, .16, 0xc93632);
+      }
+      for (const y of [.55, .95]) {
+        room.add(new THREE.CylinderGeometry(.03, .03, 1.3, 10), metal, x(1.48), y, z(5), Math.PI / 2);
+        for (const v of [4.4, 5.6]) room.add(new THREE.CylinderGeometry(.07, .07, .08, 16), metal, x(1.48), y, z(v), Math.PI / 2);
+      }
+    }
     if (index === 13) {
       board(x(4), base + 2.46, z(.4), 4.1)('Gregory Bacon', '#543029');
       room.rug(x(5.32), z(4.18), base + .1, 5.2, 3.6, look.rug, 0xd4a62a);
     }
-    if (index === 10) for (const u of [4.5, 5.5, 6.5]) place('computerScreen', u, 2.4, .82, .76, .36, 0, 1);
+    if (index === 10) for (const u of [4.5, 5.22, 5.94]) place('computerScreen', u, 2.4, .82, .76, .36, 0, 1);
     if (levels === 1) continue;
 
     const tower = i === 8;
     if (tower) {
-      box(id(), 'Stair wall', x(7.8), base + 1.75, z(2.15), .12, storey, 3.7, colors[index]);
+      reskin(box(id(), 'Stair wall', x(7.8), base + 1.75, z(2.15), .12, storey, 3.7, colors[index]),
+        look.wall, look.color, look.ink);
       const key = 'travel-lift-' + level;
       const dest = level ? 0 : levels - 1;
       const label = level ? 'Lift to lobby' : 'Lift to L5';
-      box(key, label, x(7.13), base + 1.42, z(3.88), 1.2, 2.58, .26, 0x405063);
-      board(x(7.13), base + 2.2, z(4.03), 1.16)(label);
-      routes.set(key, { x: x(6.1), y: dest * storey, z: z(4.25) });
+      box(key, label, x(7.13), base + 1.42, z(3.88), 1.2, 2.58, .26, 0x405063).visible = false;
+      box('district-' + i + '-' + level + '-lift-shaft', 'Lift shaft', x(7.1), base + 1.75, z(2.02), 1.3, storey, 3.44, look.color).visible = false;
+      liftShaft(look, base);
+      board(x(7.1), base + 2.5, z(4.01), 1.16)(label);
+      routes.set(key, { x: x(7.1), y: dest * storey, z: z(4.7) });
     }
     board(x(9.25), base + 2.59, z(.34), 2.58)(
       (level ? 'L' + (level + 1) : 'G') + '  /  ' +
       (tower ? ['Reception', 'Claims', 'Apartments', 'Boardroom', 'Executive'][level] : level ? 'Home' : 'Laundry'),
     );
     // The central spine prevents cutting across between flights at different heights.
-    box(id(), 'Stair spine', x(9.25), base + 1.75, z(2.79), .12, storey, 2.42, 0x405063);
+    reskin(box(id(), 'Stair spine', x(9.25), base + 1.75, z(2.79), .12, storey, 2.42, 0x405063), 'panel', look.low);
     if (!level || level === levels - 1) {
-      box(id(), 'Guard rail', x(level ? 8.53 : 9.97), base + .64, z(4), 1.42, 1.1, .1, 0x405063);
+      const u = level ? 8.53 : 9.97;
+      box(id(), 'Guard rail', x(u), base + .64, z(4), 1.42, 1.1, .1, 0x405063).visible = false;
+      room.block(x(u), base + 1.14, z(4), 1.46, .07, .11, 0x5a3426, 0, .03, .45);
+      room.block(x(u), base + .2, z(4), 1.42, .06, .07, 0x5a3426);
+      for (let k = 0; k <= 9; k++)
+        room.add(new THREE.CylinderGeometry(.016, .016, .92, 8), std(0xd4a62a, .32, .5), x(u - .66 + k * .1467), base + .67, z(4));
     }
     if (level === levels - 1) continue;
     const rise = storey / 2, run = 2.48;

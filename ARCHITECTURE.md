@@ -126,3 +126,9 @@ Carry targets sweep the held collider from hand height. District limits reach on
 - src/rooms.ts `Dresser` is the shared interior kit (finishes, frames, shelves, rugs, lamps), batched per room. Decoration is collider-free unless it could be walked through at floor level.
 - Grass and asphalt are textured by world position to avoid seams.
 - `userData.catalog` marks meshes that `textureScene` must not retexture.
+
+## 2026-12-22 visual pass 3
+
+- src/furniture.ts makes furnishings by catalog name. `model()` returns these in place of the matching GLBs. Interiors batch them per floor through `Dresser.furnish()` with a tone per floor plan.
+- The lift uses the original `lift` collider for interaction plus a `lift-shaft` collider back to the rear wall. Doorway headers use `header` collider IDs with 2.42 m clearance. Existing `fit` IDs are unchanged.
+- The suite lamp and, on desktop, one extra light follow the player into the nearest building.

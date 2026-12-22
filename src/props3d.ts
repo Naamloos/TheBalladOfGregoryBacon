@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { upholstery, shingles } from './surfaces';
+import { nightGlow } from './glow';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -659,15 +660,25 @@ export function streetLamp() {
 }
 
 // Window with frame, sill, glowing pane, muntins and shutters. Origin on the wall plane, centred, facing +Z.
-function addWindow(b: Batch, x: number, y: number, z: number, w: number, h: number, shutter: number) {
-  const trim = std(0xf3ead5, 0.6);
-  b.add(rbox(w + 0.1, h + 0.1, 0.1, 0.03), trim, x, y, z + 0.04);
-  b.add(rbox(w, h, 0.05, 0.015), std(0xffd697, 0.2, 0, 0xc98a2e, 0.9), x, y, z + 0.1);
-  b.add(rbox(0.05, h, 0.04, 0.01), trim, x, y, z + 0.14);
-  b.add(rbox(w, 0.05, 0.04, 0.01), trim, x, y, z + 0.14);
-  b.add(rbox(w + 0.34, 0.08, 0.24, 0.03), trim, x, y - h / 2 - 0.07, z + 0.1);
+const houseGlass = nightGlow(0xffb95c, 0.03, 1);
+// `face` is +1 for a window on the front wall and -1 for one on the back.
+function addWindow(b: Batch, x: number, y: number, z: number, w: number, h: number, shutter: number, face = 1) {
+  const trim = std(0xf3ead5, 0.6), curtain = std(0xfff3dc, 0.9);
+  b.add(rbox(w + 0.1, h + 0.1, 0.1, 0.03), trim, x, y, z + face * 0.04);
+  b.add(rbox(w, h, 0.05, 0.015), houseGlass, x, y, z + face * 0.1);
+  // Net curtains drawn back to either side of the glass.
+  b.add(rbox(w - 0.06, 0.16, 0.02, 0.004), curtain, x, y + h / 2 - 0.09, z + face * 0.123);
   for (const side of [-1, 1])
-    b.add(rbox(0.36, h + 0.1, 0.06, 0.02), std(shutter, 0.7), x + side * (w / 2 + 0.3), y, z + 0.04);
+    for (const [out, long] of [[0.06, 0.92], [0.15, 0.7], [0.23, 0.42]])
+      b.add(rbox(0.08, h * long, 0.02, 0.004), curtain, x + side * (w / 2 - out), y + (h * (1 - long)) / 2 - 0.02, z + face * 0.122);
+  b.add(rbox(0.05, h, 0.04, 0.01), trim, x, y, z + face * 0.14);
+  b.add(rbox(w, 0.05, 0.04, 0.01), trim, x, y, z + face * 0.14);
+  b.add(rbox(w + 0.34, 0.08, 0.24, 0.03), trim, x, y - h / 2 - 0.07, z + face * 0.1);
+  for (const side of [-1, 1]) {
+    const px = x + side * (w / 2 + 0.3);
+    b.add(rbox(0.36, h + 0.1, 0.06, 0.02), std(shutter, 0.7), px, y, z + face * 0.04);
+    for (let k = -5; k <= 5; k++) b.add(new THREE.BoxGeometry(0.27, 0.03, 0.02), std(shutter, 0.55), px, y + (k * (h - 0.06)) / 11, z + face * 0.075, 0.5 * face);
+  }
 }
 
 // House dressing: gable, pitched roof, chimney, door, windows and porch. Origin at the centre of the house on
@@ -701,8 +712,9 @@ export function houseDressing(wallColor: number, shutter: number, style: number)
     for (const y of [1.65, 3.83]) {
       addWindow(b, side * 2.94, y, 4, 1.56, 1.36, shutter);
       b.add(cube, trim, side * 4.52, y, 0, 0, 0, 0, 0.1, 1.55, 1.85);
-      b.add(cube, std(0xffce84, 0.4, 0, 0xeea345, 0.6), side * 4.59, y, 0, 0, 0, 0, 0.05, 1.36, 1.65);
+      b.add(cube, houseGlass, side * 4.59, y, 0, 0, 0, 0, 0.05, 1.36, 1.65);
       b.add(cube, trim, side * 4.63, y, 0, 0, 0, 0, 0.06, 1.4, 0.08);
+      addWindow(b, side * 2.94, y, -4, 1.3, 1.3, shutter, -1);
     }
     b.add(cube, std(shutter), side * 2.94, 0.8, 4.24, 0, 0, 0, 1.9, 0.25, 0.44);
     for (let j = -3; j <= 3; j++) {
@@ -711,6 +723,14 @@ export function houseDressing(wallColor: number, shutter: number, style: number)
       b.add(ball(0.095, 6), std(j % 2 ? 0xff745c : 0xffcf56), x, 1.09, 4.35);
     }
   }
+  // Back door with a glazed top, step and lamp, and a window over it.
+  addWindow(b, 0, 3.83, -4, 1.1, 1.2, shutter, -1);
+  b.add(rbox(1.24, 2.3, 0.1, 0.02), trim, 0, 1.15, -4.03);
+  b.add(rbox(1, 2.14, 0.08, 0.02), std(shutter, 0.6), 0, 1.09, -4.08);
+  b.add(rbox(0.66, 0.7, 0.03, 0.01), houseGlass, 0, 1.6, -4.125);
+  b.add(rbox(0.66, 0.62, 0.03, 0.01), std(shutter, 0.5), 0, 0.62, -4.125);
+  b.add(ball(0.045, 10), std(0xd6a736, 0.25, 0.6), 0.4, 1.12, -4.15);
+  b.add(cyl(0.05, 0.12, 0.2), std(0xffd697, 0.2, 0, 0xc98a2e, 0.8), 0.92, 2.1, -4.14);
   const peaks = style % 2 ? [-2.65, 2.65] : [0];
   for (const x of peaks) {
     const face = new THREE.Shape();

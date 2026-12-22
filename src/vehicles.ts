@@ -185,5 +185,8 @@ export function vehicle(kind: Kind, length: number, height: number, width: numbe
           b.add(rbox(0.02, 0.09, 0.14, 0.005), i % 2 ? dark : std(0xf4ecd2, 0.5), side * (width / 2 - 0.002), 0.62, i * 0.145);
     }
   }
-  return b.build();
+  const group = b.build();
+  // Bodywork stays glossy; the scene pass would give it brushed metal.
+  group.traverse((part) => (part.userData.catalog = true));
+  return group;
 }

@@ -844,3 +844,15 @@ Files: src/rooms.ts (new), src/{decor,district,food3d,interiors,props3d,serviceF
 Validation: desktop browser screenshots before and after, and an Endless start. No builds, type checks, tests, touch checks or frame-rate measurements. Walking routes around the new colliders are untested.
 
 Next: developer playthrough of the kitchen, shops and district buildings for snagging; delete src/models.ts if agreed.
+
+## 2026-12-22 — Visual pass 3
+
+Replaced box furniture with 54 procedural pieces. Added cased doorways, skirting, pleated curtains and baluster rails. The tower lift is now a panelled cab behind a scissor gate in a full shaft. Gave the four district buildings and the houses proper rear walls. House windows are dark by day and lit at night. Moved the boardroom chairs in because they blocked its doorway, and adjusted the claims cabinet, flat shower and two shelves around the shaft.
+
+Files: src/furniture.ts (new), architecture, catalog, district, interiors, props3d, rooms, shops, surfaces and vehicles. No new dependencies.
+
+Checked in the browser with ?testing=1: matched screenshots, no console errors, and a player-sized collision sweep showing the main rooms on all 14 district floors connected. Frame times over eight views at 1080p stayed within 0.8 ms of the previous version (4.3 to 8.8 ms), with up to 60% more triangles. Not checked: live walking, riding the lift, touch play or mobile frame rate. No builds, tests, type checks or linters run.
+
+### Proposed next plan awaiting approval
+
+Playtest the lift, stairs and doorways on desktop and touch, measure a phone, then replace the flat character billboards or give them contact shadows. Decide whether to delete the unused GLBs.

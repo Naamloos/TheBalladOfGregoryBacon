@@ -2,7 +2,7 @@ import { streetFront } from './city';
 import { furnish, storey, type Landing } from './interiors';
 import * as THREE from 'three';
 import { facade, furnishings, grounds } from './architecture';
-import { finish, Dresser } from './rooms';
+import { finish, Dresser, reskin } from './rooms';
 import { exhibits, favors, favorStep } from './favors';
 import { texture } from './menu';
 import { boss, facesBack, hosts, names, places, type Progress } from './chapters';
@@ -134,7 +134,7 @@ export function district(scene: THREE.Scene, box: Box, portrait: (i: number) => 
     const hostX = x + s * (u - w / 2), hostZ = at(v - d / 2);
     const panelZ = at(d / 2 - .4);
     const panelX = x + s * (i === 0 || i === 4 || i === 6 || i === 7 ? -2.04 : 2.04);
-    box('panel-1', 'Inspect exhibit', panelX, 1.77, panelZ, 1.82, 1.3, .12, 0x9e7547);
+    reskin(box('panel-1', 'Inspect exhibit', panelX, 1.77, panelZ, 1.82, 1.3, .12, 0x9e7547), 'panel', 0x6b4128);
     const exhibit = board(panelX, 1.87, panelZ - s * .075, 1.8, s > 0);
     board(x, 2.98, panelZ - s * .08, 3, s > 0)(name);
     if (i === 4) {
@@ -355,11 +355,49 @@ export function district(scene: THREE.Scene, box: Box, portrait: (i: number) => 
     if (!room) return;
     return { x: room.x, z: room.z + room.s * (i === 7 ? 2 : 1.25) };
   }
-  function showInteriors(camera: THREE.Camera) {
-    for (const r of rooms) {
-      const p = camera.position;
-      r.decor.visible = p.y < r.height + 15 && Math.hypot(p.x - r.x, p.z - r.z) < 36;
+  // Two warm lights follow the player into whichever building is nearest. The count never changes, so
+  // no shader recompiles, and they fade out before the next building becomes the nearest one.
+  const suite = { position: lamp.position.clone(), intensity: lamp.intensity, distance: lamp.distance, decay: lamp.decay };
+  const second = matchMedia('(pointer:coarse)').matches ? undefined : new THREE.PointLight(0xffdca8, 0, 9);
+  if (second) scene.add(second);
+  let lit = false;
+  function lightRooms(p: THREE.Vector3) {
+    let near: Room | undefined, gap = 8;
+    if (p.y < floor - 20)
+      for (const r of rooms) {
+        const away = p.y < r.height ? Math.hypot(p.x - r.x, p.z - r.z) : Infinity;
+        if (away < gap) [near, gap] = [r, away];
+      }
+    if (!near) {
+      if (!lit) return;
+      lit = false;
+      lamp.position.copy(suite.position);
+      lamp.intensity = suite.intensity;
+      lamp.distance = suite.distance;
+      lamp.decay = suite.decay;
+      if (second) second.intensity = 0;
+      return;
     }
+    const level = Math.max(0, Math.floor((p.y - .2) / storey));
+    const y = near.i > 7 ? level * storey + 2.7 : 3.5;
+    const strength = (1 - THREE.MathUtils.smoothstep(gap, 5, 8)) * (second ? 2.6 : 4);
+    const spread = second ? near.w * .24 : 0;
+    for (const [light, side] of [[lamp, -1], [second, 1]] as const) {
+      if (!light) continue;
+      // Ease between storeys on the stairs, but jump when entering another building.
+      const eased = lit && Math.abs(light.position.x - near.x) < 4 ? THREE.MathUtils.lerp(light.position.y, y, .12) : y;
+      light.position.set(near.x + side * spread, eased, near.z + near.s * 1.1);
+      light.intensity = strength;
+      // Gentle falloff: these stand in for bounced light as well, and must not burn nearby walls.
+      light.distance = 9;
+      light.decay = 0.9;
+    }
+    lit = true;
+  }
+  function showInteriors(camera: THREE.Camera) {
+    const p = camera.position;
+    for (const r of rooms) r.decor.visible = p.y < r.height + 15 && Math.hypot(p.x - r.x, p.z - r.z) < 36;
+    lightRooms(p);
   }
   function nearStairs(p: THREE.Vector3) {
     return rooms.some(r => (r.i === 8 || r.i === 9) && p.y < r.height &&

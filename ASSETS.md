@@ -147,3 +147,7 @@ Regenerated local Qwen VoiceDesign FLACs in tools/voices/refs for Glen Ribbit, C
 No downloaded media. New runtime-generated art: trees, shrubs, flowers and grass (src/foliage.ts), staple ingredients (src/food3d.ts), parked vehicles (src/vehicles.ts), menu boards, neon, clock and wall lettering (src/decor.ts), lamp glows (src/glow.ts). The Kenney tree, parked car, bread, cheese, rock, can, cup, ketchup, mustard and salt GLBs replaced here stay on disk and in the catalog loader.
 
 Also generated at runtime: interior finishes, framed pictures and boards (src/rooms.ts), drive-through lettering, payphone and certificate art, street lamps. No downloaded media.
+
+## 2026-12-22 visual pass 3
+
+No downloaded media. src/furniture.ts builds the furnishings at runtime with its own wood and linen textures. The Kenney furniture GLBs it replaces are no longer loaded but remain in public/models.

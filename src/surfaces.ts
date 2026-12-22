@@ -307,7 +307,7 @@ export function finish(
     map = asphalt;
     scale = 5;
   } else if (/^district-[6789]-(back|side|jamb|corner|sill|lintel|header)/.test(id)) {
-    map = /^district-[79]-/.test(id) ? brick : concrete;
+    map = brick;
   } else if (/^district-.*-fit-/.test(id)) {
     map = id.startsWith('district-6-') ? tile : h <= 1 ? wood : paint;
   } else if (/^(shop-|rear-left|rear-right|rear-header|front-wall)/.test(id)) map = brick;

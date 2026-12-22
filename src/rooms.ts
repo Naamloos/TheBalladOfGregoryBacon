@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Batch, ball, cyl, lathe, rbox, std } from './props3d';
+import { furnishInto, type Furniture, type Tone } from './furniture';
 
 // Interior finishes and set dressing shared by the branch, the shops and the walk-in buildings.
 // Surfaces carry their own painted textures, so textureScene leaves them alone.
@@ -176,7 +177,13 @@ function metres(geometry: THREE.BufferGeometry, pattern: Pattern, width: number,
 export function reskin(mesh: THREE.Mesh, pattern: Pattern, color: number, ink?: number) {
   const { width, height, depth } = (mesh.geometry as THREE.BoxGeometry).parameters;
   const geometry = new THREE.BoxGeometry(width, height, depth);
-  metres(geometry, pattern, Math.max(width, depth), height);
+  // Each pair of faces has its own size, so narrow ends do not squash the pattern.
+  const uv = geometry.attributes.uv;
+  const tile = tiles[pattern];
+  for (let i = 0; i < uv.count; i++) {
+    const axis = Math.floor(i / 8);
+    uv.setXY(i, (uv.getX(i) * (axis === 0 ? depth : width)) / tile, (uv.getY(i) * (axis === 1 ? depth : height)) / tile);
+  }
   mesh.geometry = geometry;
   mesh.material = finish(pattern, color, ink);
   mesh.userData.catalog = true;
@@ -325,6 +332,9 @@ export class Dresser {
   }
   add(geometry: THREE.BufferGeometry, material: THREE.Material, x: number, y: number, z: number, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx) {
     this.batch.add(geometry, material, x, y, z, rx, ry, rz, sx, sy, sz);
+  }
+  furnish(name: Furniture, x: number, y: number, z: number, w: number, h: number, d: number, turns = 0, tone?: Partial<Tone>) {
+    furnishInto(this.batch, name, x, y, z, w, h, d, turns, tone);
   }
   place(mesh: THREE.Object3D, x: number, y: number, z: number, yaw = 0) {
     mesh.position.set(x, y, z);

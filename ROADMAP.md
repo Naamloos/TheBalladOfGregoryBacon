@@ -116,3 +116,5 @@ Checked placement across 19 floors. Corrected lighting, furniture, landscaping, 
 
 Nine character references refreshed. Developer to audition the takes and resume missing clips with `npm run voices`.
 - 2026-12-22: interiors, ingredient, payphone, street lamp and drive-through marking pass written; awaiting developer playtest.
+
+- 2026-12-22: visual pass 3 written: procedural furniture, cased doorways, walk-in-depth lift cab and shaft, detailed rear walls. Awaiting developer playtest.

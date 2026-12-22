@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Batch, ball, cyl, std } from './props3d';
+import { nightGlow } from './glow';
 
 const cube = new THREE.BoxGeometry();
 const ivory = std(0xffedcd), dark = std(0x263344), brass = std(0xc89142, 0.32, 0.5);
@@ -8,6 +9,122 @@ const cool = std(0xc8f7ff, 0.5, 0, 0x9eeeff, 0.7);
 const red = std(0xb73031), teal = std(0x167974);
 const stone = std(0xcdc7b6), hedge = std(0x3f7d3c), leaf = std(0x56a04b), timber = std(0x6b4a33);
 const blooms = [std(0xe8554e), std(0xf6c445), std(0xf4f0e6), std(0xd77ac0)];
+
+const amberGlass = nightGlow(0xffc068, 0.012, 1.1), paleGlass = nightGlow(0xa6ecff, 0.03, 1);
+const bronze = std(0x8a7352, 0.55, 0.15);
+const plinth = std(0x5d5a56, 0.85), pipe = std(0x3c444b, 0.5, 0.3), blind = std(0xe9dfc6, 0.8);
+const grille = std(0xb9bfc2, 0.4, 0.3), doorPaint = std(0x4d5f5a, 0.5, 0.2);
+const ghosts: Record<number, [string, string]> = {
+  6: ['MERCY GENERAL', 'WALK IN • LIMP OUT'],
+  7: ['UNION PRINT', 'ALL THE NEWS HE ALLOWS'],
+};
+
+// Faded lettering painted straight onto the bricks.
+function ghostSign(title: string, line: string) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1024;
+  canvas.height = 192;
+  const c = canvas.getContext('2d')!;
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.fillStyle = '#fff2d0';
+  c.font = "104px 'Luckiest Guy', Impact";
+  c.fillText(title, 512, 70, 980);
+  c.font = "46px 'Luckiest Guy', Impact";
+  c.fillText(line, 512, 156, 900);
+  // Wear follows the brick courses.
+  c.globalCompositeOperation = 'destination-out';
+  for (let n = 0; n < 420; n++) {
+    c.globalAlpha = 0.25 + ((n * 37) % 50) / 90;
+    c.fillRect((n * 197) % 1024, Math.round(((n * 71) % 192) / 16) * 16, 14 + ((n * 13) % 46), n % 3 ? 3 : 9);
+  }
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 4;
+  const sign = new THREE.Mesh(
+    new THREE.PlaneGeometry(7.4, 1.39),
+    new THREE.MeshStandardMaterial({ map, transparent: true, opacity: 0.86, roughness: 0.95, depthWrite: false }),
+  );
+  sign.userData.catalog = true;
+  return sign;
+}
+
+// Plinth, cornice, pipes, windows and a service door for the three walls the street front does not cover.
+// Everything projecting more than a few centimetres sits above head height.
+function backOfHouse(b: Batch, i: number, height: number, trim: THREE.Material) {
+  const glass = i === 6 ? paleGlass : amberGlass;
+  const back = -8;
+  // Rear wall helper: `out` is how far the part starts from the bricks.
+  const rear = (m: THREE.Material, x: number, y: number, w: number, h: number, d: number, out = 0) =>
+    b.add(cube, m, x, y, back - out - d / 2, 0, 0, 0, w, h, d);
+  const window = (x: number, y: number, n: number) => {
+    rear(trim, x, y, 1.86, 1.96, 0.07);
+    rear(dark, x, y, 1.66, 1.76, 0.09);
+    rear(glass, x, y, 1.54, 1.64, 0.11);
+    if (n % 3 !== 1) rear(blind, x, y + 0.82 - (n % 4) * 0.12 - 0.16, 1.5, 0.32 + (n % 4) * 0.24, 0.12);
+    rear(dark, x, y, 0.06, 1.7, 0.14);
+    rear(dark, x, y + 0.1, 1.6, 0.05, 0.14);
+    rear(trim, x, y - 1.03, 2.05, 0.12, 0.2);
+    rear(trim, x, y + 1.06, 2.05, 0.18, 0.13);
+  };
+  rear(plinth, 0, 0.26, 11.1, 0.52, 0.07);
+  for (const s of [-1, 1]) {
+    b.add(cube, plinth, s * 5.53, 0.26, -4, 0, 0, 0, 0.07, 0.52, 8);
+    // Alternating corner stones.
+    for (let y = 0.72, n = 0; y < height - 0.3; y += 0.4, n++) {
+      const long = n % 2 ? 0.62 : 0.38;
+      rear(trim, s * (5.52 - long / 2), y, long, 0.36, 0.05);
+      b.add(cube, trim, s * 5.52, y, back + (n % 2 ? 0.38 : 0.62) / 2 - 0.04, 0, 0, 0, 0.06, 0.36, n % 2 ? 0.38 : 0.62);
+    }
+    // Downpipe with brackets beside the corner stones.
+    b.add(cyl(0.055, 0.055, height - 0.4, 10), pipe, s * 4.72, height / 2 + 0.05, back - 0.09);
+    b.add(cube, pipe, s * 4.72, height - 0.32, back - 0.12, 0, 0, 0, 0.26, 0.26, 0.22);
+    for (let y = 0.9; y < height - 0.6; y += 1.4) rear(pipe, s * 4.72, y, 0.2, 0.05, 0.15);
+  }
+  rear(trim, 0, height - 0.36, 11.2, 0.16, 0.14);
+  for (let y = 3.5, level = 1; y < height - 2; y += 3.5, level++) {
+    rear(trim, 0, y - 0.06, 11, 0.16, 0.08);
+    for (const s of [-1, 1]) b.add(cube, trim, s * 5.53, y - 0.06, -4, 0, 0, 0, 0.08, 0.16, 8);
+    for (const x of [-3.1, 0, 3.1]) window(x, y + 1.6, level * 2 + Math.round(x));
+  }
+  for (const s of [-1, 1]) window(s * 3.1, 1.6, 5 + s);
+  // Service door, step, hood and lamp.
+  rear(trim, 0, 1.18, 1.44, 2.36, 0.08);
+  rear(doorPaint, 0, 1.14, 1.16, 2.2, 0.11);
+  rear(grille, 0, 0.36, 0.9, 0.42, 0.125);
+  rear(brass, 0.42, 1.1, 0.06, 0.24, 0.16);
+  rear(ivory, 0, 1.72, 0.62, 0.22, 0.125);
+  b.add(cube, pipe, 0, 2.6, back - 0.36, 0.2, 0, 0, 1.7, 0.07, 0.76);
+  rear(warm, 0, 2.45, 0.34, 0.1, 0.16);
+  // Meters and their conduit.
+  for (const [x, y] of [[1.2, 1.35], [1.55, 1.35]]) {
+    rear(grille, x, y, 0.28, 0.42, 0.13);
+    b.add(cyl(0.09, 0.09, 0.05, 16), dark, x, y + 0.06, back - 0.15, Math.PI / 2);
+  }
+  b.add(cyl(0.025, 0.025, 1.5, 8), pipe, 1.38, 2.3, back - 0.05);
+  // Air conditioners hang above head height.
+  const single = height < 6;
+  for (const [n, x] of [-1.35, 1.35].entries()) {
+    const y = single ? 3 : 2.86;
+    b.add(cube, grille, x, y, back - 0.3, 0, 0, 0, 0.92, 0.6, 0.5);
+    b.add(cyl(0.23, 0.23, 0.02, 20), dark, x - 0.14, y, back - 0.56, Math.PI / 2);
+    for (let k = 0; k < 3; k++) b.add(cube, grille, x - 0.14, y, back - 0.575, 0, 0, k * 1.05 + n, 0.4, 0.05, 0.015);
+    for (const e of [-1, 1]) b.beam([x + e * 0.36, y - 0.32, back - 0.5], [x + e * 0.36, y - 0.62, back - 0.02], 0.045, pipe);
+  }
+  if (!single) {
+    // Fire escape: grated landings joined by ladders, starting well above reach.
+    for (let y = 3.62, n = 0; y < height - 2; y += 3.5, n++) {
+      for (let k = 0; k < 6; k++) b.add(cube, pipe, 0, y, back - 0.2 - k * 0.16, 0, 0, 0, 5.2, 0.05, 0.09);
+      for (const h of [0.5, 1]) b.add(cube, pipe, 0, y + h, back - 1.06, 0, 0, 0, 5.2, 0.05, 0.05);
+      for (let k = 0; k <= 10; k++) b.add(cube, pipe, -2.6 + k * 0.52, y + 0.5, back - 1.06, 0, 0, 0, 0.04, 1, 0.04);
+      for (const e of [-1, 1]) b.beam([e * 2.5, y - 0.03, back - 1], [e * 2.5, y - 0.9, back - 0.03], 0.07, pipe);
+      if (y + 3.5 >= height - 2) continue;
+      const lean = n % 2 ? -1 : 1;
+      for (const z of [0.46, 0.9]) b.beam([-1.9 * lean, y, back - z], [1.1 * lean, y + 3.5, back - z], 0.06, pipe);
+      for (let k = 1; k < 13; k++) b.add(cube, pipe, lean * (-1.9 + (k * 3) / 13), y + (k * 3.5) / 13, back - 0.68, 0, 0, 0, 0.16, 0.035, 0.44);
+    }
+  }
+}
 
 export function facade(i: number, height: number) {
   const b = new Batch();
@@ -22,12 +139,18 @@ export function facade(i: number, height: number) {
       b.add(cube, dark, 3.4 * s, y + 0.42, 0.12, 0, 0, 0, 2.64, 0.08, 0.12);
       for (const z of [-1.6, -4, -6.4]) {
         b.add(cube, dark, s * 5.52, y, z, 0, 0, 0, 0.1, 1.9, 1.7);
-        b.add(cube, i === 6 ? cool : warm, s * 5.58, y, z, 0, 0, 0, 0.05, 1.55, 1.38);
+        const n = Math.round(y + Math.abs(z)) + (s > 0 ? 1 : 0);
+        b.add(cube, i === 6 ? paleGlass : amberGlass, s * 5.58, y, z, 0, 0, 0, 0.05, 1.55, 1.38);
+        if (n % 3) b.add(cube, blind, s * 5.6, y + 0.62 - (n % 4) * 0.1, z, 0, 0, 0, 0.03, 0.3 + (n % 4) * 0.2, 1.36);
         b.add(cube, dark, s * 5.62, y, z, 0, 0, 0, 0.05, 1.6, 0.09);
+        b.add(cube, dark, s * 5.62, y + 0.1, z, 0, 0, 0, 0.05, 0.06, 1.4);
+        b.add(cube, trim, s * 5.6, y - 1.02, z, 0, 0, 0, 0.22, 0.12, 1.96);
+        b.add(cube, trim, s * 5.56, y + 1.06, z, 0, 0, 0, 0.14, 0.2, 1.96);
       }
     }
   }
   b.add(cube, trim, 0, height, -4, 0, 0, 0, 11.6, 0.28, 8.6);
+  backOfHouse(b, i, height, i === 8 ? bronze : trim);
   if (i === 6) {
     b.add(cube, ivory, 0, height + 0.68, -1, 0, 0, 0, 4, 1.6, 2);
     for (const angle of [0, Math.PI / 2])
@@ -66,7 +189,14 @@ export function facade(i: number, height: number) {
     b.add(cube, warm, -3, height + 0.55, 0.16, 0, 0, 0, 1.3, 0.6, 0.06);
     b.add(cube, dark, -3, height + 1.2, -0.4, 0, 0, 0, 2.5, 0.16, 1.3);
   }
-  return b.build(false);
+  const front = b.build(false);
+  if (ghosts[i]) {
+    const sign = ghostSign(...ghosts[i]);
+    sign.position.set(0, 4.02, -8.03);
+    sign.rotation.y = Math.PI;
+    front.add(sign);
+  }
+  return front;
 }
 
 // Landscaping in the facade's frame: the front wall is z = 0 and the street is +z.
