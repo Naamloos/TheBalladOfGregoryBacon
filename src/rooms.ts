@@ -228,7 +228,7 @@ function loadArtwork(mesh: ReturnType<typeof painting>, caption: string) {
   const sheet = gallery.findIndex(row => row.includes(caption));
   if (sheet < 0) return;
   const cell = gallery[sheet].indexOf(caption);
-  loadPrint(mesh, '/gallery-' + sheet + '.png', cell, 3, 3);
+  loadPrint(mesh, '/gallery-' + sheet + '.webp', cell, 3, 3);
 }
 
 export function loadPrint(mesh: ReturnType<typeof painting>, path: string, cell: number, columns: number, rows: number) {
@@ -393,7 +393,7 @@ export class Dresser {
     this.block(x + nx * 0.025, y, z + nz * 0.025, w + 0.12, h + 0.12, 0.05, wood, yaw);
     const print = painting(w, h, artwork(kind, caption));
     if (caption === '97.3 FM' || caption === 'LILY POND')
-      loadPrint(print, '/exhibits.png', caption === '97.3 FM' ? 10 : 11, 4, 3);
+      loadPrint(print, '/exhibits.webp', caption === '97.3 FM' ? 10 : 11, 4, 3);
     else loadArtwork(print, caption);
     this.place(print, x + nx * 0.062, y, z + nz * 0.062, yaw);
   }

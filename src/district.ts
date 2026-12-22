@@ -29,7 +29,7 @@ export function district(scene: THREE.Scene, box: Box, portrait: (i: number) => 
     const y = 1.84;
     reskin(box('panel-1', 'Inspect exhibit', x, y, z, .92, 1.16, .08, 0x6b4128), 'panel', 0x6b4128);
     const print = painting(.82, 1.06, artwork('hill', exhibits[i][0]), .35);
-    loadPrint(print, '/exhibits.png', i, 4, 3);
+    loadPrint(print, '/exhibits.webp', i, 4, 3);
     print.position.set(x, y, z + direction * .052);
     print.rotation.y = direction < 0 ? Math.PI : 0;
     scene.add(print);

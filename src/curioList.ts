@@ -58,7 +58,7 @@ inside(0, 0, 5.05, 3.45, 0.9, 0, ['randall-lunch', 'Lunch jar', 'Shake the lunch
   () => m.jar(0xc9a24a, 'LUNCH'), table,
   ['Contains eleven fries and one very small tie.', 'Label on the bottom: PROPERTY OF GREGORY BACON. FRIES LICENSED, NOT SOLD.']]);
 inside(0, 0, 0.32, 4.9, 1.65, 1, ['randall-photo', 'Staff photo', 'Study the photo',
-  () => m.photo('/pigeon.png', 'EMPLOYEE, ONCE'), wall,
+  () => m.photo('/pigeon.webp', 'EMPLOYEE, ONCE'), wall,
   ['On the back: "Barry, first day of lunch."', 'The frame is rented. The overdue notice is tucked behind it.']]);
 inside(0, 0, 2, 7.691, 1.6, 2, ['randall-clock', 'Punch clock', 'Clock out (never)',
   () => m.sign(['TIME CARD', 'LUNCH: 2,191 DAYS', 'STILL PAID? NO'], 0.6, 0.6), wall,
@@ -87,7 +87,7 @@ inside(2, 0, 8.691, 3.7, 1.55, 3, ['rita-repo', 'Repossession notice', 'Read the
   () => m.sign(['REPOSSESSED', '2 MATTRESSES', 'SLEEP IS NOW EXTRA'], 0.7, 0.55, '#ffd0c4', '#7a1f2c'), wall,
   ['Signed by Rita, who also asked to keep the envelope.', 'Line 9: dreams produced on the mattresses transfer with them.']]);
 inside(2, 0, 2.2, 7.696, 1.6, 2, ['rita-husband', 'Wedding photo', 'Look at the photo',
-  () => m.photo('/guests.png', 'BEFORE STAIR TOLL', false, 2, 2, 0), wall,
+  () => m.photo('/guests.webp', 'BEFORE STAIR TOLL', false, 2, 2, 0), wall,
   ['Her husband is upstairs. The toll to come down is $40.', 'Tally marks on the frame count breakfasts eaten through the ceiling.']]);
 inside(2, 0, 6.3, 6.6, 0, 2, ['rita-toll', 'Stair toll box', 'Inspect the toll box',
   () => m.meter('STAIR TOLL', '$40', 0x7a2436), [0.4, 1.6, 0.3],
@@ -157,7 +157,7 @@ inside(8, 0, 2.2, 3.5, 1.08, 0, ['tower-tos', 'Lobby terms', 'Skim the terms',
   () => m.document('TERMS', 'BY BREATHING...'), paper,
   ['By standing here you agree to have stood here.', 'Gregory Bacon is a private citizen. So are his 4,000 lawyers.'], { react: 'drop' }]);
 inside(8, 0, 0.309, 3.3, 1.8, 1, ['tower-founder', 'Founder’s portrait', 'Admire the founder',
-  () => m.photo('/gregory.png', 'MERELY A BUSINESSMAN'), wall,
+  () => m.photo('/gregory.webp', 'MERELY A BUSINESSMAN'), wall,
   ['The eyes follow you. Following is billed quarterly.']]);
 inside(8, 1, 6, 6.8, 0, 2, ['tower-ticket', 'Claim ticket machine', 'Take a ticket',
   () => m.kiosk('CLAIMS', 'NOW SERVING: 3', 0x5a6470), tall,

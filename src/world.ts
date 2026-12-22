@@ -231,7 +231,7 @@ export function buildWorld(
       light.material = glow;
       ceilingLights.push(glow);
     }
-  const bossArt = new THREE.TextureLoader().load('/gregory.png');
+  const bossArt = new THREE.TextureLoader().load('/gregory.webp');
   bossArt.colorSpace = THREE.SRGBColorSpace;
   // Big lit roof sign centred on the front roofline.
   const roofSign = { x: 0, y: 7.3, z: 17.45, w: 12.6, h: 3.4 };

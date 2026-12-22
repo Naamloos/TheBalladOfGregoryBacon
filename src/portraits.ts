@@ -1,7 +1,7 @@
 import { names } from './chapters';
 import { shopkeepers } from './shops';
 
-// Portraits for every speaker live in public/portraits/sheet-01.png to sheet-10.png, six per sheet
+// Portraits for every speaker live in public/portraits/sheet-01.webp to sheet-10.webp, six per sheet
 // (3x2) in the order below; the last sheet holds four (2x2). See tools/portraits/PROMPT.md. Until a
 // sheet exists, its speakers fall back to a crop of their in-world sprite.
 const extras = ['The Payphone', 'Dial a Deal', 'Golden Gregory', 'Bacon Wholesale'];
@@ -30,13 +30,13 @@ const crowds: [string, number, number][] = [
 ];
 
 function crop(el: HTMLElement, file: string, cols: number, rows: number, i: number) {
-  el.style.backgroundImage = `url(/${file}.png)`;
+  el.style.backgroundImage = `url(/${file}.webp)`;
   el.style.backgroundSize = `${cols * 100}% ${rows * 100}%`;
   el.style.backgroundPosition = `${((i % cols) / (cols - 1)) * 100}% ${(Math.floor(i / cols) / (rows - 1)) * 100}%`;
 }
 
 function sprite(el: HTMLElement, file: string, size = '170% auto') {
-  el.style.backgroundImage = `url(/${file}.png)`;
+  el.style.backgroundImage = `url(/${file}.webp)`;
   el.style.backgroundSize = size;
   el.style.backgroundPosition = '50% 0';
 }
@@ -63,7 +63,7 @@ function load(file: string) {
       const image = new Image();
       image.onload = () => done((entry.ready = true));
       image.onerror = () => done(false);
-      image.src = '/' + file + '.png';
+      image.src = '/' + file + '.webp';
     });
     sheets.set(file, (sheet = entry));
   }

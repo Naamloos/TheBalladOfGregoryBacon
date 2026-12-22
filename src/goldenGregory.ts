@@ -25,7 +25,7 @@ function remembered() {
   }
 }
 
-// If golden-gregory.png arrives with a solid backdrop, clear it inwards from the edges.
+// If golden-gregory.webp arrives with a solid backdrop, clear it inwards from the edges.
 function cutout(image: HTMLImageElement) {
   const canvas = document.createElement('canvas');
   const scale = Math.min(1, 1024 / image.naturalHeight);
@@ -61,7 +61,7 @@ function cutout(image: HTMLImageElement) {
   return canvas;
 }
 
-// Stand-in until golden-gregory.png is supplied: the normal cutout, gilded, with red eyes.
+// Stand-in until golden-gregory.webp is supplied: the normal cutout, gilded, with red eyes.
 function gilded(image: HTMLImageElement) {
   const canvas = document.createElement('canvas');
   const w = (canvas.width = image.naturalWidth), h = (canvas.height = image.naturalHeight);
@@ -118,9 +118,9 @@ export function goldenGregory(
   art.onerror = () => {
     const fallback = new Image();
     fallback.onload = () => skin(gilded(fallback));
-    fallback.src = '/gregory-full.png';
+    fallback.src = '/gregory-full.webp';
   };
-  art.src = '/golden-gregory.png';
+  art.src = '/golden-gregory.webp';
 
   // A small gold bust on the branch counter remembers that it happened.
   const reward = new THREE.Group();

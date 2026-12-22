@@ -47,7 +47,7 @@ hands.id = 'hands';
 for (const side of ['left', 'right']) {
   for (const pose of ['fist', 'punch', 'psychic']) {
     const image = new Image();
-    image.src = '/' + pose + '.png';
+    image.src = '/' + pose + '.webp';
     image.alt = '';
     image.className = side + ' ' + pose;
     hands.append(image);

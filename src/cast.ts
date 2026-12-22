@@ -454,7 +454,7 @@ function portrait(source: Portrait): HTMLElement {
   const box = document.createElement('div');
   box.className = 'cast-portrait';
   const [file, cols, rows, index] = source as [string, number?, number?, number?];
-  box.style.backgroundImage = `url(/${file}.png)`;
+  box.style.backgroundImage = `url(/${file}.webp)`;
   if (cols && rows && index !== undefined) {
     // Sheet cells are square, so percentage sizing crops exactly one cell.
     box.style.backgroundSize = `${cols * 100}% ${rows * 100}%`;

@@ -162,6 +162,12 @@ ImageGen public/exhibits.png is a 4 by 3 sheet with ten exhibits in location ord
 
 public/golden-gregory.png was supplied by the developer for the Golden Gregory secret (falls back to a gilded gregory-full.png if missing). public/golden-gregory.jpg is unused. All new props are procedural geometry and canvas text; photos reuse existing cutouts.
 
-## Dialogue portraits (awaiting files)
+## Dialogue portraits
 
-`public/portraits/sheet-01.png` to `sheet-10.png`, 58 speakers, generated with ChatGPT from `tools/portraits/PROMPT.md`. Not yet in the repository.
+`public/portraits/sheet-01.webp` to `sheet-10.webp` (full-size PNGs kept in `tools/portraits/originals/`), 58 speakers, generated with ChatGPT from `tools/portraits/PROMPT.md`. In public/portraits/, checked in the browser.
+
+- `public/favicon.png`: 256px cut-out of Gregory from the original `sheet-07.png`.
+
+## Compression
+
+Art named .png above now ships as .webp (except favicon.png and gregory.png). Music ships at 128 kbps. Image masters in tools/originals/ and tools/portraits/originals/ belong in Git; music masters there are ignored.

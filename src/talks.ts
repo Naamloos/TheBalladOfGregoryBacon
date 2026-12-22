@@ -10,16 +10,16 @@ export type Message = { who: string; text: string; voice: VoiceGender };
 export type Talk = { greeting: string; topics: [label: string, reply: string][] };
 
 export const speakers: Record<string, { name: string; voice: VoiceGender; face: string }> = {
-  'town-mail': { name: 'Gail Mail', voice: 'female', face: '/gail-mail.png' },
-  'town-track': { name: 'Jack Track', voice: 'male', face: '/jack-track.png' },
-  'town-loaf': { name: 'Brenda Loaf', voice: 'female', face: '/brenda-loaf.png' },
-  'town-suds': { name: 'Sidney Suds', voice: 'male', face: '/sidney-suds.png' },
-  'town-hedge': { name: 'Marge Hedge', voice: 'female', face: '/marge-hedge.png' },
-  'town-curb': { name: 'Carl Curb', voice: 'male', face: '/carl-curb.png' },
-  'shopkeeper-loaf': { name: 'Arthur Crumb', voice: 'male', face: '/shopkeeper-loaf.png' },
-  'shopkeeper-bank': { name: 'Millicent Ledger', voice: 'female', face: '/shopkeeper-bank.png' },
-  'shopkeeper-bytes': { name: 'Chipper Hook', voice: 'male', face: '/shopkeeper-bytes.png' },
-  'shopkeeper-suds': { name: 'Dorothy Lint', voice: 'female', face: '/shopkeeper-suds.png' },
+  'town-mail': { name: 'Gail Mail', voice: 'female', face: '/gail-mail.webp' },
+  'town-track': { name: 'Jack Track', voice: 'male', face: '/jack-track.webp' },
+  'town-loaf': { name: 'Brenda Loaf', voice: 'female', face: '/brenda-loaf.webp' },
+  'town-suds': { name: 'Sidney Suds', voice: 'male', face: '/sidney-suds.webp' },
+  'town-hedge': { name: 'Marge Hedge', voice: 'female', face: '/marge-hedge.webp' },
+  'town-curb': { name: 'Carl Curb', voice: 'male', face: '/carl-curb.webp' },
+  'shopkeeper-loaf': { name: 'Arthur Crumb', voice: 'male', face: '/shopkeeper-loaf.webp' },
+  'shopkeeper-bank': { name: 'Millicent Ledger', voice: 'female', face: '/shopkeeper-bank.webp' },
+  'shopkeeper-bytes': { name: 'Chipper Hook', voice: 'male', face: '/shopkeeper-bytes.webp' },
+  'shopkeeper-suds': { name: 'Dorothy Lint', voice: 'female', face: '/shopkeeper-suds.webp' },
 };
 
 const talk = (greeting: string, ...topics: [string, string][]): Talk => ({ greeting, topics });

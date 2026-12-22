@@ -907,3 +907,23 @@ Playtest the lift, stairs and doorways on desktop and touch, measure a phone, th
 - Gregory wall plaque now reads Employee of the Millennium (src/world.ts, src/fixtures.ts).
 - Checked with a temporary geometry checker (removed) and screenshots in the browser. Not checked: walking to and using each moved object, touch.
 - Next proposed: developer playthrough.
+
+## 2026-12-22 Favicon
+
+- public/favicon.png: Gregory from portrait sheet 7, backdrop removed; index.html points to it.
+
+## 2026-12-22 Portrait check
+
+- All 10 sheets present; all 58 speakers crop to the right character in the browser. Dial a Deal came out as a pig saleswoman, not the opossum in the prompt. Sheets total about 36 MB, not yet compressed.
+
+## 2026-12-22 Sheets shrunk, phone map redrawn
+
+- Portrait sheets converted to WebP (36 MB to 2.5 MB); originals in tools/portraits/originals/.
+- New src/townMap.ts draws the phone map to scale from the town layout; pins and player sit on real positions. Checked in the browser with a test phone, not during play. No build or type check run.
+
+## 2026-12-22 Asset compression
+
+- public/ PNG art converted to WebP quality 88 (97 MB to 13 MB). favicon.png and gregory.png (link preview, app icon) stay PNG.
+- Music re-encoded to 128 kbps MP3 (130 MB to 58 MB); cover art dropped, tags kept. public/ total 255 MB to 109 MB.
+- Image masters in tools/originals/ are tracked, music masters ignored. Image references in src/ updated to .webp.
+- Browser check: Endless shift loads with no failed requests; three tracks decode. Not every sprite was viewed; no build or type check run.

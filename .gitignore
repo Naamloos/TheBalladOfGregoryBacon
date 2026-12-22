@@ -4,3 +4,7 @@ dist/
 tools/voices/.venv/
 tools/voices/__pycache__/
 public/voices/*.part
+
+
+# Full-size music masters; public/ holds the compressed copies.
+tools/originals/*.mp3

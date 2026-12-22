@@ -660,7 +660,7 @@ export function shopController(
 ) {
   const loader = new THREE.TextureLoader();
   const sprites = shopkeepers.map((spec) => {
-    const map = loader.load(`/${spec.id}.png`);
+    const map = loader.load(`/${spec.id}.webp`);
     map.colorSpace = THREE.SRGBColorSpace;
     const sprite = new THREE.Sprite(
       upright(new THREE.SpriteMaterial({ map, transparent: true, alphaTest: 0.25 })),

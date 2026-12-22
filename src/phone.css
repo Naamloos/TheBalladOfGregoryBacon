@@ -354,22 +354,15 @@ dialog.mobile-os {
 .town-map {
   position: relative;
   aspect-ratio: 1;
-  border-radius: 18px;
-  background:
-    linear-gradient(transparent 15%, #fff 15% 20%, transparent 20% 67%, #fff 67% 73%, transparent 73%),
-    linear-gradient(90deg, #c2dfc7 31%, white 31% 35%, #dfe5da 35% 64%, white 64% 68%, #c2dfc7 68%);
+  overflow: hidden;
+  border: 3px solid #231815;
+  border-radius: 14px;
 }
-.town-map::before {
-  content: 'Slopperia';
-  position: absolute;
-  top: 34%;
-  left: 39%;
-  width: 22%;
-  height: 18%;
-  background: #e7a390;
-  display: grid;
-  place-items: center;
-  font-size: 11px;
+.town-map svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  font-family: Commissioner, system-ui, sans-serif;
 }
 .mobile-os .town-map button,
 .here {
@@ -378,8 +371,11 @@ dialog.mobile-os {
   border-radius: 50%;
   background: #223553;
   color: white;
-  width: 34px;
-  min-height: 34px;
+  width: 22px;
+  height: 22px;
+  min-height: 22px;
+  font-size: 12px;
+  border: 2px solid white;
   font-weight: 750;
   box-shadow: 0 1px 4px #0004;
 }
@@ -391,6 +387,7 @@ dialog.mobile-os {
 .town-map .here {
   width: 13px;
   height: 13px;
+  min-height: 13px;
   border: 2px solid white;
   pointer-events: none;
   background: #3076ff;

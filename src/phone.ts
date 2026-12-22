@@ -5,6 +5,7 @@ import type { Shift } from './shift';
 import { button } from './cinema';
 import './phone.css';
 import { paintPortrait } from './portraits';
+import { mapPosition, placeCentre, townMap } from './townMap';
 
 const goods: [string, string, number][] = [
   ['Studio deed', 'Sleep at home', 120],
@@ -305,11 +306,10 @@ export function openPhone(panel: HTMLDialogElement, data: PhoneData) {
   }
   function maps(focus?: number) {
     page('Town map');
-    const map = el('div', 'town-map');
+    const map = townMap();
     const info = el('section', 'map-info');
     function pin(node: HTMLElement, x: number, z: number) {
-      node.style.left = 50 + x + '%';
-      node.style.top = 35 + z + '%';
+      Object.assign(node.style, mapPosition(x, z));
       map.append(node);
     }
     function select(i: number) {
@@ -322,7 +322,8 @@ export function openPhone(panel: HTMLDialogElement, data: PhoneData) {
       const mark = button(String(i + 1), () => select(i));
       mark.setAttribute('aria-label', d.name);
       mark.classList.toggle('destination', focus !== undefined ? i === focus : d === target);
-      pin(mark, d.x, d.z);
+      const centre = placeCentre(i);
+      pin(mark, centre.x, centre.z);
     });
     if (focus !== undefined) select(focus);
     if (focus === undefined && target && !places.some((d) => d === target)) {
@@ -330,7 +331,7 @@ export function openPhone(panel: HTMLDialogElement, data: PhoneData) {
       mark.className = 'destination';
       pin(mark, target.x, target.z);
     }
-    const here = places[p.room] ?? data.position;
+    const here = p.room >= 0 && p.room < places.length ? placeCentre(p.room) : data.position;
     pin(el('i', 'here'), here.x, here.z);
     if (focus === undefined) info.append(el('p', 'task-now', objective));
     screen.append(map, info, el('small', 'tip', 'North ↑    •    Blue is you    •    Gold is your task'));

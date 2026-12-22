@@ -144,12 +144,12 @@ export function missingParts(request: string[], parts: string[]) {
   });
 }
 export function texture(file: string) {
-  const map = new THREE.TextureLoader().load('/' + file + '.png');
+  const map = new THREE.TextureLoader().load('/' + file + '.webp');
   map.colorSpace = THREE.SRGBColorSpace;
   return map;
 }
 export function quadrants(file: string, cols = 2, rows = 2) {
-  const source = new THREE.TextureLoader().load('/' + file + '.png', () => {
+  const source = new THREE.TextureLoader().load('/' + file + '.webp', () => {
     for (const tile of tiles) tile.needsUpdate = true;
   });
   source.colorSpace = THREE.SRGBColorSpace;
