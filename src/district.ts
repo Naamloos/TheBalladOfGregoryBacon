@@ -3,9 +3,9 @@ import { streetFront } from './city';
 import { furnish, storey, type Landing } from './interiors';
 import * as THREE from 'three';
 import { facade, furnishings, grounds } from './architecture';
-import { finish, Dresser, reskin } from './rooms';
+import { artwork, finish, Dresser, loadPrint, painting, reskin } from './rooms';
 import { exhibits, favors, favorStep } from './favors';
-import { quadrants, texture } from './menu';
+import { texture } from './menu';
 import { boss, facesBack, hosts, names, places, type Progress } from './chapters';
 import type { Prop } from './main';
 
@@ -24,13 +24,32 @@ export type Box = (
 // A furnished room above the outdoor render distance shares the same controller and physics.
 export const floor = 110;
 export function district(scene: THREE.Scene, box: Box, portrait: (i: number) => THREE.Texture, props: Map<number, Prop>) {
-  const prints = quadrants('exhibits', 4, 3);
-  function print(index: number, x: number, y: number, z: number, size: number, yaw: number) {
-    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(size, size),
-      new THREE.MeshBasicMaterial({ map: prints[index] }));
-    mesh.position.set(x, y, z);
-    mesh.rotation.y = yaw;
-    scene.add(mesh);
+  // One backing, print and caption share the same centre and face into the room.
+  function exhibitFrame(i: number, x: number, z: number, direction: number) {
+    const y = 1.84;
+    reskin(box('panel-1', 'Inspect exhibit', x, y, z, .92, 1.16, .08, 0x6b4128), 'panel', 0x6b4128);
+    const print = painting(.82, 1.06, artwork('hill', exhibits[i][0]), .35);
+    loadPrint(print, '/exhibits.png', i, 4, 3);
+    print.position.set(x, y, z + direction * .052);
+    print.rotation.y = direction < 0 ? Math.PI : 0;
+    scene.add(print);
+    let last = '';
+    return (caption: string, color = '#163649') => {
+      if (last === caption + color) return;
+      last = caption + color;
+      const map = print.material.map!;
+      const canvas = map.image as HTMLCanvasElement;
+      const ctx = canvas.getContext('2d')!;
+      const { width, height } = canvas;
+      ctx.fillStyle = color;
+      ctx.fillRect(0, height * .78, width, height * .22);
+      ctx.fillStyle = '#ffeda9';
+      ctx.font = 'bold 22px Georgia';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(caption, width / 2, height * .89, width * .92);
+      map.needsUpdate = true;
+    };
   }
   const mogul = texture('gregory-full');
   const face = (i: number) => (i === boss ? mogul : portrait(i));
@@ -141,16 +160,11 @@ export function district(scene: THREE.Scene, box: Box, portrait: (i: number) => 
     const [u, v] = [[6.7, 5.2], [4.1, 4.8], [5.65, 5.9], [2, 4.8], [4.5, 2.2],
       [], [2, 4.63], [8.6, 5.34], [3.7, 2.42], [5.5, 3]][i];
     const hostX = x + s * (u - w / 2), hostZ = at(v - d / 2);
-    const panelZ = at(d / 2 - .4);
-    const panelX = x + s * ([0, 4, 6, 7].includes(i) ? -1.5 : 1.5);
-    reskin(box('panel-1', 'Inspect exhibit', panelX, 1.77, panelZ, 1.06, 1.36, .12, 0x9e7547), 'panel', 0x6b4128);
-    print(i, panelX, 1.92, panelZ - s * .075, .94, s > 0 ? Math.PI : 0);
-    const exhibit = board(panelX, 1.26, panelZ - s * .075, 1, s > 0);
+    const panelZ = at(d / 2 - thick - .05);
+    // Use the clear side of each entry, between the door trim and curtains.
+    const panelX = x + s * ([0, 6, 7].includes(i) ? -1.45 : 1.45);
+    const exhibit = exhibitFrame(i, panelX, panelZ, -s);
     board(x, 2.98, panelZ - s * .08, 3, s > 0)(name);
-    if (i === 4) {
-      print(10, x, 1.85, at(-3.64), 1.7, s > 0 ? 0 : Math.PI);
-      print(11, x - s * (w / 2 - .36), 2.35, at(-2.4), 1.1, s * Math.PI / 2);
-    }
     const tenant = actor();
     tenant.position.set(hostX, 1.1, hostZ);
     rooms.push({ i, x, z, s, w, d, exhibit, tenant, decor, hostX, hostZ, height: h });
@@ -187,9 +201,7 @@ export function district(scene: THREE.Scene, box: Box, portrait: (i: number) => 
     }
     if (i === 5) {
       // The bank has a separate shop shell and keeper.
-      box('panel-1', 'Inspect exhibit', x - 2.45, 1.65, -25.72, 1.78, 1.15, .12, 0x80552f);
-      print(i, x - 2.45, 1.79, -25.8, .78, Math.PI);
-      board(x - 2.45, 1.24, -25.8, 1.35, true)(exhibits[i][0]);
+      exhibitFrame(i, x - 4.2, -29.32, 1)(exhibits[i][0]);
       return board(x, 3.8, z - .7, 5);
     }
     const height = i === 8 ? 5 * storey : i === 9 ? 2 * storey : 5;

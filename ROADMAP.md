@@ -122,3 +122,7 @@ Nine character references refreshed. Developer to audition the takes and resume 
 - 2026-12-22 generated artwork wired into all 51 framed pictures. Awaiting in-game review.
 
 - 2026-12-22 implemented the 15 district notes. Check tower circulation, art sightlines, doorway clearance and tunnel signs in play.
+
+- 2026-12-22 revised print loading, exhibit mounting and interior artwork clearance. Awaiting visual confirmation.
+
+- 2026-12-22 browser review completed for 51 framed prints, ten exhibits and house layouts. Adjusted bank and restaurant signs, furniture, rugs, storage and press clearance. Player collision walkthrough remains separate.

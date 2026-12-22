@@ -411,9 +411,9 @@ export function buildWorld(
     sign(
       side > 0 ? 'NO REFUNDS' : 'CHEW AT OWN RISK',
       10.76 * side,
-      2.7,
+      side > 0 ? 2.7 : 2.8,
       side > 0 ? 14.93 : 13.6,
-      side > 0 ? 3.24 : 4.2,
+      side > 0 ? 3.24 : 3.92,
       red,
       (-side * Math.PI) / 2,
     );

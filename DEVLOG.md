@@ -874,3 +874,9 @@ Playtest the lift, stairs and doorways on desktop and touch, measure a phone, th
 
 ## 2026-12-22 district notes
 - Updated src/interiors.ts, district.ts, rooms.ts, architecture.ts and world.ts for the tower layout, entry clearance, artwork, flat door, planting and tunnel signs. Added public/exhibits.png. No new dependencies or known blockers. Reviewed diff and image sheet only. Next walk the annotated locations in Career and check exhibit interactions.
+
+## 2026-12-22 artwork follow-up
+- src/rooms.ts keeps fallback art until sheet load completes. src/district.ts combines exhibit captions and pictures and moves the bank exhibit onto a partition. src/interiors.ts adjusts wall placements and frames Glen's prints. No new media or dependencies. Diff reviewed only. Next check cold-load rendering and walk past the frames in game.
+
+## 2026-12-22 browser artwork and layout review
+- Reviewed the rendered frames, exhibits, entrances and cutaway plans with temporary cameras at ?testing=1. Removed camera code after review. All 51 paintings and ten exhibits displayed artwork. Adjusted sign clearance in src/shops.ts, world.ts and decor.ts and residential furniture, floor coverings, shelving and press placement in interiors.ts. No new dependencies or blockers. No build or automated tests. Next walk the routes with player collisions enabled.

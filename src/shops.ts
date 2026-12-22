@@ -400,7 +400,7 @@ export function buildShops(
       atm.add(rbox(0.18, 0.22, 0.62, 0.02), steel, -0.5, 0.95, 0);
       place(atm.build(), cx - 4.95, 0, -26.7, Math.PI);
 
-      sign('INSURED BY GRAVY', cx, 3.0, zBack + 0.25, 4.4, 0x192f3c);
+      sign('INSURED BY GRAVY', cx, 2.93, zBack + 0.25, 3.1, 0x192f3c);
       shopPoster('poster-shop-bank', cx + 3.9, 2.33, zBack + 0.2);
     } else if (s.id === 'bytes') {
       // A low aquarium keeps the repair clerk visible over the fish.
@@ -569,7 +569,7 @@ function dressShop(scene: THREE.Scene, id: keyof typeof looks, cx: number, h: nu
         room.block(x, y - 0.03, back + 0.115, 0.05, 0.06, 0.012, 0xd4a62a, 0, 0.006, 0.3, 0.8);
       }
     for (const [x, kind, caption] of [[-3.9, 'pig', 'FOUNDER'], [-1.5, 'chart', 'GRAVY INDEX'], [1.5, 'loaf', 'COLLATERAL']] as const)
-      room.frame(kind, caption, cx + x, 4.05, back, 0, 0.95, 0.85, 0xb8892a);
+      room.frame(kind, caption, cx + x, 3.86, back, 0, 0.95, 0.85, 0xb8892a);
     room.clock(cx + 3.9, 3.9, back, 0);
     for (const x of [-5.55, 5.55])
       for (const z of [-32.05, -25.85]) {

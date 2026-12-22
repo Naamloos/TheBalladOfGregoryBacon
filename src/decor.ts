@@ -272,7 +272,7 @@ function furnishBranch(scene: THREE.Scene, box: Box) {
   room.add(ball(0.29, 24), new THREE.MeshStandardMaterial({ color: 0xdff5f5, roughness: 0.04, metalness: 0.3, transparent: true, opacity: 0.22, depthWrite: false }), -10.4, 1.28, 12.4);
   room.add(cyl(0.09, 0.16, 0.14, 16), std(0xc93632, 0.3, 0.3), -10.4, 1.6, 12.4);
   for (const [z, kind, caption] of [[11.7, 'pig', 'OUR FOUNDER'], [13.0, 'loaf', 'BUN, 1994'], [14.3, 'fish', 'CATCH OF MAY'], [15.6, 'hill', 'BEFORE PAVING']] as const)
-    room.frame(kind, caption, -10.85, 1.7, z, east, 0.62, 0.7);
+    room.frame(kind, caption, -10.85, 1.83, z, east, 0.62, 0.66);
   room.frame('chart', 'SALES-ISH', 10.85, 2.35, 9.2, west, 0.95, 1.0);
   room.rug(0, 15.75, 0.012, 2.4, 1.6, 0x7a2b2b, 0xd4a62a);
   scene.add(room.build());

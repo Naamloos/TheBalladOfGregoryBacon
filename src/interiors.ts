@@ -9,7 +9,7 @@ export const storey = 3.5;
 // Metres from the street-facing plan's back left corner. Breaks between polylines are doors.
 const partitions: number[][][] = [
   // 42 Lard Lane
-  [[0, 3.5, 2, 3.5], [3.3, 3.5, 3.5, 3.5, 3.5, 0], [7, 0, 7, 3, 7.4, 3], [8.6, 3, 9, 3], [5.5, 8, 5.5, 5.5]],
+  [[0, 3.5, 2, 3.5], [3.3, 3.5, 3.5, 3.5, 3.5, 0], [7, 0, 7, 3, 7.4, 3], [8.6, 3, 9, 3], [5.85, 8, 5.85, 5.65]],
   // 404 Gravy Court
   [[0, 2.5, 1, 2.5], [2.5, 2.5, 2.5, 0], [5, 0, 5, 4, 5.5, 4], [7, 4, 9, 4], [0, 4, 3, 4, 3, 5], [3, 6.5, 3, 8]],
   // 7 Brine Boulevard
@@ -45,17 +45,17 @@ const furniture: Fixture[][] = [
   [
     ['bedDouble', 1.65, 1.5, 2.2, 1.05, 2.3], ['kitchenSink', 5.2, .8, 2.2, 1, .85],
     ['toilet', 8, .9, .7, 1, .85], ['bathroomSink', 8.3, 2.1, .65, .9, .65, -1],
-    ['loungeSofa', .99, 6, 1.1, 1.2, 2.4, 1], ['desk', 7.25, 6.5, 2.5, 1, 1, 2],
-    ['books', 7.8, 6.5, .55, .28, .4, 0, 1], ['tableRound', 5.3, 3.6, 1.45, .9, 1.45],
+    ['loungeSofa', .99, 5.76, 1.1, 1.2, 2.05, 1], ['desk', 7.35, 6.85, 2.35, 1, 1, 2],
+    ['books', 7.8, 6.85, .55, .28, .4, 0, 1], ['tableRound', 5.3, 3.6, 1.45, .9, 1.45],
     ['lampRoundFloor', 1, 4.35, .58, 1.94, .58],
-    ['tableCoffee', 2.6, 6.07, .88, .53, 1.55, 1], ['bathroomMirror', 8.62, 2.1, .08, .88, .7, -1, 1.13],
+    ['tableCoffee', 2.48, 5.9, .88, .53, 1.55, 1], ['bathroomMirror', 8.62, 2.1, .08, .88, .7, -1, 1.13],
     ['mug', 5.48, 3.63, .28, .26, .27, 0, .9],
   ],
   [
     bath, ['bathroomSink', 1.9, .8, .65, .9, .7], ['bedSingle', 6.93, 1.7, 1.42, 1, 2.6],
-    ['kitchenStoveElectric', 3.7, .82, 1.3, 1, .92], ['loungeDesignSofa', 7.35, 6.5, 2.55, 1.15, 1, 2],
+    ['kitchenStoveElectric', 3.7, .82, 1.3, 1, .92], ['loungeDesignSofa', 7.13, 6.45, 2.05, 1.15, 1, 2],
     ['desk', 1.1, 6, 1.1, 1, 2.5, 1], ['computerScreen', 1, 6, .35, .67, .9, 1, 1],
-    ['cardboardBoxClosed', 2.2, 7.1, .8, .68, .75], ['bookcaseOpen', 8.25, 2.93, .7, 2.35, 1.4, -1],
+    ['cardboardBoxClosed', 2.2, 7.1, .8, .68, .75], ['bookcaseOpen', 8.25, 2.68, .7, 2.35, 1.35, -1],
   ],
   [
     ['bedDouble', 2, 1.45, 2.5, 1.1, 2.1], ['toilet', 7.08, .9, .67, 1, .9],
@@ -68,15 +68,15 @@ const furniture: Fixture[][] = [
   ],
   [
     ['bedSingle', 1.95, 1.5, 1.42, 1, 2.2], ['toilet', 3.7, 3.4, .75, .95, .9],
-    ['bathroomSink', 4.4, 4.6, .8, .91, .6, 2], ['kitchenSink', 6, .75, 3.8, 1, .8],
-    ['loungeSofa', 1.65, 6.6, 2.4, 1.1, 1, 2], ['desk', .87, 4.4, .85, 1, 1.78, 1],
+    ['bathroomSink', 3.85, 4.55, .8, .91, .6, 2], ['kitchenSink', 6, .75, 3.8, 1, .8],
+    ['loungeSofa', 1.65, 6.6, 2.4, 1.1, 1, 2], ['desk', .87, 4.55, .85, 1, 1.48, 1],
     ...[3, 4.6, 6.35].map((z, j): Fixture => ['pottedPlant', 7.95, z, 1.1, 1.3 + j * .45, 1.1]),
   ],
   [
     ['bedDouble', 1.63, 1.9, 2.22, 1.15, 2.8], ['desk', 7.44, 1, 2.18, 1, 1],
     ['lampRoundTable', 8, 1, .5, .7, .5, 0, 1], ['bookcaseOpen', 8.25, 2.95, .7, 2.4, 1.75, -1],
     ['toilet', .96, 6.9, .9, 1, .88, 2], ['kitchenBar', 7.2, 6.6, 2.55, 1.15, .95, 2],
-    ['coatRackStanding', 3.1, 6.9, .7, 2, .7],
+    ['coatRackStanding', 3.05, 5.55, .7, 2, .7],
   ],
   [
     ['bedSingle', 5.65, 1.4, 1.55, .95, 2.05], ['bedSingle', 9.2, 1.4, 1.55, .95, 2.05],
@@ -92,7 +92,7 @@ const furniture: Fixture[][] = [
   ],
   [
     ['washerDryerStacked', .98, 1, 1.1, 2.25, 1.2], ['washer', 2.22, 1, 1.1, 1.13, 1.2],
-    ['bookcaseOpen', 5.5, .7, 3, 1.97, .68], ['bench', 9.2, 6.42, 2.2, .63, .82],
+    ['bookcaseOpen', 5.5, .75, 2.25, 1.97, .68], ['bench', 9.2, 6.42, 2.2, .63, .82],
     ['pottedPlant', 10, 7.24, .65, 1.8, .65],
   ],
   [
@@ -112,7 +112,7 @@ const furniture: Fixture[][] = [
   [
     ['bedDouble', 1.8, 1.43, 2.2, 1.14, 2.08], ['toilet', 4.8, 1, .8, 1, .8],
     ['shower', 5.82, 1.1, 1.15, 2.3, 1.35], ['kitchenStove', .95, 5.03, 1, 1, 1.55, 1], ['kitchenFridgeSmall', .95, 6.55, 1, 1.32, 1.24, 1],
-    ['table', 5.5, 5.75, 3, .89, 1.5], ['loungeSofa', 9.67, 6.48, 1, 1.1, 2.1, -1],
+    ['table', 5.35, 5.48, 2.45, .89, 1.25], ['loungeSofa', 9.67, 6.48, 1, 1.1, 2.1, -1],
   ],
   [
     ['table', 2.75, 4, 2.25, .91, 4.1, 1], ['televisionVintage', 2.75, .77, 2.6, 1.9, .84],
@@ -139,19 +139,19 @@ type Look = {
 const looks: Look[] = [
   { wall: 'stripe', color: 0xf1dfb4, ink: 0xe0c07c, low: 0x7a4a34, floor: 'planks', ground: 0xa8703f, groundInk: 0, rug: 0x8a3a3a,
     art: [['left', 6, 'hill', 'GRAMPS HILL'], ['back', 1.65, 'pig', 'LANDLORD'], ['right', 5, 'sun', 'PAID OFF?']],
-    shelves: [['back', 5.2, 1.8, 'jars', 2], ['right', 6.6, 1.9, 'books', 1.6]], rugs: [[2.6, 5.9, 2.4, 2.4], [5.3, 3.6, 2.4, 2]], plants: [[.75, 7.2]] },
+    shelves: [['back', 5.2, 1.8, 'jars', 2], ['right', 6.6, 1.9, 'books', 1.6]], rugs: [[2.45, 5.9, 2.05, 2.4], [5.3, 3.6, 2.4, 2]], plants: [[.75, 7.2]] },
   { wall: 'dots', color: 0xbcd9e4, ink: 0xffffff, low: 0x3f6b86, floor: 'planks', ground: 0xc79a66, groundInk: 0, rug: 0x315b8a,
     art: [['back', 6.9, 'eye', 'SLEEP WELL'], ['left', 6, 'chart', 'RENT VS ME'], ['right', 6.5, 'sock', 'THE OTHER ONE'], ['left', 1.6, 'fish', 'ROOMMATE']],
-    shelves: [['back', 3.7, 1.9, 'jars', 1.6]], rugs: [[5.6, 6, 2.4, 2]], plants: [[8.3, 7.2]] },
+    shelves: [['back', 3.7, 1.9, 'jars', 1.6]], rugs: [[6.6, 5.22, 2.65, 1.72]], plants: [[8.3, 7.2]] },
   { wall: 'damask', color: 0xd9a99a, ink: 0xc98a7e, low: 0x6e3b45, floor: 'planks', ground: 0x8c5a36, groundInk: 0, rug: 0x2f6b62,
     art: [['back', 2, 'fish', 'BRINE TIME'], ['right', 5.2, 'sun', 'LOW TIDE'], ['back', 4.25, 'hill', 'INLAND']],
-    shelves: [['left', 5.6, 2, 'jars', 2.4]], rugs: [[5.6, 5.4, 2.6, 2.4]], plants: [[2.45, 7.2, 4.6], [.8, 3.5]] },
+    shelves: [['left', 5.6, 2, 'jars', 2.4], ['back', 5.75, 1.4, 'jars', 1.1]], rugs: [[2.55, 5.1, 1.85, 1.85]], plants: [[2.45, 7.2, 4.6], [.8, 3.5]] },
   { wall: 'stripe', color: 0xb9cf9c, ink: 0xa3bd84, low: 0x4f6638, floor: 'planks', ground: 0x9a6a42, groundInk: 0, rug: 0x6b4a8a,
-    art: [['back', 1.9, 'eye', 'IT SEES'], ['left', 6.6, 'sun', 'MOSS DAWN'], ['right', 1.6, 'loaf', 'COMPOST']],
-    shelves: [['back', 6, 1.9, 'jars', 3]], rugs: [[2.2, 5.6, 2.6, 2]], plants: [[8.2, 1.7], [6.65, 7.2, 4.4]] },
+    art: [['back', 1.9, 'eye', 'IT SEES'], ['left', 6.6, 'sun', 'MOSS DAWN'], ['right', 2.15, 'loaf', 'COMPOST']],
+    shelves: [['back', 6, 1.9, 'jars', 3]], rugs: [[1.98, 5.9, 2.25, 1.42]], plants: [[8.2, 1.7], [6.65, 7.2, 4.4]] },
   { wall: 'damask', color: 0x6f2a3a, ink: 0x9a4a52, low: 0x3a2420, floor: 'checker', ground: 0xf0e6cc, groundInk: 0x2b2b33, rug: 0x6e1f2c,
-    art: [['right', 5.3, 'sun', 'AFTER THE RAIN']],
-    rugs: [[4.6, 5.2, 3.4, 2.6]], plants: [[.8, 4.4], [8.2, 5.2]] },
+    art: [['back', 4.5, 'hill', '97.3 FM'], ['left', 1.9, 'hill', 'LILY POND'], ['right', 5.3, 'sun', 'AFTER THE RAIN']],
+    rugs: [[4.65, 4.95, 2.35, 2.25]], plants: [[.8, 4.4], [8.2, 5.2]] },
   { wall: 'plaster', color: 0xd8eae4, ink: 0, low: 0x3f8a82, floor: 'checker', ground: 0xe9f0ee, groundInk: 0xb5ccc8, rug: 0x3f8a82, curtain: 0x7ab8ae,
     art: [['left', 5.4, 'eye', 'EYE CHART'], ['back', 1.5, 'chart', 'BILLING'], ['right', 6.1, 'hill', 'GET WELL-ISH']],
     shelves: [['back', 7.4, 1.9, 'jars', 1.5], ['left', 2, 2, 'bottles', 1.8]], plants: [[10.3, 3.8], [.75, 7.2]] },
@@ -159,25 +159,25 @@ const looks: Look[] = [
     art: [['left', 6.2, 'chart', 'CIRCULATION'], ['back', 3.7, 'pig', 'CENSORED'], ['right', 6.4, 'fish', 'PAGE SIX']],
     shelves: [['left', 3.8, 1.3, 'boxes', 2.4], ['back', 8.6, 1.8, 'books', 2]], plants: [[.75, 7.2]] },
   { wall: 'subway', color: 0xcfe6ea, ink: 0x6c98a2, low: 0x35606c, floor: 'hex', ground: 0xd8d2c4, groundInk: 0x8a8274, rug: 0x35606c, curtain: 0xf2e5c4,
-    art: [['left', 4, 'sock', 'LOST: ONE'], ['right', 4, 'chart', 'LOAD SIZES']],
-    shelves: [['back', 3.9, 1.6, 'towels', 2], ['back', 7.6, 1.6, 'bottles', 2.4]], rugs: [[5.5, 5.4, 3, 2]], plants: [[.8, 7.2]] },
+    art: [['left', 5.15, 'sock', 'LOST: ONE'], ['right', 5.15, 'chart', 'LOAD SIZES']],
+    shelves: [['back', 3.68, 1.6, 'towels', 1], ['back', 7.17, 1.6, 'bottles', .9]], rugs: [[5.5, 5, 3, 2]], plants: [[.8, 7.2]] },
   { wall: 'stripe', color: 0xf2d9b0, ink: 0xe8b98a, low: 0x8a4a34, floor: 'planks', ground: 0xb8813f, groundInk: 0, rug: 0x2f5f7a, curtain: 0xd9744a,
-    art: [['back', 2, 'sun', 'MY FIRST SUNSET'], ['left', 3.6, 'loaf', 'DINNER'], ['right', 5.2, 'hill', 'SOMEDAY']],
-    shelves: [['back', 8.4, 1.8, 'books', 2.2]], rugs: [[5.5, 4.8, 3.6, 2.4]], plants: [[10.3, 3.2], [.75, 7.3]] },
+    art: [['back', 2, 'sun', 'MY FIRST SUNSET'], ['left', 2.65, 'loaf', 'DINNER'], ['right', 5.2, 'hill', 'SOMEDAY']],
+    shelves: [['left', 6, 2.1, 'books', 2.2]], rugs: [[5.5, 4.8, 3.6, 2.4]], plants: [[10.3, 3.2], [2.05, 7.3, .75]] },
   { wall: 'panel', color: 0x3d3a52, ink: 0, low: 0x25232f, floor: 'checker', ground: 0xd9d2c2, groundInk: 0x34313f, rug: 0x5a2030, curtain: 0x8a2038,
     art: [['left', 2.2, 'chart', 'GROWTH'], ['left', 5.4, 'pig', 'OUR VALUES'], ['back', 5.3, 'pig', 'ALSO VALUES']],
-    rugs: [[5.4, 5.6, 3, 3]], plants: [[10.3, 4.6], [.8, 4.4]] },
+    rugs: [[4.61, 5.2, 2.5, 2]], plants: [[10.3, 4.6], [.8, 4.4]] },
   { wall: 'plaster', color: 0xc9c4b4, ink: 0, low: 0x55606c, floor: 'carpet', ground: 0x66707c, groundInk: 0, rug: 0x49525e, curtain: 0x55606c,
-    art: [['left', 3.2, 'chart', 'DENIALS'], ['right', 6.6, 'hill', 'HANG ON']],
+    art: [['left', 2.05, 'chart', 'DENIALS'], ['right', 6.6, 'hill', 'HANG ON']],
     shelves: [['left', 5.6, 1.5, 'boxes', 2.4], ['back', 4.6, 1.9, 'boxes', 2.6]], plants: [[.8, 7.2]] },
   { wall: 'stripe', color: 0xbfd0dc, ink: 0xa8bccc, low: 0x3c5066, floor: 'planks', ground: 0x8f7a62, groundInk: 0, rug: 0x7a3a5a, curtain: 0x7a3a5a,
     art: [['back', 1.8, 'hill', 'A WINDOW'], ['right', 5.05, 'eye', 'LEASE'], ['left', 4.1, 'sun', 'WEEKEND']],
-    shelves: [['back', 3.5, 1.9, 'jars', 1.2]], rugs: [[8.2, 6.2, 2.4, 2]], plants: [[.8, 3.6]] },
+    shelves: [['back', 3.5, 1.9, 'jars', 1.2]], rugs: [[5.35, 5.48, 2.95, 1.85]], plants: [[.8, 3.6]] },
   { wall: 'panel', color: 0x7a4a2e, ink: 0, low: 0x4a2c1c, floor: 'carpet', ground: 0x5e2634, groundInk: 0, rug: 0x3c1822, curtain: 0x24384a,
-    art: [['left', 2.2, 'chart', 'Q4: MORE'], ['left', 5.6, 'chart', 'Q5: MOST'], ['right', 4.75, 'pig', 'CHAIRMAN']],
+    art: [['left', 2.2, 'chart', 'Q4: MORE'], ['left', 5.6, 'chart', 'Q5: MOST'], ['back', 5.2, 'pig', 'CHAIRMAN']],
     shelves: [['left', 3.9, 1.9, 'books', 1.8]], plants: [[.8, 7.2], [10.3, 4.6]] },
   { wall: 'damask', color: 0x2f3b44, ink: 0x47565f, low: 0x3c2418, floor: 'checker', ground: 0xe8ddc2, groundInk: 0x201c22, rug: 0x7a1f2c, curtain: 0xb08a2e,
-    art: [['left', 2, 'pig', 'AT BIRTH'], ['left', 6.4, 'pig', 'AT LUNCH'], ['right', 6.4, 'pig', 'FOREVER']],
+    art: [['left', 2, 'pig', 'AT BIRTH'], ['left', 6.05, 'pig', 'AT LUNCH'], ['right', 5.1, 'pig', 'FOREVER']],
     shelves: [['left', 4.2, 1.9, 'books', 2], ['back', 1.1, 1.6, 'jars', 1.4]], plants: [[.8, 7.2], [10.3, 7.2]] },
 ];
 
@@ -286,7 +286,7 @@ export function furnish(scene: THREE.Group, box: Box, board: Sign, routes: Map<s
         : wall === 'left' ? [x(.31), z(along), east] as const : [x(width - .31), z(along), -east] as const;
     for (const [wall, along, kind, caption] of look.art) {
       const [px, pz, yaw] = spot(wall, along);
-      room.frame(kind, caption, px, base + 2.35, pz, yaw, .9, 1);
+      room.frame(kind, caption, px, base + (levels === 1 ? 2.35 : 2.18), pz, yaw, .84, .98);
     }
     for (const [wall, along, y, goods, w] of look.shelves ?? []) {
       const [px, pz, yaw] = spot(wall, along);
@@ -438,7 +438,7 @@ export function furnish(scene: THREE.Group, box: Box, board: Sign, routes: Map<s
     for (const u of lights)
       place('lampSquareCeiling', u, index === 4 ? 4.77 : index === 12 ? 4.65 : 5.65,
         1.05, .2, 1.05, 0, ceiling - .3, false);
-    room.rug(x(width / 2), z(6.9), base + .1, 1.7, 1.2, look.rug, 0xe8cf9c);
+    if (!level) room.rug(x(width / 2), z(6.9), base + .1, 1.7, 1.2, look.rug, 0xe8cf9c);
     if (index < 5) {
       place('ceilingFan', index === 0 ? 5.2 : width / 2, index === 0 ? 3.8 : index === 3 ? 6.24 : 5.5, 2.05, .6, 2.05, 0, ceiling - .7, false);
       for (const direction of [-1, 1])
@@ -479,8 +479,8 @@ export function furnish(scene: THREE.Group, box: Box, board: Sign, routes: Map<s
       box(id(), 'Bicycle', x(2.2), .91, z(6.6), 2.7, 1.65, .42, colors[index]).visible = false;
     }
     if (index === 6) {
-      box(id(), 'Rotary press', x(5), 1, z(4.2), 2, 1.9, 3, 0x224e4d).visible = false;
-      press(x(5), z(4.2));
+      box(id(), 'Rotary press', x(4.75), 1, z(3.35), 2, 1.9, 3, 0x224e4d).visible = false;
+      press(x(4.75), z(3.35));
     }
     if (index === 5) {
       // Drip stands and a waiting bench give the ward something to do besides beds.
@@ -510,7 +510,7 @@ export function furnish(scene: THREE.Group, box: Box, board: Sign, routes: Map<s
     }
     if (index === 13) {
       board(x(4), base + 2.46, z(.4), 4.1)('Gregory Bacon', '#543029');
-      room.rug(x(5.32), z(4.18), base + .1, 5.2, 3.6, look.rug, 0xd4a62a);
+      room.rug(x(4.12), z(4.18), base + .1, 4.05, 3.6, look.rug, 0xd4a62a);
     }
     if (index === 10) for (const u of [4.5, 5.22, 5.94]) place('computerScreen', u, 2.4, .82, .76, .36, 0, 1);
     if (levels === 1) continue;

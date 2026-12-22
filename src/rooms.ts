@@ -222,38 +222,44 @@ const gallery = [
   ['BEFORE PAVING', 'AFTER THE RAIN', 'OUR FOUNDER', '', 'COLLATERAL', 'THE ONE THAT COMPILED', 'SALES-ISH', '', 'AT BIRTH'],
   ['', '', '', '', '', '', 'LEASE', '', ''],
 ];
-const sheets = new Map<number, HTMLImageElement>();
+const sheets = new Map<string, HTMLImageElement>();
 
 function loadArtwork(mesh: ReturnType<typeof painting>, caption: string) {
   const sheet = gallery.findIndex(row => row.includes(caption));
   if (sheet < 0) return;
   const cell = gallery[sheet].indexOf(caption);
-  let image = sheets.get(sheet);
+  loadPrint(mesh, '/gallery-' + sheet + '.png', cell, 3, 3);
+}
+
+export function loadPrint(mesh: ReturnType<typeof painting>, path: string, cell: number, columns: number, rows: number) {
+  let image = sheets.get(path);
   if (!image) {
     image = new Image();
-    image.src = '/gallery-' + sheet + '.png';
-    sheets.set(sheet, image);
+    image.src = path;
+    sheets.set(path, image);
   }
   const draw = () => {
     const map = mesh.material.map!;
     const canvas = map.image as HTMLCanvasElement;
-    const w = image.naturalWidth / 3, h = image.naturalHeight / 3;
+    const w = image.naturalWidth / columns, h = image.naturalHeight / rows;
     // Inset the crop to exclude seams between prints.
     const ctx = canvas.getContext('2d')!;
     const height = canvas.height * .78;
     const width = Math.min(canvas.width, height * 1.15);
+    const margin = (canvas.width - width) / 2;
     ctx.fillStyle = '#fff8e6';
-    ctx.fillRect(0, 0, canvas.width, height);
-    ctx.drawImage(image, (cell % 3 + .025) * w, (Math.floor(cell / 3) + .025) * h,
-      w * .95, h * .95, (canvas.width - width) / 2, 0, width, height);
+    ctx.fillRect(0, 0, margin, height);
+    ctx.fillRect(canvas.width - margin, 0, margin, height);
+    ctx.drawImage(image, (cell % columns + .025) * w, (Math.floor(cell / columns) + .025) * h,
+      w * .95, h * .95, margin, 0, width, height);
     map.needsUpdate = true;
   };
-  if (image.naturalWidth) draw();
+  if (image.complete && image.naturalWidth) draw();
   else image.addEventListener('load', draw, { once: true });
 }
 
 // A tiny painted scene with a caption underneath.
-function artwork(kind: Art, caption: string) {
+export function artwork(kind: Art, caption: string) {
   return (c: CanvasRenderingContext2D, w: number, h: number) => {
     const skies: Record<Art, string> = {
       hill: '#9fd3e6', sun: '#f6b96b', pig: '#7d2734', sock: '#d8e6d0',
@@ -386,13 +392,15 @@ export class Dresser {
     const nx = Math.sin(yaw), nz = Math.cos(yaw);
     this.block(x + nx * 0.025, y, z + nz * 0.025, w + 0.12, h + 0.12, 0.05, wood, yaw);
     const print = painting(w, h, artwork(kind, caption));
-    loadArtwork(print, caption);
-    this.place(print, x + nx * 0.053, y, z + nz * 0.053, yaw);
+    if (caption === '97.3 FM' || caption === 'LILY POND')
+      loadPrint(print, '/exhibits.png', caption === '97.3 FM' ? 10 : 11, 4, 3);
+    else loadArtwork(print, caption);
+    this.place(print, x + nx * 0.062, y, z + nz * 0.062, yaw);
   }
   notice(title: string, rows: string[], x: number, y: number, z: number, yaw: number, w = 1.6, h = 1.1, paper?: string, ink?: string) {
     const nx = Math.sin(yaw), nz = Math.cos(yaw);
     this.block(x + nx * 0.025, y, z + nz * 0.025, w + 0.1, h + 0.1, 0.05, 0x6b4128, yaw);
-    this.place(painting(w, h, board(title, rows, paper, ink), 0.3), x + nx * 0.053, y, z + nz * 0.053, yaw);
+    this.place(painting(w, h, board(title, rows, paper, ink), 0.3), x + nx * 0.062, y, z + nz * 0.062, yaw);
   }
   // Wall shelving stocked with goods. (x, z) lies on the wall.
   shelf(goods: Goods, x: number, z: number, yaw: number, width: number, heights: number[], wood = 0x8a5b38) {
